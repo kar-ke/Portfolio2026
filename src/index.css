@@ -1,0 +1,657 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Satoshi", "Helvetica Neue", Helvetica, Arial, "Noto Sans Tamil", "Noto Sans Devanagari", "Noto Sans Malayalam", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans JP", sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Noto Sans Tamil", "Noto Sans Devanagari", "Noto Sans Malayalam", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans JP", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-figtree: "Figtree", "Satoshi", "Helvetica Neue", Arial, sans-serif;
+  --font-handwriting: "Caveat", cursive;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FCFCFB;
+    color: #111111;
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    overflow-x: clip;
+    font-size: 16px;
+    line-height: 1.7;
+    font-weight: 500;
+    color: #424245;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0066CC;
+    outline-offset: 2px;
+  }
+}
+
+.greeting-rotate-stage {
+  perspective: 680px;
+}
+
+.greeting-rotate-slot {
+  transform: translate3d(0, 62%, 0) rotateX(-52deg);
+  transform-origin: 50% 58%;
+  opacity: 0;
+  transition: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.greeting-rotate-slot--active {
+  transform: translate3d(0, 0, 0) rotateX(0deg);
+  opacity: 1;
+  transition:
+    transform 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 380ms ease;
+}
+
+.greeting-rotate-slot--exiting {
+  transform: translate3d(0, -62%, 0) rotateX(52deg);
+  opacity: 0;
+  transition:
+    transform 660ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 420ms cubic-bezier(0.32, 0, 0.24, 1);
+}
+
+.greeting-rotate-slot--waiting {
+  transform: translate3d(0, 62%, 0) rotateX(-52deg);
+  opacity: 0;
+  transition: none;
+}
+
+@keyframes liquid-caustic-drift {
+  0% {
+    transform: translate3d(-18%, -8%, 0) scale(1) rotate(0deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(16%, 8%, 0) scale(1.12) rotate(6deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-18%, -8%, 0) scale(1) rotate(0deg);
+    opacity: 0.55;
+  }
+}
+
+@keyframes liquid-water-sheen {
+  0% {
+    transform: translate3d(-115%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.65;
+  }
+  65% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(135%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes liquid-halo-breathe {
+  0%, 100% {
+    transform: scale(0.98);
+    opacity: 0.58;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.92;
+  }
+}
+
+@keyframes hero-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes sheet-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes liquid-thumb-flow {
+  0% {
+    transform: scaleX(1) scaleY(1);
+  }
+  38% {
+    transform: scaleX(1.11) scaleY(0.92);
+  }
+  72% {
+    transform: scaleX(0.97) scaleY(1.03);
+  }
+  100% {
+    transform: scaleX(1) scaleY(1);
+  }
+}
+
+.story-marker-span {
+  display: inline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.05em 0.18em;
+  margin: 0 -0.18em;
+  border-radius: 0.28em;
+  background-image: linear-gradient(
+    102deg,
+    rgba(165, 219, 255, 0.56) 0%,
+    rgba(186, 230, 253, 0.72) 52%,
+    rgba(147, 213, 255, 0.62) 100%
+  );
+  background-position: 0 72%;
+  background-repeat: no-repeat;
+  background-size: 0% 88%;
+  transition:
+    color 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-size 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.story-marker-span--active {
+  color: #111111;
+  background-size: 100% 88%;
+}
+
+.story-secondary-span {
+  opacity: 1;
+  filter: blur(0px);
+  transition:
+    opacity 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.story-secondary-span--dimmed {
+  opacity: 0.5;
+  filter: blur(1.6px);
+}
+
+.animate-liquid-thumb-flow {
+  animation: liquid-thumb-flow 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-liquid-caustic {
+  animation: liquid-caustic-drift 5.4s ease-in-out infinite;
+}
+
+.animate-liquid-sheen {
+  animation: liquid-water-sheen 4.8s ease-in-out infinite;
+}
+
+.animate-liquid-halo {
+  animation: liquid-halo-breathe 4.4s ease-in-out infinite;
+}
+
+.animate-hero-reveal {
+  opacity: 0;
+  animation: hero-reveal 0.88s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-sheet-reveal {
+  animation: sheet-reveal 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Smooth slide-up hide when reaching #other-world and slide-down reveal on scroll-up */
+.navbar-header {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  transition:
+    transform 440ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.navbar-header--hidden {
+  transform: translate3d(0, -140%, 0);
+  opacity: 0;
+}
+
+.navbar-header--hidden .navbar-pill {
+  pointer-events: none;
+}
+
+/* Retro 8-bit pixel-art pointing hand cursor & crisp pixelated rendering for PixelWipeButton */
+.pixel-wipe-btn {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='24' viewBox='0 0 15 17' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M5 0h2v1h1v4h2v1h2v1h2v1h1v5h-1v2h-1v2H4v-2H3v-1H2v-2H1v-2H0V8h1V7h3v1h1V1h0z'/%3E%3Cpath fill='%23ffffff' d='M6 1h1v7h1V6h1v2h1V7h1v2h1V8h1v5h-1v2h-1v1H5v-1H4v-2H3v-1H2v-2H1V8h2v1h1v1h1V1z'/%3E%3C/svg%3E") 8 1, pointer;
+}
+
+.pixel-wipe-btn__canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Full-screen 100x100 iOS continuous squircle photo wall carousel */
+@keyframes photo-wall-scroll-left {
+  from {
+    transform: translate3d(0%, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes photo-wall-scroll-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.photo-wall-track-left {
+  animation-name: photo-wall-scroll-left;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.photo-wall-track-right {
+  animation-name: photo-wall-scroll-right;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.photo-wall-rows {
+  filter: blur(0px);
+  transition: filter 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: filter;
+}
+
+.photo-wall-rows.photo-wall-blurred {
+  filter: blur(3.5px);
+}
+
+/* Exact 100x100 iOS superellipse squircle mask (60% corner smoothing) for photo wall tiles */
+.photo-wall-tile {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  flex: 0 0 100px;
+  overflow: hidden;
+  background-color: #D4D4D8;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23000' d='M26 0H74C85.5 0 90.8 1.6 94.6 5.4C98.4 9.2 100 14.5 100 26V74C100 85.5 98.4 90.8 94.6 94.6C90.8 98.4 85.5 100 74 100H26C14.5 100 9.2 98.4 5.4 94.6C1.6 90.8 0 85.5 0 74V26C0 14.5 1.6 9.2 5.4 5.4C9.2 1.6 14.5 0 26 0Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23000' d='M26 0H74C85.5 0 90.8 1.6 94.6 5.4C98.4 9.2 100 14.5 100 26V74C100 85.5 98.4 90.8 94.6 94.6C90.8 98.4 85.5 100 74 100H26C14.5 100 9.2 98.4 5.4 94.6C1.6 90.8 0 85.5 0 74V26C0 14.5 1.6 9.2 5.4 5.4C9.2 1.6 14.5 0 26 0Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+[data-hover-enabled='true'] .photo-wall-photo-tile {
+  cursor: pointer;
+}
+
+[data-hover-enabled='true'] .photo-wall-empty-shell {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='24' viewBox='0 0 15 17' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M5 0h2v1h1v4h2v1h2v1h2v1h1v5h-1v2h-1v2H4v-2H3v-1H2v-2H1v-2H0V8h1V7h3v1h1V1h0z'/%3E%3Cpath fill='%23ffffff' d='M6 1h1v7h1V6h1v2h1V7h1v2h1V8h1v5h-1v2h-1v1H5v-1H4v-2H3v-1H2v-2H1V8h2v1h1v1h1V1z'/%3E%3C/svg%3E") 8 1, pointer;
+}
+
+/* Pure desaturation B/W filter (removes color only, zero darkening/shadow/highlight shifts) */
+.photo-wall-frame-media {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  filter: grayscale(100%);
+  transition: filter 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: filter;
+}
+
+[data-hover-enabled='true'] .photo-wall-tile[data-zoomed='true'] .photo-wall-frame-media {
+  filter: grayscale(0%);
+}
+
+/* Refractive Liquid Glass bezel with deep continuous corner smoothing (exact concentric: 64px inner + 11px padding + 1px border = 76px outer) */
+.photo-wall-liquid-glass-frame {
+  position: relative;
+  padding: 11px;
+  border-radius: 76px;
+  overflow: hidden;
+  background: linear-gradient(
+    142deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.24) 44%,
+    rgba(244, 247, 254, 0.42) 100%
+  );
+  backdrop-filter: blur(28px) saturate(195%) brightness(1.05);
+  -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.05);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.48),
+    inset 2px 0 2px rgba(255, 255, 255, 0.62),
+    inset -2px 0 2px rgba(15, 23, 42, 0.07),
+    0 28px 68px -14px rgba(15, 23, 42, 0.32),
+    0 12px 28px -8px rgba(15, 23, 42, 0.16),
+    0 0 0 0.5px rgba(17, 17, 17, 0.05);
+}
+
+.photo-wall-liquid-glass-sheen {
+  position: absolute;
+  inset: -14%;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(
+      95% 52% at 22% 10%,
+      rgba(255, 255, 255, 0.62) 0%,
+      rgba(255, 255, 255, 0.16) 42%,
+      rgba(255, 255, 255, 0) 70%
+    ),
+    radial-gradient(
+      85% 44% at 80% 92%,
+      rgba(255, 255, 255, 0.44) 0%,
+      rgba(255, 255, 255, 0) 64%
+    );
+  will-change: transform;
+}
+
+.photo-wall-liquid-glass-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 64px;
+  background-size: cover;
+  background-position: center;
+  box-shadow:
+    0 0 0 0.5px rgba(17, 17, 17, 0.07),
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.42);
+}
+
+/* Left-aligned frosted white pill floating below the zoomed Liquid Glass frame */
+.photo-wall-note-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  max-width: 306px;
+  padding: 7px 16px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 12px 28px -8px rgba(15, 23, 42, 0.22),
+    0 3px 10px -2px rgba(15, 23, 42, 0.1),
+    0 0 0 0.5px rgba(17, 17, 17, 0.05);
+  color: #161618;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Keep the full-screen About overlay container click-through so surrounding photo tiles receive hover */
+[data-testid='other-world-about-stage'][data-card-interactive='true'] [data-testid='about-frosted-card'] {
+  pointer-events: auto;
+}
+
+[data-testid='other-world-about-stage'][data-card-interactive='false'] [data-testid='about-frosted-card'] {
+  pointer-events: none;
+}
+
+/* Subtle cool periwinkle dotted canvas background for the CV side tab */
+.cv-drawer-dotted-canvas {
+  background-color: #EEF1FB;
+  background-image: radial-gradient(
+    circle,
+    rgba(138, 156, 218, 0.36) 1.25px,
+    transparent 1.25px
+  );
+  background-size: 14px 14px;
+  background-position: 7px 7px;
+}
+
+/* Classic OG retro pixelated pointing hand arrow cursor across the CV canvas */
+.cv-pixel-hand-canvas,
+.cv-pixel-hand-canvas *,
+.cv-pixel-hand-canvas button,
+.cv-pixel-hand-canvas a {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='28' viewBox='0 0 17 20' shape-rendering='crispEdges'%3E%3Cpath fill='%23000000' d='M5 0h3v1h1v6h2v1h2v1h2v1h1v6h-1v2h-1v2H4v-2H3v-2H2v-2H1v-2H0V9h1V8h3v1h1V1h0z'/%3E%3Cpath fill='%23FFFFFF' d='M6 1h2v8h1V8h2v2h1V9h2v2h1v5h-1v2h-1v1H5v-1H4v-2H3v-2H2v-2H1V9h2v1h1v2h1v-1h1V1z'/%3E%3Cpath fill='%23000000' d='M8 8h1v3H8zM11 9h1v3h-1zM13 10h1v2h-1z'/%3E%3C/svg%3E") 8 1, pointer !important;
+}
+
+.cv-drawer-close-icon {
+  transform: rotate(0deg);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.cv-drawer-close:hover .cv-drawer-close-icon,
+.cv-drawer-close:focus-visible .cv-drawer-close-icon {
+  transform: rotate(90deg);
+}
+
+/* Photorealistic wide machined-aluminum 3D cylindrical desktop printer housing */
+.cv-printer-shell {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(15, 18, 24, 0.34) 0%,
+      rgba(255, 255, 255, 0.32) 3.4%,
+      rgba(255, 255, 255, 0.04) 8%,
+      rgba(255, 255, 255, 0) 14%,
+      rgba(255, 255, 255, 0) 86%,
+      rgba(255, 255, 255, 0.04) 92%,
+      rgba(255, 255, 255, 0.34) 96.6%,
+      rgba(15, 18, 24, 0.38) 100%
+    ),
+    linear-gradient(
+      180deg,
+      #C5CAD3 0%,
+      #EBEEF3 7%,
+      #FFFFFF 17%,
+      #E3E6EC 28%,
+      #C2C7D0 42%,
+      #8A909A 57%,
+      #42464E 73%,
+      #191B20 87%,
+      #0B0C0F 95%,
+      #252931 100%
+    );
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98),
+    inset 0 6px 14px -4px rgba(255, 255, 255, 0.76),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.84),
+    inset 16px 0 22px -12px rgba(255, 255, 255, 0.54),
+    inset -16px 0 22px -12px rgba(0, 0, 0, 0.46),
+    0 -2px 10px -2px rgba(255, 255, 255, 0.58),
+    0 10px 20px -6px rgba(15, 23, 42, 0.30),
+    0 26px 48px -14px rgba(15, 23, 48, 0.46),
+    0 38px 68px -20px rgba(15, 23, 48, 0.34);
+}
+
+/* Subtle horizontal CNC brushed-aluminum micro-grain across printer barrel */
+.cv-printer-brushed-grain {
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.06) 0px,
+    rgba(255, 255, 255, 0.06) 1px,
+    rgba(0, 0, 0, 0.03) 1px,
+    rgba(0, 0, 0, 0.03) 2px
+  );
+}
+
+/* Precision recessed matte fascia groove matching the reference hardware slot */
+.cv-printer-fascia {
+  background: linear-gradient(
+    180deg,
+    #E7E9EE 0%,
+    #F3F4F6 26%,
+    #F7F8FA 74%,
+    #ECEEF2 100%
+  );
+  box-shadow:
+    inset 0 2px 3px rgba(17, 24, 39, 0.16),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.9),
+    inset 1.5px 0 2px rgba(17, 24, 39, 0.08),
+    inset -1.5px 0 2px rgba(17, 24, 39, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+/* Stepped dark gunmetal mechanical paper-exit chassis beneath the aluminum cylinder */
+.cv-printer-chute-outer {
+  background: linear-gradient(
+    180deg,
+    #2E3139 0%,
+    #1B1D23 48%,
+    #111318 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.85),
+    0 6px 14px -4px rgba(15, 23, 42, 0.34);
+}
+
+.cv-printer-chute-inner {
+  background: linear-gradient(
+    180deg,
+    #16181E 0%,
+    #0A0B0E 65%,
+    #14161B 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.08),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.95),
+    0 4px 10px -2px rgba(15, 23, 42, 0.32);
+}
+
+/* Vivid neon blue LED light strip illuminating the paper exit slot while printing */
+.cv-printer-neon-strip {
+  background: linear-gradient(
+    90deg,
+    rgba(37, 99, 235, 0.15) 0%,
+    #38BDF8 14%,
+    #E0F7FF 50%,
+    #38BDF8 86%,
+    rgba(37, 99, 235, 0.15) 100%
+  );
+  box-shadow:
+    0 0 6px 1px rgba(56, 189, 248, 0.95),
+    0 2px 14px 2px rgba(14, 165, 233, 0.85),
+    0 5px 26px 4px rgba(37, 99, 235, 0.58);
+}
+
+/* Stationary right-edge hover trigger + silky GPU-composited transform glide for FloatingCvPeek */
+.floating-cv-peek-card {
+  transform: translate3d(0, 0, 0) rotate(-8deg) scale(1);
+  box-shadow:
+    0 12px 28px -10px rgba(17, 17, 17, 0.18),
+    0 2px 6px rgba(17, 17, 17, 0.06);
+  transition:
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.floating-cv-peek-trigger:hover .floating-cv-peek-card,
+.floating-cv-peek-trigger:focus-visible .floating-cv-peek-card {
+  transform: translate3d(-16px, 0, 0) rotate(-2deg) scale(1.03);
+  box-shadow:
+    0 18px 38px -10px rgba(17, 17, 17, 0.24),
+    0 4px 14px rgba(17, 17, 17, 0.09);
+}
+
+@keyframes cv-printer-hover-float {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes cv-sheet-gentle-float {
+  0%, 100% {
+    transform: translate3d(0, 24px, 0) rotate(-1.05deg);
+  }
+  50% {
+    transform: translate3d(0, 18px, 0) rotate(-0.5deg);
+  }
+}
+
+.cv-printer-float {
+  animation: cv-printer-hover-float 4.2s ease-in-out infinite;
+}
+
+.cv-printer-float:hover,
+.cv-printer-float:focus-within {
+  animation-play-state: paused;
+}
+
+.cv-sheet-float {
+  animation: cv-sheet-gentle-float 4.8s ease-in-out infinite;
+}
+
+.cv-sheet-float:hover,
+.cv-sheet-float:focus-within {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .greeting-rotate-slot,
+  .greeting-rotate-slot--active,
+  .greeting-rotate-slot--exiting,
+  .greeting-rotate-slot--waiting,
+  .story-marker-span,
+  .story-secondary-span {
+    transition: none;
+  }
+
+  .navbar-header {
+    transition: opacity 120ms ease;
+  }
+
+  .animate-liquid-thumb-flow,
+  .animate-liquid-caustic,
+  .animate-liquid-sheen,
+  .animate-liquid-halo,
+  .animate-hero-reveal,
+  .animate-sheet-reveal,
+  .photo-wall-track-left,
+  .photo-wall-track-right,
+  .cv-printer-float,
+  .cv-sheet-float {
+    opacity: 1;
+    animation: none;
+    transform: none;
+    filter: none;
+  }
+}
