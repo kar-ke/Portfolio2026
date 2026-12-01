@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   ABOUT_STORY_PARAGRAPHS,
   EDUCATION_ITEMS,
@@ -1419,3 +1421,68 @@ test('CMS route, navbar Karke long-press gesture, scrypt hashing, Bearer session
   );
   assert.equal(spoofedCtx, null);
 });
+
+test('Hosting readiness: every referenced portfolio & manifest asset exists on disk and static configs are valid', () => {
+  const publicDir = path.resolve(process.cwd(), 'public');
+  const assertPublicFileExists = (urlPath: string) => {
+    assert.ok(
+      urlPath.startsWith('/'),
+      `Asset URL must be root-relative (start with /): ${urlPath}`,
+    );
+    const fullPath = path.join(publicDir, urlPath.slice(1));
+    assert.ok(
+      fs.existsSync(fullPath),
+      `Referenced asset is missing on disk: ${fullPath}`,
+    );
+    assert.ok(
+      fs.statSync(fullPath).size > 0,
+      `Referenced asset is empty (0 bytes): ${fullPath}`,
+    );
+  };
+
+  // Core portfolio config assets
+  assertPublicFileExists(HERO_PORTRAIT_SRC);
+  assertPublicFileExists(PORTFOLIO_COPY.resumePdfUrl);
+  assertPublicFileExists(PORTFOLIO_COPY.resumePreviewImageUrl);
+  assert.equal(PORTFOLIO_COPY.githubUrl, 'https://github.com/kar-ke');
+
+  for (const project of SELECTED_WORK_PROJECTS) {
+    assertPublicFileExists(project.thumbnailSrc);
+  }
+
+  for (const photoUrl of PHOTO_WALL_IMAGES) {
+    assertPublicFileExists(photoUrl);
+  }
+
+  // Every entry in the generated image manifest
+  for (const [sourceUrl, entry] of Object.entries(IMAGE_MANIFEST)) {
+    assertPublicFileExists(sourceUrl);
+    assertPublicFileExists(entry.defaultSrc);
+    assertPublicFileExists(entry.fallbackSrc);
+    for (const variant of entry.variants) {
+      if (variant.avif) assertPublicFileExists(variant.avif);
+      if (variant.png) assertPublicFileExists(variant.png);
+    }
+  }
+
+  // Favicon, service worker AVIF/HTML guards, and Vercel/Netlify hosting configs
+  assertPublicFileExists('/favicon.svg');
+  assertPublicFileExists('/_redirects');
+  const swSource = fs.readFileSync(path.join(publicDir, 'sw-media.js'), 'utf8');
+  assert.match(swSource, /avif/i, 'Service worker must cache AVIF optimized assets');
+  assert.match(swSource, /text\/html/i, 'Service worker must refuse caching HTML responses');
+
+  const vercelConfig = JSON.parse(
+    fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf8'),
+  ) as { outputDirectory?: string; rewrites?: Array<{ destination?: string }> };
+  assert.equal(vercelConfig.outputDirectory, 'dist');
+  assert.ok(
+    vercelConfig.rewrites?.some((rule) => rule.destination === '/index.html'),
+    'vercel.json must include SPA fallback rewrite to /index.html',
+  );
+  assert.ok(
+    fs.existsSync(path.resolve(process.cwd(), 'netlify.toml')),
+    'netlify.toml must exist for Netlify deployments',
+  );
+});
+

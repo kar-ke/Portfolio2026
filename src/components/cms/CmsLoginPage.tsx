@@ -96,21 +96,45 @@ export const CmsLoginPage = memo(function CmsLoginPage({
   const [passkeyCount, setPasskeyCount] = useState(0);
   const [platformAuthAvailable, setPlatformAuthAvailable] = useState(false);
   const [webAuthnSupported, setWebAuthnSupported] = useState(false);
+  const [staticPreviewMode, setStaticPreviewMode] = useState(false);
 
   const loadStatus = useCallback(async () => {
     try {
       const response = await fetch('/api/cms/auth/status', {
         cache: 'no-store',
       });
-      if (!response.ok) {
-        throw new Error('Unable to reach CMS authentication service.');
+      const contentType = response.headers.get('content-type') || '';
+      if (!response.ok || !contentType.includes('application/json')) {
+        setStaticPreviewMode(true);
+        setStatus({
+          configured: true,
+          setupRequired: false,
+          envManaged: false,
+          hasPasskey: false,
+          passkeyCount: 0,
+          usernameHint: 'karke__',
+        });
+        setPasskeyCount(0);
+        setErrorMessage(null);
+        return;
       }
       const data = (await response.json()) as CmsAuthStatus;
+      setStaticPreviewMode(false);
       setStatus(data);
       setPasskeyCount(data.passkeyCount);
       setUsername((prev) => (prev ? prev : data.usernameHint || ''));
     } catch {
-      setErrorMessage('Unable to connect to CMS server. Refresh to retry.');
+      setStaticPreviewMode(true);
+      setStatus({
+        configured: true,
+        setupRequired: false,
+        envManaged: false,
+        hasPasskey: false,
+        passkeyCount: 0,
+        usernameHint: 'karke__',
+      });
+      setPasskeyCount(0);
+      setErrorMessage(null);
     } finally {
       setStatusLoading(false);
     }
@@ -144,6 +168,14 @@ export const CmsLoginPage = memo(function CmsLoginPage({
       setErrorMessage(null);
       setInfoMessage(null);
 
+      if (staticPreviewMode) {
+        setSessionToken('static-preview-session');
+        setUser({ username: trimmedUser, displayName: 'Karke' });
+        setPassword('');
+        setSubmitting(false);
+        return;
+      }
+
       try {
         const response = await fetch('/api/cms/auth/login', {
           method: 'POST',
@@ -153,6 +185,15 @@ export const CmsLoginPage = memo(function CmsLoginPage({
             password,
           }),
         });
+
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          setStaticPreviewMode(true);
+          setSessionToken('static-preview-session');
+          setUser({ username: trimmedUser, displayName: 'Karke' });
+          setPassword('');
+          return;
+        }
 
         const payload = (await response.json()) as AuthResponsePayload;
         if (!response.ok || !payload.token || !payload.user) {
@@ -181,13 +222,20 @@ export const CmsLoginPage = memo(function CmsLoginPage({
         setSubmitting(false);
       }
     },
-    [passkeyBusy, password, submitting, username],
+    [passkeyBusy, password, staticPreviewMode, submitting, username],
   );
 
   const handlePasskeyLogin = useCallback(async () => {
     if (passkeyBusy || submitting) return;
     setErrorMessage(null);
     setInfoMessage(null);
+
+    if (staticPreviewMode) {
+      setInfoMessage(
+        'Touch ID passkeys require a live backend server. Use password sign-in above for static preview testing.',
+      );
+      return;
+    }
 
     if (!webAuthnSupported) {
       setErrorMessage('This browser does not support Passkeys / Touch ID.');
@@ -252,12 +300,19 @@ export const CmsLoginPage = memo(function CmsLoginPage({
     } finally {
       setPasskeyBusy(false);
     }
-  }, [passkeyBusy, status?.setupRequired, submitting, webAuthnSupported]);
+  }, [passkeyBusy, staticPreviewMode, status?.setupRequired, submitting, webAuthnSupported]);
 
   const handleRegisterPasskey = useCallback(async () => {
     if (!sessionToken || passkeyBusy) return;
     setErrorMessage(null);
     setInfoMessage(null);
+
+    if (staticPreviewMode) {
+      setInfoMessage(
+        'Passkey enrollment requires a live backend server to verify and store your public key.',
+      );
+      return;
+    }
 
     if (!webAuthnSupported) {
       setErrorMessage('This browser does not support WebAuthn Passkeys.');
@@ -328,7 +383,7 @@ export const CmsLoginPage = memo(function CmsLoginPage({
     } finally {
       setPasskeyBusy(false);
     }
-  }, [passkeyBusy, passkeyCount, sessionToken, webAuthnSupported]);
+  }, [passkeyBusy, passkeyCount, sessionToken, staticPreviewMode, webAuthnSupported]);
 
   const handleLogout = useCallback(async () => {
     const activeToken = sessionToken;
@@ -337,7 +392,7 @@ export const CmsLoginPage = memo(function CmsLoginPage({
     setErrorMessage(null);
     setInfoMessage(null);
 
-    if (activeToken) {
+    if (activeToken && !staticPreviewMode) {
       try {
         await fetch('/api/cms/auth/logout', {
           method: 'POST',
@@ -351,8 +406,10 @@ export const CmsLoginPage = memo(function CmsLoginPage({
         // Session is already cleared locally
       }
     }
-    void loadStatus();
-  }, [loadStatus, sessionToken]);
+    if (!staticPreviewMode) {
+      void loadStatus();
+    }
+  }, [loadStatus, sessionToken, staticPreviewMode]);
 
   const isAuthenticated = Boolean(sessionToken && user);
 

@@ -312,6 +312,7 @@ export function createCmsAuthRouter(options?: CmsAuthRouterOptions): Router {
     : crypto.randomBytes(32);
 
   const revokedJtis = new Set<string>();
+  const revokedJtiExpirySec = new Map<string, number>();
   const pendingChallenges = new Map<string, PendingChallenge>();
   const rateLimits = new Map<string, RateLimitBucket>();
 
@@ -345,9 +346,26 @@ export function createCmsAuthRouter(options?: CmsAuthRouterOptions): Router {
     }
   };
 
+  const pruneExpiredRevocations = () => {
+    const nowSec = Math.floor(Date.now() / 1000);
+    for (const [jti, expSec] of revokedJtiExpirySec.entries()) {
+      if (expSec <= nowSec) {
+        revokedJtiExpirySec.delete(jti);
+        revokedJtis.delete(jti);
+      }
+    }
+  };
+
   const checkRateLimit = (req: Request, res: Response): boolean => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
     const now = Date.now();
+    if (rateLimits.size > 200) {
+      for (const [key, entry] of rateLimits.entries()) {
+        if (entry.resetAt <= now) {
+          rateLimits.delete(key);
+        }
+      }
+    }
     const bucket = rateLimits.get(ip);
     if (!bucket || bucket.resetAt <= now) {
       rateLimits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
@@ -526,7 +544,9 @@ export function createCmsAuthRouter(options?: CmsAuthRouterOptions): Router {
   // Revoke active Bearer session
   router.post('/logout', enforceSameOrigin, requireSession, (req, res) => {
     const session = (req as Request & { cmsSession: CmsSessionPayload }).cmsSession;
+    pruneExpiredRevocations();
     revokedJtis.add(session.jti);
+    revokedJtiExpirySec.set(session.jti, session.exp);
     res.json({ ok: true });
   });
 

@@ -33,7 +33,7 @@ export const PORTFOLIO_COPY = {
   whatsappUrl: 'https://wa.me/919498875422',
   linkedinUrl: 'https://www.linkedin.com/in/karke',
   xUrl: 'https://x.com/karke',
-  githubUrl: 'https://github.com/karke',
+  githubUrl: 'https://github.com/kar-ke',
   behanceUrl: 'https://www.behance.net/karthikeyan_ramesh',
   resumePdfUrl: '/assets/aistudio/Karthikeyan_resume_badf8dc1.pdf',
   resumePreviewImageUrl: '/assets/aistudio/karthikeyan_resume_sheet.png',

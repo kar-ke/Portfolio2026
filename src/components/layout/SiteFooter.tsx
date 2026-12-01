@@ -158,7 +158,7 @@ export const SiteFooter = memo(function SiteFooter({
             <a
               href={PORTFOLIO_COPY.xUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               aria-label="X (Twitter)"
               className="inline-flex items-center justify-center p-1 text-white/85 hover:text-white transition-colors"
             >
@@ -167,7 +167,7 @@ export const SiteFooter = memo(function SiteFooter({
             <a
               href={PORTFOLIO_COPY.linkedinUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               aria-label="LinkedIn"
               className="inline-flex items-center justify-center p-1 text-white/85 hover:text-white transition-colors"
             >
@@ -176,7 +176,7 @@ export const SiteFooter = memo(function SiteFooter({
             <a
               href={PORTFOLIO_COPY.githubUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               aria-label="GitHub"
               className="inline-flex items-center justify-center p-1 text-white/85 hover:text-white transition-colors"
             >

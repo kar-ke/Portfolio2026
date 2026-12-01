@@ -12,8 +12,36 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
 
+  // Baseline browser security headers (compatible with fonts, media, and preview iframes)
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
+
   // CMS Authentication & WebAuthn Passkey API
   app.use('/api/cms/auth', createCmsAuthRouter());
+
+  // Clean JSON error response for malformed API payloads instead of raw HTML stack traces
+  app.use(
+    (
+      err: Error & { status?: number; type?: string },
+      req: express.Request,
+      res: express.Response,
+      next: express.NextFunction,
+    ) => {
+      if (req.path.startsWith('/api/')) {
+        if (err.type === 'entity.parse.failed' || err.status === 400) {
+          res.status(400).json({ error: 'Invalid JSON request body.' });
+          return;
+        }
+        res.status(err.status ?? 500).json({ error: 'Internal server error.' });
+        return;
+      }
+      next(err);
+    },
+  );
 
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
@@ -29,16 +57,24 @@ async function startServer() {
     app.use(
       express.static(distDir, {
         index: false,
+        setHeaders: (res, filePath) => {
+          if (filePath.includes(`${path.sep}assets${path.sep}optimized${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (path.basename(filePath) === 'sw-media.js') {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          }
+        },
       }),
     );
 
-    // SPA fallback for client routes (/cms, /workflow, /work/:id, /)
+    // SPA fallback for client routes (/cms, /workflow, /work/:id, /); never serve HTML for missing /api or /assets files
     app.get('*', (req, res, next) => {
-      if (req.path.startsWith('/api/')) {
+      if (req.path.startsWith('/api/') || req.path.startsWith('/assets/')) {
         next();
         return;
       }
       if (fs.existsSync(indexHtmlPath)) {
+        res.setHeader('Cache-Control', 'no-cache');
         res.sendFile(indexHtmlPath);
         return;
       }

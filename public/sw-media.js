@@ -1,8 +1,8 @@
 /* Scoped Cache-First Service Worker for Karthikeyan Portfolio Media Assets */
-const CACHE_VERSION = 'karke-portfolio-media-v2';
+const CACHE_VERSION = 'karke-portfolio-media-v3';
 
 /**
- * Only cache immutable optimized media assets and static portfolio vector/PDF files.
+ * Only cache immutable optimized media assets and static portfolio media/PDF files.
  * HTML documents, JS/CSS bundles, and API requests are intentionally bypassed so
  * updates deploy cleanly without stale-shell issues.
  */
@@ -13,10 +13,10 @@ function isCacheableMediaRequest(request) {
 
   const pathname = url.pathname;
   if (pathname.startsWith('/assets/optimized/')) {
-    return /\.(png|jpe?g)$/i.test(pathname);
+    return /\.(avif|webp|png|jpe?g)$/i.test(pathname);
   }
   if (pathname.startsWith('/assets/aistudio/')) {
-    return /\.(pdf|svg)$/i.test(pathname);
+    return /\.(png|jpe?g|pdf|svg)$/i.test(pathname);
   }
   return false;
 }
@@ -54,11 +54,22 @@ self.addEventListener('fetch', (event) => {
         return cached;
       }
 
-      const response = await fetch(event.request);
-      if (response && response.ok && response.type === 'basic') {
-        void cache.put(event.request, response.clone());
+      try {
+        const response = await fetch(event.request);
+        const contentType = response.headers.get('content-type') || '';
+        const isSafeAssetResponse =
+          response &&
+          response.ok &&
+          response.type === 'basic' &&
+          !contentType.toLowerCase().includes('text/html');
+
+        if (isSafeAssetResponse) {
+          void cache.put(event.request, response.clone());
+        }
+        return response;
+      } catch {
+        return Response.error();
       }
-      return response;
     }),
   );
 });
