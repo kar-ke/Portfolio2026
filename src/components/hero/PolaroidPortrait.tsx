@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { HERO_PORTRAIT_ALT, HERO_PORTRAIT_SRC } from '../../config/portfolio';
+import {
+  HERO_PORTRAIT_ALT,
+  HERO_PORTRAIT_CAPTION,
+  HERO_PORTRAIT_SRC,
+} from '../../config/portfolio';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { InstantImage } from '../common/InstantImage';
 import {
@@ -23,7 +27,7 @@ const INITIAL_TRANSFORM: PolaroidTransform = computePolaroidTransform(false, 0, 
 export function PolaroidPortrait({
   src = HERO_PORTRAIT_SRC,
   alt = HERO_PORTRAIT_ALT,
-  caption = 'me_01.jpg',
+  caption = HERO_PORTRAIT_CAPTION,
   captionRef,
   isLayerSelected = false,
 }: PolaroidPortraitProps) {

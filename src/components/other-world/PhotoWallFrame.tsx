@@ -1,10 +1,10 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import type { OptimizedImageEntry } from '../../generated/imageManifest';
 
 export interface PhotoWallFrameProps {
   /** Unique identifier for this tile instance inside the wall */
   tileId: string;
-  /** Crisp PNG image manifest entry + inline LQIP */
+  /** Optimized image manifest entry + inline LQIP */
   entry?: OptimizedImageEntry;
   /** Short personal note about this photo displayed on hover */
   note: string;
@@ -31,7 +31,7 @@ export interface PhotoWallFrameProps {
 
 /**
  * Reusable 100x100 iOS-squircle photo frame for the Other World photo wall.
- * Renders its crisp PNG photo with a pure desaturation black-and-white filter
+ * Renders its optimized photo with a pure desaturation black-and-white filter
  * (no darkening, shadow crush, or contrast shift) and smoothly reveals full color
  * over 400ms when intentionally hovered.
  */
@@ -46,6 +46,13 @@ export const PhotoWallFrame = memo(function PhotoWallFrame({
   onHoverPhoto,
   dataTestId,
 }: PhotoWallFrameProps) {
+  const imageSrc = entry ? entry.thumbSrc || entry.defaultSrc || entry.fallbackSrc : '';
+  const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [imageSrc]);
+
   const handlePointerInteract = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
       if (isZoomed || !entry || !onHoverPhoto) return;
@@ -80,15 +87,16 @@ export const PhotoWallFrame = memo(function PhotoWallFrame({
           backgroundImage: entry?.lqip ? `url("${entry.lqip}")` : undefined,
         }}
       >
-        {entry && (
+        {entry && imageSrc && !imageFailed && (
           <img
-            src={entry.defaultAvifSrc ?? entry.defaultSrc}
+            src={imageSrc}
             alt=""
             width={tileSizePx}
             height={tileSizePx}
             loading="eager"
             decoding="async"
             draggable={false}
+            onError={() => setImageFailed(true)}
             className="block h-full w-full object-cover select-none pointer-events-none"
           />
         )}

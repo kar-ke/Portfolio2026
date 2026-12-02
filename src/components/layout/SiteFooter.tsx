@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { PORTFOLIO_COPY } from '../../config/portfolio';
-import { FooterSnakeGame } from './FooterSnakeGame';
+import { FooterTetrisGame } from './FooterTetrisGame';
 
 interface SiteFooterProps {
   onCopyNotice?: (message: string) => void;
@@ -53,11 +53,12 @@ function GitHubIcon() {
 }
 
 /**
- * Exact monochromatic recreation of the reference footer layout:
- * - Full-bleed dark neutral pixel-dithered surface with pinpoint dot-matrix intersections
- * - Top-left muted "Karke" wordmark
- * - Wide rounded dark center arena housing the playable monochrome Snake game
- * - Bottom 3-zone row: "@2026 Karthikeyan Ramesh" | X / LinkedIn / GitHub icons | email + Copy pill
+ * Midnight pixel-dithered footer composition matching the reference layout:
+ * - Deep navy-charcoal micro-pixel dither with soft steel-blue registration dots
+ * - Top row: "Let’s build together" + X / LinkedIn / GitHub icons stacked on left,
+ *   email + Copy pill on right
+ * - Center: Wide recessed dark midnight chamber housing the playable monochrome Tetris game
+ * - Bottom: Centered "@2026 Karthikeyan Ramesh" copyright
  */
 export const SiteFooter = memo(function SiteFooter({
   onCopyNotice,
@@ -105,16 +106,16 @@ export const SiteFooter = memo(function SiteFooter({
   }, [onCopyNotice]);
 
   const ditherTileUrl =
-    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Crect width='6' height='6' fill='%230B0B0D'/%3E%3Crect x='0' y='0' width='2' height='2' fill='%23161619'/%3E%3Crect x='3' y='3' width='2' height='2' fill='%2318181C'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%23121215'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%23121215'/%3E%3C/svg%3E\")";
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Crect width='6' height='6' fill='%230A0E1A'/%3E%3Crect x='0' y='0' width='2' height='2' fill='%23101727'/%3E%3Crect x='3' y='3' width='2' height='2' fill='%23121A2C'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%230D1322'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%230D1322'/%3E%3C/svg%3E\")";
   const dotGridTileUrl =
-    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='88'%3E%3Crect x='94' y='4' width='2' height='2' fill='rgba(255,255,255,0.24)'/%3E%3C/svg%3E\")";
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='88'%3E%3Crect x='94' y='4' width='2' height='2' fill='rgba(116,152,224,0.28)'/%3E%3C/svg%3E\")";
 
   return (
     <footer
       data-testid="site-footer"
-      className="relative w-full overflow-hidden bg-[#0B0B0D] text-white"
+      className="relative w-full overflow-hidden bg-[#0A0E1A] text-white"
     >
-      {/* Monochrome micro-pixel dither + pinpoint registration dot grid matching the reference */}
+      {/* Midnight micro-pixel dither + steel-blue pinpoint registration dot grid */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -125,70 +126,54 @@ export const SiteFooter = memo(function SiteFooter({
         }}
       />
 
-      {/* Exact Reference 3-Band Vertical Composition */}
-      <div className="relative z-10 w-full max-w-[1320px] mx-auto px-6 sm:px-10 lg:px-14 pt-12 sm:pt-14 lg:pt-16 pb-12 sm:pb-14 lg:pb-16">
-        {/* Band 1: Top-left muted "Karke" wordmark + top-right handwritten arrow prompt in matching tone */}
-        <div className="mb-8 sm:mb-10 flex items-baseline justify-between gap-4">
-          <p
-            data-testid="footer-brand"
-            className="text-[22px] sm:text-[26px] font-medium tracking-[-0.025em] text-white/32 select-none"
-          >
-            {PORTFOLIO_COPY.brandName}
-          </p>
-          <p
-            data-testid="footer-snake-prompt"
-            className="font-handwriting text-[22px] sm:text-[26px] leading-none text-white/32 select-none text-right"
-          >
-            click arrow to start game
-          </p>
-        </div>
-
-        {/* Band 2: Full-width rounded center Snake game box */}
-        <FooterSnakeGame />
-
-        {/* Band 3: Bottom 3-column bar — Copyright | Social Icons | Email + Copy */}
-        <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-3 items-center gap-6">
-          {/* Left: Copyright */}
-          <p className="text-[13.5px] sm:text-[14px] font-normal tracking-[-0.01em] text-white/35 text-center md:text-left">
-            @{new Date().getFullYear()} Karthikeyan Ramesh
-          </p>
-
-          {/* Center: X, LinkedIn, GitHub */}
-          <div className="flex items-center justify-center gap-6 text-white/88">
-            <a
-              href={PORTFOLIO_COPY.xUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="X (Twitter)"
-              className="inline-flex items-center justify-center p-1 text-white/85 hover:text-white transition-colors"
+      {/* Reference 3-Band Vertical Composition */}
+      <div className="relative z-10 w-full max-w-[1320px] mx-auto px-6 sm:px-10 lg:px-14 pt-12 sm:pt-14 lg:pt-16 pb-10 sm:pb-12">
+        {/* Band 1: Top-left stacked heading + social icons | Top-right email + Copy pill */}
+        <div className="mb-8 sm:mb-10 flex flex-col sm:flex-row sm:items-start justify-between gap-6">
+          {/* Left: "Let’s build together" stacked above X, LinkedIn, GitHub icons */}
+          <div className="flex flex-col items-start">
+            <p
+              data-testid="footer-heading"
+              className="text-[22px] sm:text-[26px] font-medium tracking-[-0.025em] leading-[1.2] text-white/45 select-none"
             >
-              <XIcon />
-            </a>
-            <a
-              href={PORTFOLIO_COPY.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              className="inline-flex items-center justify-center p-1 text-white/85 hover:text-white transition-colors"
-            >
-              <LinkedInIcon />
-            </a>
-            <a
-              href={PORTFOLIO_COPY.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              className="inline-flex items-center justify-center p-1 text-white/85 hover:text-white transition-colors"
-            >
-              <GitHubIcon />
-            </a>
+              Let’s build together
+            </p>
+            <div className="mt-4 sm:mt-5 flex items-center gap-5 text-white/45">
+              <a
+                href={PORTFOLIO_COPY.xUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="X (Twitter)"
+                className="inline-flex items-center justify-center p-0.5 text-white/45 hover:text-white/90 transition-colors"
+              >
+                <XIcon />
+              </a>
+              <a
+                href={PORTFOLIO_COPY.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="inline-flex items-center justify-center p-0.5 text-white/45 hover:text-white/90 transition-colors"
+              >
+                <LinkedInIcon />
+              </a>
+              <a
+                href={PORTFOLIO_COPY.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                className="inline-flex items-center justify-center p-0.5 text-white/45 hover:text-white/90 transition-colors"
+              >
+                <GitHubIcon />
+              </a>
+            </div>
           </div>
 
           {/* Right: Email + Copy Pill */}
-          <div className="flex items-center justify-center md:justify-end gap-3.5 flex-wrap md:flex-nowrap">
+          <div className="flex items-center gap-3.5 flex-wrap sm:flex-nowrap sm:pt-1">
             <a
               href={`mailto:${PORTFOLIO_COPY.contactEmail}`}
-              className="text-[13.5px] sm:text-[14px] font-normal tracking-[-0.01em] text-white/58 hover:text-white/90 transition-colors whitespace-nowrap"
+              className="text-[13.5px] sm:text-[14px] font-normal tracking-[-0.01em] text-white/55 hover:text-white/90 transition-colors whitespace-nowrap"
             >
               {PORTFOLIO_COPY.contactEmail}
             </a>
@@ -196,12 +181,20 @@ export const SiteFooter = memo(function SiteFooter({
               type="button"
               onClick={handleCopyEmail}
               data-testid="footer-copy-email-btn"
-              className="inline-flex items-center justify-center h-[36px] min-w-[68px] px-5 rounded-full bg-white/[0.11] hover:bg-white/[0.18] border border-white/[0.22] text-[12.5px] font-medium text-white/90 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center h-[38px] min-w-[74px] px-5 rounded-full bg-white/[0.12] hover:bg-white/[0.18] border border-white/[0.24] text-[12.5px] font-medium text-white/92 transition-colors cursor-pointer whitespace-nowrap"
             >
               {copied ? 'Copied' : 'Copy'}
             </button>
           </div>
         </div>
+
+        {/* Band 2: Wide rounded recessed dark midnight Tetris game arena */}
+        <FooterTetrisGame />
+
+        {/* Band 3: Centered Copyright */}
+        <p className="mt-8 sm:mt-10 text-center text-[13.5px] sm:text-[14px] font-normal tracking-[-0.01em] text-white/35">
+          @{new Date().getFullYear()} Karthikeyan Ramesh
+        </p>
       </div>
     </footer>
   );

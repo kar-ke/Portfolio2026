@@ -3,11 +3,13 @@ import {
   type OptimizedImageVariant,
 } from '../generated/imageManifest';
 
-export type PreferredImageFormat = 'avif' | 'png' | 'fallback';
+export type PreferredImageFormat = 'thumb' | 'webp' | 'avif' | 'png' | 'fallback';
 
 export interface PreloadImageOptions {
   /** Approximate rendered CSS width in px so preloading picks the exact responsive variant */
   targetWidthPx?: number;
+  /** Optional preferred format override (e.g. 'thumb' for Photo Wall WebP tiles) */
+  format?: PreferredImageFormat;
   /** High-priority intent preload (hover/focus/route) vs background idle preload */
   priority?: 'high' | 'low';
 }
@@ -15,6 +17,7 @@ export interface PreloadImageOptions {
 export interface IdlePreloadItem {
   readonly sourceUrl: string;
   readonly targetWidthPx?: number;
+  readonly format?: PreferredImageFormat;
 }
 
 interface NetworkInfoLike {
@@ -45,7 +48,9 @@ export function selectCandidateVariant(
 }
 
 /**
- * Pure helper: resolves the optimal AVIF or PNG URL for a given source asset key.
+ * Pure helper: resolves the optimal WebP thumbnail, AVIF hover, or PNG URL for a given asset key.
+ * For small Photo Wall tile widths (<= 160 CSS px), always returns `entry.thumbSrc` even on 3x DPR
+ * screens so initial wall load stays well below 1 MB and never eagerly fetches 600w AVIF hover copies.
  */
 export function resolveOptimalImageUrl(
   sourceUrl: string,
@@ -62,17 +67,44 @@ export function resolveOptimalImageUrl(
     return entry.fallbackSrc;
   }
 
+  if (options.format === 'thumb' && entry.thumbSrc) {
+    return entry.thumbSrc;
+  }
+
+  if (
+    options.targetWidthPx !== undefined &&
+    options.targetWidthPx > 0 &&
+    options.targetWidthPx <= 160 &&
+    entry.thumbSrc &&
+    options.format !== 'avif'
+  ) {
+    return entry.thumbSrc;
+  }
+
+  if (options.format === 'avif') {
+    if (entry.hoverSrc) return entry.hoverSrc;
+    const avifVariant = selectCandidateVariant(
+      entry.variants,
+      options.targetWidthPx,
+      options.dpr,
+    );
+    return avifVariant?.avif ?? entry.defaultAvifSrc ?? entry.fallbackSrc;
+  }
+
   const variant = selectCandidateVariant(
     entry.variants,
     options.targetWidthPx,
     options.dpr,
   );
-  if (!variant) return entry.defaultSrc ?? entry.fallbackSrc;
+  if (!variant) return entry.thumbSrc ?? entry.defaultSrc ?? entry.fallbackSrc;
 
-  if (options.format === 'png') {
-    return variant.png ?? variant.avif ?? entry.fallbackSrc;
+  if (options.format === 'webp') {
+    return entry.thumbSrc ?? variant.webp ?? variant.avif ?? variant.png ?? entry.fallbackSrc;
   }
-  return variant.avif ?? variant.png ?? entry.fallbackSrc;
+  if (options.format === 'png') {
+    return variant.png ?? variant.webp ?? variant.jpg ?? variant.avif ?? entry.fallbackSrc;
+  }
+  return variant.webp ?? variant.jpg ?? variant.avif ?? variant.png ?? entry.fallbackSrc;
 }
 
 /**
@@ -123,12 +155,13 @@ export function preloadImageAsset(
     return Promise.resolve();
   }
 
-  const cacheKey = `${sourceUrl}::${options.targetWidthPx ?? 'max'}`;
+  const cacheKey = `${sourceUrl}::${options.targetWidthPx ?? 'max'}::${options.format ?? 'auto'}`;
   const existing = inflightPreloads.get(cacheKey);
   if (existing) return existing;
 
   const task = (async () => {
     const resolvedUrl = resolveOptimalImageUrl(sourceUrl, {
+      format: options.format,
       targetWidthPx: options.targetWidthPx,
       dpr: window.devicePixelRatio || 1,
     });
@@ -199,6 +232,7 @@ export function scheduleIdleImagePreload(
       if (cancelled) return;
       await preloadImageAsset(item.sourceUrl, {
         targetWidthPx: item.targetWidthPx,
+        format: item.format,
         priority: 'low',
       });
     }

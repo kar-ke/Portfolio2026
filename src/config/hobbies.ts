@@ -88,11 +88,64 @@ export const PHOTO_WALL_NOTES: readonly string[] = [
   'Pink helmet & best company',
 ] as const;
 
+/** Accessible alt text for each Photo Wall photograph, editable via CMS */
+export const PHOTO_WALL_ALT_TEXTS: readonly string[] = [
+  'Friends wearing colorful rainbow hats smiling together',
+  'Friends riding together in an auto rickshaw wearing bandanas',
+  'Students wearing paper crowns in a lively classroom',
+  'View from a late-night train journey window',
+  'Friends posing with finisher medals after a morning run',
+  'Black and white photograph of a classic clock tower',
+  'Floral pattern sculpted out of sand on the beach',
+  'Friends walking together along a lush green hillside trail',
+  'Late-night digital illustration in progress on an iPad',
+  'Desktop computer tower covered in colorful graphic stickers',
+  'Morning view inside a metro rail commute',
+  'Clock displaying 10:37 with a reminder note on the desk',
+  'Playful handwritten desk doodle note reading Ayyayoooo',
+  'Point-of-view photo resting feet up during a train commute',
+  'Colorful sculpted South Indian temple gopuram against the sky',
+  'Traditional festive floral kolam arranged on the floor',
+  'Traditional South Indian feast served on a fresh banana leaf',
+  'Computer monitor decorated with flowers for Ayudha Pooja',
+  'Close-up of small yellow wildflowers blooming along the roadside',
+  'Motorcycle parked outdoors after a rainy day ride',
+  'Focused design session at a quiet café table',
+  'Team Sciflare dressed in traditional attire for ethnic day',
+  'Evening sketchbook alongside a warm cup of chai',
+  'Team Sciflare group photograph dressed in coordinated black',
+  'Motorcycle odometer captured right at 99,999 kilometers',
+  'Workspace desk setup during a late design sprint',
+  'Calm early morning view seen from a balcony',
+  'Quick casual reflection photo in a mall mirror',
+  'Testing a tablet camera inside a retail store',
+  'Choosing a football from a rack of match balls',
+  'Humorous sticker reading It works on my computer',
+  'Aisles filled with rows of books inside a bookstore',
+  'Underwater snapshot hanging out in a swimming pool',
+  'Post-workout mirror snapshot at the gym',
+  'Celebrating with a birthday cake and candles',
+  'Throwback 2022 passport-style portrait photo',
+  'Quiet candid evening portrait in soft light',
+  'Intricate sandcastle built along the shoreline',
+  'Friends laughing together during golden hour light',
+  'Smiling group photo with close friends',
+  'Two friends smiling with a pink helmet before a ride',
+] as const;
+
 export function getPhotoWallNote(photoIndex: number): string {
   if (photoIndex < 0 || PHOTO_WALL_NOTES.length === 0) {
     return 'Off the screen';
   }
   return PHOTO_WALL_NOTES[photoIndex % PHOTO_WALL_NOTES.length];
+}
+
+export function getPhotoWallAlt(photoIndex: number): string {
+  if (photoIndex < 0 || PHOTO_WALL_ALT_TEXTS.length === 0) {
+    return getPhotoWallNote(photoIndex);
+  }
+  const alt = PHOTO_WALL_ALT_TEXTS[photoIndex % PHOTO_WALL_ALT_TEXTS.length];
+  return alt?.trim() ? alt : getPhotoWallNote(photoIndex);
 }
 
 export type PhotoWallCell =

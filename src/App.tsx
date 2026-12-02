@@ -51,6 +51,7 @@ import {
   type AppRouteId,
   type PortfolioRouteId,
 } from './utils/pageTransition';
+import { sendPortfolioAnalyticsEvent } from './utils/portfolioAnalytics';
 
 // Loaded on demand when the visitor opens the contact modal
 const ContactSheet = lazy(() => import('./components/layout/ContactSheet'));
@@ -134,8 +135,40 @@ export default function App() {
       ...PHOTO_WALL_IMAGES.map((photoUrl) => ({
         sourceUrl: photoUrl,
         targetWidthPx: 100,
+        format: 'thumb' as const,
       })),
     ]);
+  }, [currentRoute]);
+
+  // First-party portfolio visitor analytics (tracks public portfolio pages only; skips /cms)
+  useEffect(() => {
+    if (isCmsRoute(currentRoute)) return;
+    const pagePath = getRoutePath(currentRoute);
+    sendPortfolioAnalyticsEvent('pageview', pagePath);
+
+    const heartbeatId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        sendPortfolioAnalyticsEvent('heartbeat', pagePath);
+      }
+    }, 25_000);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        sendPortfolioAnalyticsEvent('heartbeat', pagePath);
+      }
+    };
+    const handlePageHide = () => {
+      sendPortfolioAnalyticsEvent('heartbeat', pagePath);
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+
+    return () => {
+      window.clearInterval(heartbeatId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
   }, [currentRoute]);
 
   useEffect(() => {

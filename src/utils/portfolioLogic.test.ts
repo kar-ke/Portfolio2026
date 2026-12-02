@@ -1,9 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
+import sharp from 'sharp';
 import {
   ABOUT_STORY_PARAGRAPHS,
+  DAILY_TOOL_STACK,
   EDUCATION_ITEMS,
   EXPERIENCE_ROLES,
   EXPERIENCE_SKILLS,
@@ -120,11 +124,43 @@ import {
 import {
   createSignedSessionToken,
   hashPasswordScrypt,
-  resolveWebAuthnContextFromHeaders,
+  isSameOriginRequest,
   timingSafeStringEqual,
   verifyPasswordScrypt,
   verifySignedSessionToken,
 } from '../server/cmsAuth';
+import {
+  decodeImageDataUrl,
+  isValidPhotoWallFilename,
+  parsePhotoWallAltsFromSource,
+  parsePhotoWallNotesFromSource,
+  readHeroMetadataFromPortfolioSource,
+  readProjectMetadataFromPortfolioSource,
+  removePhotoWallAltAtIndex,
+  removePhotoWallNoteAtIndex,
+  resolveConfinedChild,
+  updateHeroMetadataInSource,
+  updatePhotoWallMetadataInSource,
+  updateProjectMetadataInSource,
+} from '../server/cmsAssets';
+import {
+  derivePhotoWallHoverFilename,
+  derivePhotoWallThumbFilename,
+  encodePhotoWallDualCopy,
+  isValidPhotoWallHoverFilename,
+  isValidPhotoWallThumbFilename,
+  PHOTO_WALL_THUMB_MAX_BYTES,
+  PHOTO_WALL_THUMB_PX,
+  syncPhotoWallDualCopiesOnDisk,
+} from '../server/photoWallProcessor';
+import {
+  aggregateAnalyticsReport,
+  classifyReferrerSource,
+  detectDeviceCategory,
+  resolveCountryFromHeadersOrTimezone,
+  sanitizePagePath,
+  type StoredAnalyticsEvent,
+} from '../server/cmsAnalytics';
 import {
   computeSnakeTickMs,
   createInitialSnakeState,
@@ -134,6 +170,20 @@ import {
   stepSnakeState,
   type SnakeGameState,
 } from './snakeGame';
+import {
+  computeGhostPieceY,
+  computeTetrisTickMs,
+  createEmptyTetrisBoard,
+  createInitialTetrisState,
+  getActivePieceCells,
+  hardDropTetrisPiece,
+  moveTetrisPiece,
+  rotateTetrisPiece,
+  startTetrisGame,
+  stepTetrisState,
+  TETRIS_GAME_CONFIG,
+  type TetrisGameState,
+} from './tetrisGame';
 import { computeCvDrawerWidthPx, CV_DRAWER_SIZING } from './cvDrawer';
 import {
   canTriggerCvPrint,
@@ -894,6 +944,23 @@ test('Pinned photo wall blurs & frosts smoothly for right-side About me overlay 
   assert.equal(EDUCATION_ITEMS[0].degree, 'BSc in Computer Science');
   assert.ok(EXPERIENCE_SKILLS.length >= 6);
   assert.ok(EXPERIENCE_SKILLS.includes('Figma'));
+  assert.deepEqual(
+    DAILY_TOOL_STACK.map((t) => t.name),
+    [
+      'Figma',
+      'Framer',
+      'Cursor',
+      'Google AI Studio',
+      'Claude',
+      'ChatGPT',
+      'Adobe Photoshop',
+      'Adobe Illustrator',
+      'LottieFiles',
+    ],
+  );
+  for (const tool of DAILY_TOOL_STACK) {
+    assert.ok(tool.logoUrl.startsWith('https://'), `Expected https logo URL for ${tool.name}`);
+  }
 });
 
 test('About me card peeks 30% after photo wall reveal, centers in Story, auto-switches to TL;DR, then scrolls up cleanly', () => {
@@ -1338,7 +1405,7 @@ test('Photo Wall runs slower with non-alternating directions, interspersed empty
   assert.ok(WATER_BUBBLE_AUDIO_CONFIG.minTriggerIntervalMs >= 40);
 });
 
-test('CMS route, navbar Karke long-press gesture, scrypt hashing, Bearer sessions, and WebAuthn origin validation work securely', () => {
+test('CMS route, navbar Karke long-press gesture, scrypt hashing, Bearer sessions, and same-origin checks work securely', () => {
   // Dedicated /cms route parsing keeps top-level portfolio nav clean
   assert.equal(parseAppRouteFromLocation('/cms'), 'cms');
   assert.equal(parseAppRouteFromLocation('/CMS/'), 'cms');
@@ -1390,36 +1457,27 @@ test('CMS route, navbar Karke long-press gesture, scrypt hashing, Bearer session
     null,
   );
 
-  // WebAuthn RP ID & origin validation accepts matching hosts and rejects cross-origin spoofing
-  const prodCtx = resolveWebAuthnContextFromHeaders(
-    'https://ais-dev-demo.asia-east1.run.app',
-    'ais-dev-demo.asia-east1.run.app',
-    'localhost:3000',
-    'https',
+  // Same-origin validation accepts matching hosts and rejects cross-origin spoofing
+  assert.equal(
+    isSameOriginRequest(
+      'https://ais-dev-demo.asia-east1.run.app',
+      'ais-dev-demo.asia-east1.run.app',
+      'localhost:3000',
+    ),
+    true,
   );
-  assert.deepEqual(prodCtx, {
-    rpID: 'ais-dev-demo.asia-east1.run.app',
-    expectedOrigin: 'https://ais-dev-demo.asia-east1.run.app',
-  });
-
-  const localCtx = resolveWebAuthnContextFromHeaders(
-    'http://localhost:3000',
-    undefined,
-    'localhost:3000',
-    undefined,
+  assert.equal(
+    isSameOriginRequest('http://localhost:3000', undefined, 'localhost:3000'),
+    true,
   );
-  assert.deepEqual(localCtx, {
-    rpID: 'localhost',
-    expectedOrigin: 'http://localhost:3000',
-  });
-
-  const spoofedCtx = resolveWebAuthnContextFromHeaders(
-    'https://evil.example.com',
-    'ais-dev-demo.asia-east1.run.app',
-    'localhost:3000',
-    'https',
+  assert.equal(
+    isSameOriginRequest(
+      'https://evil.example.com',
+      'ais-dev-demo.asia-east1.run.app',
+      'localhost:3000',
+    ),
+    false,
   );
-  assert.equal(spoofedCtx, null);
 });
 
 test('Hosting readiness: every referenced portfolio & manifest asset exists on disk and static configs are valid', () => {
@@ -1450,16 +1508,35 @@ test('Hosting readiness: every referenced portfolio & manifest asset exists on d
     assertPublicFileExists(project.thumbnailSrc);
   }
 
+  let totalPhotoWallThumbBytes = 0;
   for (const photoUrl of PHOTO_WALL_IMAGES) {
     assertPublicFileExists(photoUrl);
+    const pwEntry = IMAGE_MANIFEST[photoUrl];
+    assert.ok(pwEntry?.thumbSrc, `Missing WebP thumbSrc for ${photoUrl}`);
+    assert.ok(pwEntry?.hoverSrc, `Missing AVIF hoverSrc for ${photoUrl}`);
+    assertPublicFileExists(pwEntry.thumbSrc);
+    assertPublicFileExists(pwEntry.hoverSrc);
+    const thumbSize = fs.statSync(path.join(publicDir, pwEntry.thumbSrc.slice(1))).size;
+    assert.ok(
+      thumbSize <= PHOTO_WALL_THUMB_MAX_BYTES,
+      `Photo Wall thumb exceeds 48 KB (${thumbSize} bytes): ${pwEntry.thumbSrc}`,
+    );
+    totalPhotoWallThumbBytes += thumbSize;
   }
+  assert.ok(
+    totalPhotoWallThumbBytes > 0 && totalPhotoWallThumbBytes < 1024 * 1024,
+    `Expected total Photo Wall WebP thumbnails < 1 MB, got ${totalPhotoWallThumbBytes} bytes`,
+  );
 
   // Every entry in the generated image manifest
   for (const [sourceUrl, entry] of Object.entries(IMAGE_MANIFEST)) {
     assertPublicFileExists(sourceUrl);
     assertPublicFileExists(entry.defaultSrc);
     assertPublicFileExists(entry.fallbackSrc);
+    if (entry.thumbSrc) assertPublicFileExists(entry.thumbSrc);
+    if (entry.hoverSrc) assertPublicFileExists(entry.hoverSrc);
     for (const variant of entry.variants) {
+      if (variant.webp) assertPublicFileExists(variant.webp);
       if (variant.avif) assertPublicFileExists(variant.avif);
       if (variant.png) assertPublicFileExists(variant.png);
     }
@@ -1485,4 +1562,405 @@ test('Hosting readiness: every referenced portfolio & manifest asset exists on d
     'netlify.toml must exist for Netlify deployments',
   );
 });
+
+test('CMS asset helpers enforce filename allow-list, path confinement, image decoding, and PHOTO_WALL_NOTES sync', () => {
+  // Photo wall hover filename allow-list (strictly photo-XX.<hash>.avif; rejects non-AVIF & traversal)
+  assert.equal(isValidPhotoWallFilename('photo-01.e82a1547.avif'), true);
+  assert.equal(isValidPhotoWallFilename('photo-41.9a0bc12f.avif'), true);
+  assert.equal(isValidPhotoWallFilename('photo-01.e82a1547.jpg'), false);
+  assert.equal(isValidPhotoWallFilename('../secret.avif'), false);
+  assert.equal(isValidPhotoWallFilename('sub/photo-01.e82a1547.avif'), false);
+  assert.equal(isValidPhotoWallFilename('photo-01.e82a1547.svg'), false);
+  assert.equal(isValidPhotoWallFilename('arbitrary.avif'), false);
+
+  // Path confinement blocks traversal outside target folder
+  const baseDir = path.resolve(process.cwd(), 'public/assets/optimized/photo-wall');
+  const confined = resolveConfinedChild(baseDir, 'photo-01.e82a1547.avif');
+  assert.equal(confined, path.join(baseDir, 'photo-01.e82a1547.avif'));
+  assert.equal(resolveConfinedChild(baseDir, '../index.html'), null);
+  assert.equal(resolveConfinedChild(baseDir, 'nested/photo-01.avif'), null);
+  assert.equal(resolveConfinedChild(baseDir, ''), null);
+
+  // Image data URL decoder accepts PNG/JPG/WebP/AVIF and rejects non-raster/script payloads
+  const validPng = decodeImageDataUrl(
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  );
+  assert.ok(validPng && validPng.length > 10);
+  assert.equal(decodeImageDataUrl('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='), null);
+  assert.equal(decodeImageDataUrl('data:text/html;base64,PHNjcmlwdD4='), null);
+  assert.equal(decodeImageDataUrl('not-a-data-url'), null);
+
+  // PHOTO_WALL_NOTES parser matches live config and removes an index cleanly in memory
+  const hobbiesPath = path.resolve(process.cwd(), 'src/config/hobbies.ts');
+  const hobbiesSource = fs.readFileSync(hobbiesPath, 'utf8');
+  const parsedNotes = parsePhotoWallNotesFromSource(hobbiesSource);
+  assert.equal(parsedNotes.length, PHOTO_WALL_NOTES.length);
+  assert.equal(parsedNotes[0], PHOTO_WALL_NOTES[0]);
+  assert.equal(parsedNotes[parsedNotes.length - 1], PHOTO_WALL_NOTES[PHOTO_WALL_NOTES.length - 1]);
+
+  const updatedSource = removePhotoWallNoteAtIndex(hobbiesSource, 1);
+  const remainingNotes = parsePhotoWallNotesFromSource(updatedSource);
+  assert.equal(remainingNotes.length, PHOTO_WALL_NOTES.length - 1);
+  assert.equal(remainingNotes[0], PHOTO_WALL_NOTES[0]);
+  assert.equal(remainingNotes[1], PHOTO_WALL_NOTES[2]);
+
+  // PHOTO_WALL_ALT_TEXTS syncs on edit and delete in memory
+  const parsedAlts = parsePhotoWallAltsFromSource(hobbiesSource);
+  assert.equal(parsedAlts.length, PHOTO_WALL_NOTES.length);
+  const editedHobbies = updatePhotoWallMetadataInSource(hobbiesSource, 0, {
+    description: 'Updated rainbow hat caption',
+    altText: 'Updated accessible alt text for photo 1',
+  });
+  assert.equal(parsePhotoWallNotesFromSource(editedHobbies)[0], 'Updated rainbow hat caption');
+  assert.equal(parsePhotoWallAltsFromSource(editedHobbies)[0], 'Updated accessible alt text for photo 1');
+  assert.equal(parsePhotoWallAltsFromSource(removePhotoWallAltAtIndex(hobbiesSource, 0)).length, parsedAlts.length - 1);
+
+  // Hero Polaroid & Project metadata updates round-trip cleanly in memory
+  const portfolioPath = path.resolve(process.cwd(), 'src/config/portfolio.ts');
+  const portfolioSource = fs.readFileSync(portfolioPath, 'utf8');
+  const editedHero = updateHeroMetadataInSource(portfolioSource, {
+    description: 'Updated Hero Portrait',
+    altText: 'Updated portrait alt text',
+    polaroidCaption: 'me_02.jpg',
+    locationLabel: 'Chennai, India',
+  });
+  const heroRead = readHeroMetadataFromPortfolioSource(editedHero);
+  assert.equal(heroRead.description, 'Updated Hero Portrait');
+  assert.equal(heroRead.altText, 'Updated portrait alt text');
+  assert.equal(heroRead.polaroidCaption, 'me_02.jpg');
+  assert.equal(heroRead.locationLabel, 'Chennai, India');
+
+  const editedProject = updateProjectMetadataInSource(portfolioSource, 'getset11', {
+    description: 'Updated GetSet11 Title',
+    altText: 'Updated GetSet11 Alt',
+    highlightBadge: '100+ Screens',
+    role: 'Lead Product Designer',
+    timeline: '2025 – 2026',
+  });
+  const projRead = readProjectMetadataFromPortfolioSource(editedProject, 'getset11');
+  assert.equal(projRead?.description, 'Updated GetSet11 Title');
+  assert.equal(projRead?.altText, 'Updated GetSet11 Alt');
+  assert.equal(projRead?.highlightBadge, '100+ Screens');
+  assert.equal(projRead?.role, 'Lead Product Designer');
+  assert.equal(projRead?.timeline, '2025 – 2026');
+});
+
+test('CMS website analytics classifies sources, geography, devices, and aggregates KPIs + timeseries cleanly', () => {
+  // Path sanitization excludes /cms & /api while preserving public portfolio routes
+  assert.equal(sanitizePagePath('/'), '/');
+  assert.equal(sanitizePagePath('/work/getset11/'), '/work/getset11');
+  assert.equal(sanitizePagePath('/cms'), null);
+  assert.equal(sanitizePagePath('/api/cms/auth/login'), null);
+
+  // Source classification maps major referrers and UTM overrides
+  assert.equal(classifyReferrerSource('', null, 'karke.design'), 'Direct');
+  assert.equal(classifyReferrerSource('https://www.linkedin.com/in/karke', null, 'karke.design'), 'LinkedIn');
+  assert.equal(classifyReferrerSource('https://www.behance.net/gallery/123', null, 'karke.design'), 'Behance');
+  assert.equal(classifyReferrerSource('https://github.com/kar-ke', null, 'karke.design'), 'GitHub');
+  assert.equal(classifyReferrerSource('', 'whatsapp', 'karke.design'), 'WhatsApp');
+
+  // Geography prefers CDN geo headers and falls back cleanly to timezone
+  assert.deepEqual(
+    resolveCountryFromHeadersOrTimezone({ 'x-vercel-ip-country': 'IN' }, 'America/New_York'),
+    { countryCode: 'IN', country: 'India' },
+  );
+  assert.deepEqual(
+    resolveCountryFromHeadersOrTimezone({}, 'America/Los_Angeles'),
+    { countryCode: 'US', country: 'United States' },
+  );
+
+  // Device detection
+  assert.equal(detectDeviceCategory('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile', 390), 'Mobile');
+  assert.equal(detectDeviceCategory('Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)', 820), 'Tablet');
+  assert.equal(detectDeviceCategory('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 1440), 'Desktop');
+
+  // Aggregation computes live visitors, unique visitors, page views, bounce rate, avg session time, chart & breakdowns
+  const nowMs = Date.parse('2026-12-01T15:30:00.000Z');
+  const events: StoredAnalyticsEvent[] = [
+    // Session 1 (active live visitor, 2 pages, 90s -> non-bounce)
+    {
+      id: 'e1',
+      type: 'pageview',
+      ts: nowMs - 120_000,
+      visitorId: 'v_alpha1',
+      sessionId: 's_alpha1',
+      path: '/',
+      source: 'LinkedIn',
+      country: 'India',
+      countryCode: 'IN',
+      device: 'Desktop',
+      durationSec: 0,
+    },
+    {
+      id: 'e2',
+      type: 'pageview',
+      ts: nowMs - 30_000,
+      visitorId: 'v_alpha1',
+      sessionId: 's_alpha1',
+      path: '/work/getset11',
+      source: 'LinkedIn',
+      country: 'India',
+      countryCode: 'IN',
+      device: 'Desktop',
+      durationSec: 90,
+    },
+    // Session 2 (yesterday, 1 page, 0s -> bounce)
+    {
+      id: 'e3',
+      type: 'pageview',
+      ts: Date.parse('2026-11-30T10:00:00.000Z'),
+      visitorId: 'v_beta22',
+      sessionId: 's_beta22',
+      path: '/',
+      source: 'Direct',
+      country: 'United States',
+      countryCode: 'US',
+      device: 'Mobile',
+      durationSec: 0,
+    },
+  ];
+
+  const report = aggregateAnalyticsReport(events, '2026-11-30', '2026-12-01', nowMs);
+  assert.equal(report.granularity, 'day');
+  assert.equal(report.liveVisitors, 1);
+  assert.equal(report.uniqueVisitors, 2);
+  assert.equal(report.totalPageViews, 3);
+  assert.equal(report.bounceRate, 50);
+  assert.equal(report.avgSessionDurationSec, 45);
+  assert.equal(report.timeseries.length, 2);
+  assert.equal(report.timeseries[0].pageViews, 1);
+  assert.equal(report.timeseries[1].pageViews, 2);
+  assert.equal(report.sources.length, 2);
+  assert.equal(report.pages[0].label, '/');
+  assert.equal(report.pages[0].count, 2);
+  assert.equal(report.geography.length, 2);
+  assert.equal(report.devices.length, 2);
+
+  // Single-day filter switches cleanly to 24 hourly buckets
+  const todayReport = aggregateAnalyticsReport(events, '2026-12-01', '2026-12-01', nowMs);
+  assert.equal(todayReport.granularity, 'hour');
+  assert.equal(todayReport.timeseries.length, 24);
+  assert.equal(todayReport.totalPageViews, 2);
+  assert.equal(todayReport.uniqueVisitors, 1);
+});
+
+test('Footer Tetris game starts from resting T-tetromino and handles movement, wall-kick rotation, ghost drop, line clearing, and top-out reset', () => {
+  let seed = 17;
+  const seededRng = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+
+  // Resting state matches reference silhouette: upright T-tetromino flush on the bottom floor (~25% from left)
+  const initial = createInitialTetrisState(120, TETRIS_GAME_CONFIG, seededRng);
+  assert.equal(initial.status, 'ready');
+  assert.equal(initial.score, 0);
+  assert.equal(initial.lines, 0);
+  assert.equal(initial.bestScore, 120);
+  assert.equal(initial.activePiece.type, 'T');
+  assert.equal(initial.activePiece.rotation, 0);
+  const restingCells = getActivePieceCells(initial.activePiece);
+  assert.equal(restingCells.length, 4);
+  assert.equal(Math.max(...restingCells.map((c) => c.y)), TETRIS_GAME_CONFIG.rows - 1);
+
+  // Starting play anchors the resting T-tetromino onto the board and spawns the next piece at the top
+  const started = startTetrisGame(initial, TETRIS_GAME_CONFIG, seededRng);
+  assert.equal(started.status, 'playing');
+  for (const cell of restingCells) {
+    assert.equal(started.board[cell.y][cell.x], 'T');
+  }
+  assert.ok(started.activePiece.y <= 1);
+
+  // Horizontal movement shifts piece and clamps cleanly at arena boundaries
+  const movedLeft = moveTetrisPiece(started, -1, TETRIS_GAME_CONFIG);
+  assert.equal(movedLeft.activePiece.x, started.activePiece.x - 1);
+  let clampedLeft = movedLeft;
+  for (let i = 0; i < TETRIS_GAME_CONFIG.cols + 4; i += 1) {
+    clampedLeft = moveTetrisPiece(clampedLeft, -1, TETRIS_GAME_CONFIG);
+  }
+  const minLeftX = Math.min(...getActivePieceCells(clampedLeft.activePiece).map((c) => c.x));
+  assert.equal(minLeftX, 0);
+
+  // Wall-kick rotation keeps an I-piece inside bounds when rotated against the left wall
+  const wallKickSetup: TetrisGameState = {
+    ...started,
+    board: createEmptyTetrisBoard(TETRIS_GAME_CONFIG),
+    activePiece: { type: 'I', rotation: 1, x: -2, y: 2 },
+  };
+  const rotated = rotateTetrisPiece(wallKickSetup, TETRIS_GAME_CONFIG);
+  assert.equal(rotated.activePiece.rotation, 2);
+  assert.ok(getActivePieceCells(rotated.activePiece).every((c) => c.x >= 0 && c.x < TETRIS_GAME_CONFIG.cols));
+
+  // Ghost landing Y projects straight down to the floor and hard drop locks immediately with drop bonus
+  const emptyBoard = createEmptyTetrisBoard(TETRIS_GAME_CONFIG);
+  const dropSetup: TetrisGameState = {
+    ...started,
+    board: emptyBoard,
+    activePiece: { type: 'O', rotation: 0, x: 10, y: 0 },
+    score: 0,
+    lines: 0,
+  };
+  const ghostY = computeGhostPieceY(dropSetup.board, dropSetup.activePiece, TETRIS_GAME_CONFIG);
+  assert.equal(ghostY, TETRIS_GAME_CONFIG.rows - 2);
+
+  const afterHardDrop = hardDropTetrisPiece(dropSetup, TETRIS_GAME_CONFIG, seededRng);
+  assert.equal(afterHardDrop.justLocked, true);
+  assert.equal(afterHardDrop.board[TETRIS_GAME_CONFIG.rows - 1][10], 'O');
+  assert.equal(afterHardDrop.board[TETRIS_GAME_CONFIG.rows - 2][11], 'O');
+  assert.ok(afterHardDrop.score > 10);
+
+  // Completing a full 22-cell bottom row clears it, awards line bonus, increments lines, and speeds up tickMs
+  const almostFullBoard = createEmptyTetrisBoard(TETRIS_GAME_CONFIG);
+  for (let c = 0; c < TETRIS_GAME_CONFIG.cols; c += 1) {
+    if (c < 18) {
+      almostFullBoard[TETRIS_GAME_CONFIG.rows - 1][c] = 'J';
+    }
+  }
+  const clearSetup: TetrisGameState = {
+    ...started,
+    board: almostFullBoard,
+    activePiece: { type: 'I', rotation: 0, x: 18, y: TETRIS_GAME_CONFIG.rows - 2 },
+    score: 50,
+    lines: 0,
+    bestScore: 120,
+    tickMs: TETRIS_GAME_CONFIG.initialTickMs,
+  };
+  const afterClear = stepTetrisState(clearSetup, TETRIS_GAME_CONFIG, seededRng);
+  assert.deepEqual(afterClear.lastClearedRows, [TETRIS_GAME_CONFIG.rows - 1]);
+  assert.equal(afterClear.lines, 1);
+  assert.equal(afterClear.score, 160);
+  assert.equal(afterClear.bestScore, 160);
+  assert.equal(afterClear.tickMs, computeTetrisTickMs(1, TETRIS_GAME_CONFIG));
+  assert.ok(afterClear.tickMs < clearSetup.tickMs);
+  assert.ok(afterClear.board[TETRIS_GAME_CONFIG.rows - 1].every((cell) => cell === null));
+
+  // Top-out resets cleanly to resting silhouette without Game Over banner while preserving bestScore
+  const cloggedBoard = createEmptyTetrisBoard(TETRIS_GAME_CONFIG);
+  for (let r = 0; r < TETRIS_GAME_CONFIG.rows; r += 1) {
+    for (let c = 0; c < TETRIS_GAME_CONFIG.cols - 1; c += 1) {
+      cloggedBoard[r][c] = 'L';
+    }
+  }
+  const topOutSetup: TetrisGameState = {
+    ...started,
+    board: cloggedBoard,
+    activePiece: { type: 'O', rotation: 0, x: 10, y: 0 },
+    nextPiece: 'T',
+    score: 240,
+    bestScore: 160,
+  };
+  const afterTopOut = stepTetrisState(topOutSetup, TETRIS_GAME_CONFIG, seededRng);
+  assert.equal(afterTopOut.status, 'ready');
+  assert.equal(afterTopOut.justReset, true);
+  assert.equal(afterTopOut.score, 0);
+  assert.equal(afterTopOut.bestScore, 250);
+  assert.equal(afterTopOut.activePiece.type, 'T');
+});
+
+test('Photo Wall dual-copy processor creates <=48 KB WebP thumbs + HD AVIF hovers and backfills/cleans disk cleanly', async () => {
+  // Filename derivation & validation round-trip cleanly and reject traversal
+  assert.equal(isValidPhotoWallHoverFilename('photo-07.a1b2c3d4.avif'), true);
+  assert.equal(isValidPhotoWallThumbFilename('photo-07.a1b2c3d4.thumb.webp'), true);
+  assert.equal(
+    derivePhotoWallThumbFilename('photo-07.a1b2c3d4.avif'),
+    'photo-07.a1b2c3d4.thumb.webp',
+  );
+  assert.equal(
+    derivePhotoWallHoverFilename('photo-07.a1b2c3d4.thumb.webp'),
+    'photo-07.a1b2c3d4.avif',
+  );
+  assert.equal(derivePhotoWallThumbFilename('../photo-07.a1b2c3d4.avif'), null);
+  assert.equal(derivePhotoWallHoverFilename('photo-07.a1b2c3d4.jpg'), null);
+
+  // Synthesize a detailed 720x720 RGB test PNG in memory to verify dual encoding
+  const width = 720;
+  const height = 720;
+  const rawPixels = Buffer.alloc(width * height * 3);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const idx = (y * width + x) * 3;
+      rawPixels[idx] = (x * 7 + y * 3) & 255;
+      rawPixels[idx + 1] = ((x ^ y) * 5) & 255;
+      rawPixels[idx + 2] = (y * 11 + x * 2) & 255;
+    }
+  }
+  const sourcePng = await sharp(rawPixels, { raw: { width, height, channels: 3 } })
+    .png()
+    .toBuffer();
+
+  const dual = await encodePhotoWallDualCopy(sourcePng, 'photo-01');
+  assert.match(dual.hoverFilename, /^photo-01\.[0-9a-f]{8}\.avif$/);
+  assert.match(dual.thumbFilename, /^photo-01\.[0-9a-f]{8}\.thumb\.webp$/);
+  assert.equal(dual.thumbWidth, PHOTO_WALL_THUMB_PX);
+  assert.equal(dual.thumbHeight, PHOTO_WALL_THUMB_PX);
+  assert.equal(dual.hoverWidth, 600);
+  assert.equal(dual.hoverHeight, 600);
+  assert.ok(dual.thumbBuffer.length > 0);
+  assert.ok(
+    dual.thumbBuffer.length <= PHOTO_WALL_THUMB_MAX_BYTES,
+    `Expected WebP thumbnail <= ${PHOTO_WALL_THUMB_MAX_BYTES} bytes, got ${dual.thumbBuffer.length}`,
+  );
+  assert.ok(dual.hoverBuffer.length > 0);
+
+  const thumbMeta = await sharp(dual.thumbBuffer).metadata();
+  const hoverMeta = await sharp(dual.hoverBuffer).metadata();
+  assert.equal(thumbMeta.format, 'webp');
+  assert.equal(thumbMeta.width, PHOTO_WALL_THUMB_PX);
+  assert.equal(hoverMeta.format, 'heif');
+  assert.equal(hoverMeta.width, 600);
+
+  // Disk sync backfills missing .thumb.webp from existing .avif, migrates legacy .jpg, and removes orphans
+  const tmpDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'karke-photo-wall-test-'));
+  try {
+    // Seed: 1) existing AVIF missing its thumb, 2) legacy JPG, 3) orphaned .thumb.webp
+    await fsp.writeFile(path.join(tmpDir, dual.hoverFilename), dual.hoverBuffer);
+    const legacyJpg = await sharp(sourcePng).jpeg({ quality: 88 }).toBuffer();
+    await fsp.writeFile(path.join(tmpDir, 'photo-02.11223344.jpg'), legacyJpg);
+    await fsp.writeFile(path.join(tmpDir, 'photo-99.deadbeef.thumb.webp'), dual.thumbBuffer);
+
+    const report = await syncPhotoWallDualCopiesOnDisk(tmpDir);
+    assert.equal(report.pairs.length, 2);
+    assert.equal(report.generatedThumbs, 2); // 1 backfilled + 1 migrated
+    assert.equal(report.generatedHovers, 1); // 1 migrated from legacy JPG
+    assert.equal(report.removedOrphans, 1);
+    assert.ok(report.totalThumbBytes > 0 && report.totalThumbBytes <= PHOTO_WALL_THUMB_MAX_BYTES * 2);
+    assert.ok(report.totalHoverBytes > 0);
+
+    const remainingFiles = (await fsp.readdir(tmpDir)).sort();
+    assert.equal(remainingFiles.length, 4);
+    assert.equal(remainingFiles.filter((f) => f.endsWith('.thumb.webp')).length, 2);
+    assert.equal(remainingFiles.filter((f) => f.endsWith('.avif')).length, 2);
+    assert.equal(remainingFiles.some((f) => f.endsWith('.jpg')), false);
+    assert.equal(remainingFiles.includes('photo-99.deadbeef.thumb.webp'), false);
+
+    // Second sync is idempotent (0 new generations, 0 orphans removed)
+    const secondReport = await syncPhotoWallDualCopiesOnDisk(tmpDir);
+    assert.equal(secondReport.generatedThumbs, 0);
+    assert.equal(secondReport.generatedHovers, 0);
+    assert.equal(secondReport.removedOrphans, 0);
+    assert.equal(secondReport.pairs.length, 2);
+  } finally {
+    await fsp.rm(tmpDir, { recursive: true, force: true });
+  }
+
+  // Image preloader resolves thumbSrc strictly for 100px tiles even on 3x DPR screens
+  const sampleKey = Object.keys(IMAGE_MANIFEST).find((k) => k.includes('/photo-wall/'));
+  if (sampleKey) {
+    const sampleEntry = IMAGE_MANIFEST[sampleKey];
+    const resolvedFor3xTile = resolveOptimalImageUrl(sampleKey, {
+      targetWidthPx: 100,
+      dpr: 3,
+      format: 'thumb',
+    });
+    if (sampleEntry.thumbSrc) {
+      assert.equal(resolvedFor3xTile, sampleEntry.thumbSrc);
+    } else {
+      assert.equal(resolvedFor3xTile, sampleEntry.defaultSrc);
+    }
+  }
+});
+
+
+
+
 

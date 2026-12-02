@@ -2,7 +2,9 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
-import { createCmsAuthRouter } from './src/server/cmsAuth.ts';
+import { createCmsAuthSystem } from './src/server/cmsAuth.ts';
+import { createCmsAssetsRouter } from './src/server/cmsAssets.ts';
+import { createAnalyticsSystem } from './src/server/cmsAnalytics.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -20,8 +22,21 @@ async function startServer() {
     next();
   });
 
-  // CMS Authentication & WebAuthn Passkey API
-  app.use('/api/cms/auth', createCmsAuthRouter());
+  // Single-admin CMS Authentication, Website Analytics & Protected Code-Asset Management API
+  const cmsAuth = createCmsAuthSystem();
+  const analytics = createAnalyticsSystem({
+    requireSession: cmsAuth.requireSession,
+  });
+  app.use('/api/analytics', analytics.publicRouter);
+  app.use('/api/cms/auth', cmsAuth.router);
+  app.use('/api/cms/analytics', analytics.cmsRouter);
+  app.use(
+    '/api/cms/assets',
+    createCmsAssetsRouter({
+      requireSession: cmsAuth.requireSession,
+      enforceSameOrigin: cmsAuth.enforceSameOrigin,
+    }),
+  );
 
   // Clean JSON error response for malformed API payloads instead of raw HTML stack traces
   app.use(
@@ -44,6 +59,22 @@ async function startServer() {
   );
 
   if (!IS_PROD) {
+    const publicDir = path.resolve(process.cwd(), 'public');
+    app.use('/assets', (req, res, next) => {
+      const cleanRel = decodeURIComponent(req.path).replace(/^\/+/, '');
+      const fullPath = path.resolve(publicDir, 'assets', cleanRel);
+      const assetsRoot = path.resolve(publicDir, 'assets');
+      if (
+        !fullPath.startsWith(`${assetsRoot}${path.sep}`) ||
+        !fs.existsSync(fullPath) ||
+        fs.statSync(fullPath).isDirectory()
+      ) {
+        res.status(404).end();
+        return;
+      }
+      next();
+    });
+
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },

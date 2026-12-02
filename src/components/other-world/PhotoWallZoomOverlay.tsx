@@ -100,6 +100,27 @@ const ZoomOverlayItem = memo(function ZoomOverlayItem({
 }: ZoomOverlayItemProps) {
   const { zoom, closing } = instance;
   const [expanded, setExpanded] = useState(reducedMotion);
+  const thumbSrc = zoom.entry.thumbSrc || zoom.entry.defaultSrc || zoom.entry.fallbackSrc;
+  const hoverSrc = zoom.entry.hoverSrc || zoom.entry.defaultAvifSrc || '';
+  const shouldLoadHd = Boolean(hoverSrc && hoverSrc !== thumbSrc);
+  const [thumbFailed, setThumbFailed] = useState(false);
+  const [hdFailed, setHdFailed] = useState(false);
+  const [hdLoaded, setHdLoaded] = useState(false);
+  const hdImgRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    setThumbFailed(false);
+  }, [thumbSrc]);
+
+  useEffect(() => {
+    setHdFailed(false);
+    const img = hdImgRef.current;
+    if (shouldLoadHd && img && img.complete && img.naturalWidth > 0) {
+      setHdLoaded(true);
+    } else {
+      setHdLoaded(false);
+    }
+  }, [hoverSrc, shouldLoadHd]);
 
   const tiltLayerRef = useRef<HTMLDivElement>(null);
   const imageParallaxRef = useRef<HTMLDivElement>(null);
@@ -330,7 +351,7 @@ const ZoomOverlayItem = memo(function ZoomOverlayItem({
             className="photo-wall-liquid-glass-sheen"
           />
 
-          {/* Crisp 300x300 PNG photo with liquid-smooth concentric corners & 400ms pure B/W -> color reveal */}
+          {/* Instant WebP thumbnail base + real-time on-demand HD AVIF crossfade with synchronized 400ms B/W -> color reveal */}
           <div
             className="photo-wall-liquid-glass-inner"
             style={{
@@ -345,24 +366,61 @@ const ZoomOverlayItem = memo(function ZoomOverlayItem({
                 height: '100%',
                 transform: reducedMotion ? 'none' : 'scale(1.045)',
               }}
-              className="will-change-transform"
+              className="relative will-change-transform"
             >
-              <img
-                src={zoom.entry.defaultAvifSrc ?? zoom.entry.defaultSrc}
-                alt={zoom.note}
-                width={Math.round(targetPhotoSize)}
-                height={Math.round(targetPhotoSize)}
-                loading="eager"
-                decoding="sync"
-                draggable={false}
-                style={{
-                  filter: expanded ? 'grayscale(0%)' : 'grayscale(100%)',
-                  transition: reducedMotion
-                    ? 'none'
-                    : `filter ${PHOTO_WALL_ZOOM_MOTION.colorRevealDurationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`,
-                }}
-                className="block h-full w-full object-cover select-none pointer-events-none"
-              />
+              {thumbSrc && !thumbFailed && (
+                <img
+                  src={thumbSrc}
+                  alt={shouldLoadHd && !hdFailed ? '' : zoom.note}
+                  width={Math.round(targetPhotoSize)}
+                  height={Math.round(targetPhotoSize)}
+                  loading="eager"
+                  decoding="sync"
+                  draggable={false}
+                  onError={() => setThumbFailed(true)}
+                  style={{
+                    filter: expanded ? 'grayscale(0%)' : 'grayscale(100%)',
+                    transition: reducedMotion
+                      ? 'none'
+                      : `filter ${PHOTO_WALL_ZOOM_MOTION.colorRevealDurationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+                  }}
+                  className="block h-full w-full object-cover select-none pointer-events-none"
+                />
+              )}
+
+              {shouldLoadHd && !hdFailed && (
+                <img
+                  ref={hdImgRef}
+                  src={hoverSrc}
+                  alt={zoom.note}
+                  width={Math.round(targetPhotoSize)}
+                  height={Math.round(targetPhotoSize)}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  draggable={false}
+                  onLoad={(event) => {
+                    const imgEl = event.currentTarget;
+                    if (typeof imgEl.decode === 'function') {
+                      imgEl
+                        .decode()
+                        .catch(() => {})
+                        .finally(() => setHdLoaded(true));
+                    } else {
+                      setHdLoaded(true);
+                    }
+                  }}
+                  onError={() => setHdFailed(true)}
+                  style={{
+                    opacity: hdLoaded ? 1 : 0,
+                    filter: expanded ? 'grayscale(0%)' : 'grayscale(100%)',
+                    transition: reducedMotion
+                      ? 'none'
+                      : `opacity 180ms ease-out, filter ${PHOTO_WALL_ZOOM_MOTION.colorRevealDurationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+                  }}
+                  className="absolute inset-0 block h-full w-full object-cover select-none pointer-events-none"
+                />
+              )}
             </div>
           </div>
         </div>

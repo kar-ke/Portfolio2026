@@ -2,6 +2,13 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
+import {
+  encodePhotoWallDualCopy,
+  PHOTO_WALL_HOVER_RETINA_PX,
+  PHOTO_WALL_THUMB_PX,
+  resolveConfinedPhotoWallFile,
+  syncPhotoWallDualCopiesOnDisk,
+} from '../src/server/photoWallProcessor.ts';
 
 interface OptimizationTarget {
   /** Public URL key used across portfolio config (e.g. '/assets/aistudio/image_3c6051a0.png') */
@@ -55,8 +62,12 @@ const ACTIVE_TARGETS: readonly OptimizationTarget[] = [
 
 interface GeneratedVariant {
   readonly width: number;
+  readonly webp?: string;
+  readonly webpBytes?: number;
   readonly avif?: string;
   readonly avifBytes?: number;
+  readonly jpg?: string;
+  readonly jpgBytes?: number;
   readonly png?: string;
   readonly pngBytes?: number;
 }
@@ -68,6 +79,10 @@ interface GeneratedEntry {
   readonly dominantColor: string;
   readonly lqip: string;
   readonly variants: readonly GeneratedVariant[];
+  readonly thumbSrc?: string;
+  readonly thumbBytes?: number;
+  readonly hoverSrc?: string;
+  readonly hoverBytes?: number;
   readonly avifSrcSet?: string;
   readonly defaultAvifSrc?: string;
   readonly pngSrcSet?: string;
@@ -75,17 +90,6 @@ interface GeneratedEntry {
   readonly defaultSrc: string;
   readonly fallbackSrc: string;
 }
-
-/** Minimum square display size for 3x Liquid Glass photo wall zoom */
-const PHOTO_WALL_MIN_PX = 300;
-/** Crisp 2x Retina square dimension (600x600px) for 300px Liquid Glass photo wall zoom */
-const PHOTO_WALL_RETINA_PX = 600;
-/** High-fidelity AVIF settings preserving fine facial detail and vibrant color */
-const PHOTO_WALL_AVIF_OPTIONS = {
-  quality: 80,
-  effort: 4,
-  chromaSubsampling: '4:4:4' as const,
-};
 
 function rgbToHex(r: number, g: number, b: number): string {
   const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
@@ -254,17 +258,20 @@ async function discoverRawPhotoWallUploads(): Promise<RawPhotoWallUpload[]> {
 }
 
 /**
- * Converts all newly uploaded high-quality Photo Wall images into crisp 600x600 Retina AVIFs
- * and removes all legacy low-quality PNG/WebP files from public/assets/optimized/photo-wall/.
+ * Converts all newly uploaded high-quality Photo Wall images into paired copies:
+ * 1) Crisp small WebP thumbnail (200x200 Retina, <= 48 KB) for sub-1 MB initial wall load
+ * 2) High-quality AVIF hover copy (600x600 Retina) loaded on demand on hover
+ * Also backfills missing WebP thumbnails for any existing AVIF images on disk.
  */
 async function processPhotoWallAssets(): Promise<{
   keys: string[];
   entries: Record<string, Omit<GeneratedEntry, 'sourceUrl'>>;
-  totalAvifBytes: number;
+  totalThumbBytes: number;
+  totalHoverBytes: number;
 }> {
   await fs.mkdir(PHOTO_WALL_OUTPUT_DIR, { recursive: true });
 
-  // 1. Convert any newly uploaded high-quality raw images into crisp Retina AVIFs
+  // 1. Convert any newly uploaded raw images into paired WebP thumbnail + AVIF hover copies
   const rawUploads = await discoverRawPhotoWallUploads();
   if (rawUploads.length > 0) {
     const existingFiles = await fs.readdir(PHOTO_WALL_OUTPUT_DIR);
@@ -272,112 +279,92 @@ async function processPhotoWallAssets(): Promise<{
     for (const upload of rawUploads) {
       const slotId = `photo-${String(upload.order).padStart(2, '0')}`;
       const sourceBuffer = await fs.readFile(upload.filePath);
-      const hash = crypto
-        .createHash('sha256')
-        .update(sourceBuffer)
-        .digest('hex')
-        .slice(0, 8);
-      const targetFileName = `${slotId}.${hash}.avif`;
-      const targetPath = path.join(PHOTO_WALL_OUTPUT_DIR, targetFileName);
+      const dual = await encodePhotoWallDualCopy(sourceBuffer, slotId);
 
-      // Remove any previous low-quality or older versions for this slot (preserving exact hash match)
+      // Remove stale versions for this slot before writing the new pair
       for (const existing of existingFiles) {
         if (
-          existing !== targetFileName &&
+          existing !== dual.hoverFilename &&
+          existing !== dual.thumbFilename &&
           (existing.startsWith(`${slotId}-`) || existing.startsWith(`${slotId}.`))
         ) {
-          await fs.rm(path.join(PHOTO_WALL_OUTPUT_DIR, existing), { force: true });
+          const oldPath = resolveConfinedPhotoWallFile(PHOTO_WALL_OUTPUT_DIR, existing);
+          if (oldPath) {
+            await fs.rm(oldPath, { force: true });
+          }
         }
       }
 
-      let alreadyEncoded = false;
-      try {
-        const stat = await fs.stat(targetPath);
-        alreadyEncoded = stat.size > 0;
-      } catch {
-        alreadyEncoded = false;
-      }
-
-      if (!alreadyEncoded) {
-        const oriented = sharp(sourceBuffer).rotate();
-        const meta = await oriented.metadata();
-        const minSourceSide = Math.min(
-          meta.width ?? PHOTO_WALL_RETINA_PX,
-          meta.height ?? PHOTO_WALL_RETINA_PX,
-        );
-        const targetDim = Math.max(
-          PHOTO_WALL_MIN_PX,
-          Math.min(PHOTO_WALL_RETINA_PX, minSourceSide),
-        );
-
-        const avifBuffer = await sharp(sourceBuffer)
-          .rotate()
-          .resize(targetDim, targetDim, {
-            fit: 'cover',
-            position: 'centre',
-            kernel: sharp.kernel.lanczos3,
-          })
-          .avif(PHOTO_WALL_AVIF_OPTIONS)
-          .toBuffer();
-
-        await fs.writeFile(targetPath, avifBuffer);
+      const hoverPath = resolveConfinedPhotoWallFile(PHOTO_WALL_OUTPUT_DIR, dual.hoverFilename);
+      const thumbPath = resolveConfinedPhotoWallFile(PHOTO_WALL_OUTPUT_DIR, dual.thumbFilename);
+      if (hoverPath && thumbPath) {
+        await fs.writeFile(hoverPath, dual.hoverBuffer);
+        await fs.writeFile(thumbPath, dual.thumbBuffer);
       }
       await fs.rm(upload.filePath, { force: true });
     }
   }
 
-  // 2. Remove all legacy low-quality non-AVIF files from photo-wall directory
-  const currentFiles = await fs.readdir(PHOTO_WALL_OUTPUT_DIR);
-  for (const file of currentFiles) {
-    if (!/^photo-\d+\.[0-9a-f]+\.avif$/i.test(file)) {
-      await fs.rm(path.join(PHOTO_WALL_OUTPUT_DIR, file), { force: true });
-    }
-  }
-
-  // 3. Index all high-quality AVIF photo-wall tiles (sorted photo-01 .. photo-41)
-  const avifFiles = (await fs.readdir(PHOTO_WALL_OUTPUT_DIR))
-    .filter((f) => /^photo-\d+\.[0-9a-f]+\.avif$/i.test(f))
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  // 2. Ensure every existing Photo Wall image on disk has BOTH its small WebP thumb and AVIF hover copy
+  const syncReport = await syncPhotoWallDualCopiesOnDisk(PHOTO_WALL_OUTPUT_DIR);
 
   const keys: string[] = [];
   const entries: Record<string, Omit<GeneratedEntry, 'sourceUrl'>> = {};
-  let totalAvifBytes = 0;
 
-  for (const file of avifFiles) {
-    const fullPath = path.join(PHOTO_WALL_OUTPUT_DIR, file);
-    const avifBuffer = await fs.readFile(fullPath);
-    const meta = await sharp(avifBuffer).metadata();
-    const dim = meta.width ?? PHOTO_WALL_RETINA_PX;
-    totalAvifBytes += avifBuffer.length;
+  for (const pair of syncReport.pairs) {
+    const [thumbBuffer, hoverBuffer] = await Promise.all([
+      fs.readFile(pair.thumbPath),
+      fs.readFile(pair.hoverPath),
+    ]);
+    const [thumbMeta, hoverMeta] = await Promise.all([
+      sharp(thumbBuffer).metadata(),
+      sharp(hoverBuffer).metadata(),
+    ]);
+    const thumbDim = thumbMeta.width ?? PHOTO_WALL_THUMB_PX;
+    const hoverDim = hoverMeta.width ?? PHOTO_WALL_HOVER_RETINA_PX;
+    const { dominantColor, lqip } = await computeLqipAndColor(thumbBuffer, 16);
 
-    const { dominantColor, lqip } = await computeLqipAndColor(avifBuffer, 16);
-    const url = `/assets/optimized/photo-wall/${file}`;
+    const variants: GeneratedVariant[] = [
+      {
+        width: thumbDim,
+        webp: pair.thumbUrl,
+        webpBytes: thumbBuffer.length,
+      },
+      {
+        width: hoverDim,
+        avif: pair.hoverUrl,
+        avifBytes: hoverBuffer.length,
+      },
+    ];
 
-    const variant: GeneratedVariant = {
-      width: dim,
-      avif: url,
-      avifBytes: avifBuffer.length,
-    };
-
-    keys.push(url);
-    entries[url] = {
-      width: dim,
-      height: meta.height ?? dim,
+    keys.push(pair.hoverUrl);
+    entries[pair.hoverUrl] = {
+      width: hoverDim,
+      height: hoverMeta.height ?? hoverDim,
       dominantColor,
       lqip,
-      variants: [variant],
-      avifSrcSet: `${url} ${dim}w`,
-      defaultAvifSrc: url,
-      defaultSrc: url,
-      fallbackSrc: url,
+      variants,
+      thumbSrc: pair.thumbUrl,
+      thumbBytes: thumbBuffer.length,
+      hoverSrc: pair.hoverUrl,
+      hoverBytes: hoverBuffer.length,
+      avifSrcSet: `${pair.hoverUrl} ${hoverDim}w`,
+      defaultAvifSrc: pair.hoverUrl,
+      defaultSrc: pair.thumbUrl,
+      fallbackSrc: pair.thumbUrl,
     };
   }
 
   console.log(
-    `[optimize-images] photo-wall (${keys.length} high-quality AVIF tiles): ${formatKb(totalAvifBytes)} total`,
+    `[optimize-images] photo-wall (${keys.length} pairs): WebP thumbs ${formatKb(syncReport.totalThumbBytes)} total | AVIF hover ${formatKb(syncReport.totalHoverBytes)} total`,
   );
 
-  return { keys, entries, totalAvifBytes };
+  return {
+    keys,
+    entries,
+    totalThumbBytes: syncReport.totalThumbBytes,
+    totalHoverBytes: syncReport.totalHoverBytes,
+  };
 }
 
 async function run(): Promise<void> {
@@ -419,8 +406,12 @@ async function run(): Promise<void> {
 
 export interface OptimizedImageVariant {
   readonly width: number;
+  readonly webp?: string;
+  readonly webpBytes?: number;
   readonly avif?: string;
   readonly avifBytes?: number;
+  readonly jpg?: string;
+  readonly jpgBytes?: number;
   readonly png?: string;
   readonly pngBytes?: number;
 }
@@ -431,6 +422,10 @@ export interface OptimizedImageEntry {
   readonly dominantColor: string;
   readonly lqip: string;
   readonly variants: readonly OptimizedImageVariant[];
+  readonly thumbSrc?: string;
+  readonly thumbBytes?: number;
+  readonly hoverSrc?: string;
+  readonly hoverBytes?: number;
   readonly avifSrcSet?: string;
   readonly defaultAvifSrc?: string;
   readonly pngSrcSet?: string;
@@ -464,7 +459,7 @@ export function getOptimizedImageEntry(
     `\n[optimize-images] Done! Core images: ${formatKb(totalSourceBytes)} -> crisp responsive PNG ${formatKb(totalLargestPngBytes)}.`,
   );
   console.log(
-    `[optimize-images] Photo wall: ${photoWall.keys.length} high-quality AVIF tiles ready (${formatKb(photoWall.totalAvifBytes)} total, 0 legacy PNG tiles remaining).`,
+    `[optimize-images] Photo wall: ${photoWall.keys.length} dual-copy pairs ready (WebP thumbs ${formatKb(photoWall.totalThumbBytes)}, AVIF hover ${formatKb(photoWall.totalHoverBytes)}).`,
   );
   console.log(`[optimize-images] Manifest written to src/generated/imageManifest.ts`);
 }

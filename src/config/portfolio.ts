@@ -17,8 +17,13 @@ export interface NavLinkItem {
  */
 export const HERO_PORTRAIT_SRC = '/assets/aistudio/image_3c6051a0.png';
 
+export const HERO_PORTRAIT_DESCRIPTION =
+  'Hero Polaroid portrait of Karthikeyan';
+
 export const HERO_PORTRAIT_ALT =
   'Black-and-white portrait of Karthikeyan looking upward in profile';
+
+export const HERO_PORTRAIT_CAPTION = 'me_01.jpg';
 
 export const PORTFOLIO_COPY = {
   brandName: 'Karke',
@@ -358,5 +363,65 @@ export const EXPERIENCE_SKILLS: readonly string[] = [
   'Prototyping',
   'AI Prototyping',
   'React & Front-End',
+] as const;
+
+export interface DailyToolItem {
+  readonly id: string;
+  readonly name: string;
+  readonly logoUrl: string;
+}
+
+export const DAILY_TOOL_STACK: readonly DailyToolItem[] = [
+  {
+    id: 'figma',
+    name: 'Figma',
+    logoUrl:
+      'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg',
+  },
+  {
+    id: 'framer',
+    name: 'Framer',
+    logoUrl: 'https://cdn.simpleicons.org/framer/111111',
+  },
+  {
+    id: 'cursor',
+    name: 'Cursor',
+    logoUrl: 'https://cdn.simpleicons.org/cursor/111111',
+  },
+  {
+    id: 'google-ai-studio',
+    name: 'Google AI Studio',
+    logoUrl:
+      'https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/aistudio.svg',
+  },
+  {
+    id: 'claude',
+    name: 'Claude',
+    logoUrl:
+      'https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/claude-color.svg',
+  },
+  {
+    id: 'chatgpt',
+    name: 'ChatGPT',
+    logoUrl:
+      'https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/openai.svg',
+  },
+  {
+    id: 'adobe-photoshop',
+    name: 'Adobe Photoshop',
+    logoUrl:
+      'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/photoshop/photoshop-original.svg',
+  },
+  {
+    id: 'adobe-illustrator',
+    name: 'Adobe Illustrator',
+    logoUrl:
+      'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/illustrator/illustrator-original.svg',
+  },
+  {
+    id: 'lottiefiles',
+    name: 'LottieFiles',
+    logoUrl: 'https://cdn.simpleicons.org/lottiefiles/00DDB3',
+  },
 ] as const;
 
