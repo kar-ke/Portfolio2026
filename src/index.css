@@ -215,6 +215,65 @@
   animation: sheet-reveal 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes footer-liquid-wave-drift {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes footer-liquid-wave-drift-slow {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes footer-liquid-droplet-squish {
+  0% {
+    transform: scale3d(1, 1, 1);
+  }
+  26% {
+    transform: scale3d(0.92, 1.08, 1);
+  }
+  58% {
+    transform: scale3d(1.06, 0.94, 1);
+  }
+  82% {
+    transform: scale3d(0.985, 1.015, 1);
+  }
+  100% {
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+.footer-liquid-wave-front {
+  animation: footer-liquid-wave-drift 1.7s linear infinite;
+  will-change: transform;
+}
+
+.footer-liquid-wave-back {
+  animation: footer-liquid-wave-drift-slow 2.4s linear infinite;
+  will-change: transform;
+}
+
+.footer-liquid-copy-squish {
+  animation: footer-liquid-droplet-squish 540ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.footer-squircle {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23000' d='M26 0H74C85.5 0 90.8 1.6 94.6 5.4C98.4 9.2 100 14.5 100 26V74C100 85.5 98.4 90.8 94.6 94.6C90.8 98.4 85.5 100 74 100H26C14.5 100 9.2 98.4 5.4 94.6C1.6 90.8 0 85.5 0 74V26C0 14.5 1.6 9.2 5.4 5.4C9.2 1.6 14.5 0 26 0Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23000' d='M26 0H74C85.5 0 90.8 1.6 94.6 5.4C98.4 9.2 100 14.5 100 26V74C100 85.5 98.4 90.8 94.6 94.6C90.8 98.4 85.5 100 74 100H26C14.5 100 9.2 98.4 5.4 94.6C1.6 90.8 0 85.5 0 74V26C0 14.5 1.6 9.2 5.4 5.4C9.2 1.6 14.5 0 26 0Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
 /* Smooth slide-up hide when reaching #other-world and slide-down reveal on scroll-up */
 .navbar-header {
   transform: translate3d(0, 0, 0);
@@ -424,12 +483,12 @@
   pointer-events: none;
 }
 
-/* Subtle cool periwinkle dotted canvas background for the CV side tab */
+/* Subtle neutral dotted canvas background for the CV side tab */
 .cv-drawer-dotted-canvas {
-  background-color: #EEF1FB;
+  background-color: #F5F5F5;
   background-image: radial-gradient(
     circle,
-    rgba(138, 156, 218, 0.36) 1.25px,
+    rgba(17, 17, 17, 0.15) 1.25px,
     transparent 1.25px
   );
   background-size: 14px 14px;
@@ -460,27 +519,27 @@
   background:
     linear-gradient(
       90deg,
-      rgba(15, 18, 24, 0.34) 0%,
+      rgba(17, 17, 17, 0.34) 0%,
       rgba(255, 255, 255, 0.32) 3.4%,
       rgba(255, 255, 255, 0.04) 8%,
       rgba(255, 255, 255, 0) 14%,
       rgba(255, 255, 255, 0) 86%,
       rgba(255, 255, 255, 0.04) 92%,
       rgba(255, 255, 255, 0.34) 96.6%,
-      rgba(15, 18, 24, 0.38) 100%
+      rgba(17, 17, 17, 0.38) 100%
     ),
     linear-gradient(
       180deg,
-      #C5CAD3 0%,
-      #EBEEF3 7%,
+      #CBCBCB 0%,
+      #EEEEEE 7%,
       #FFFFFF 17%,
-      #E3E6EC 28%,
-      #C2C7D0 42%,
-      #8A909A 57%,
-      #42464E 73%,
-      #191B20 87%,
-      #0B0C0F 95%,
-      #252931 100%
+      #E6E6E6 28%,
+      #C6C6C6 42%,
+      #8E8E90 57%,
+      #464648 73%,
+      #1B1B1D 87%,
+      #0C0C0D 95%,
+      #27272A 100%
     );
   box-shadow:
     inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98),
@@ -489,9 +548,9 @@
     inset 16px 0 22px -12px rgba(255, 255, 255, 0.54),
     inset -16px 0 22px -12px rgba(0, 0, 0, 0.46),
     0 -2px 10px -2px rgba(255, 255, 255, 0.58),
-    0 10px 20px -6px rgba(15, 23, 42, 0.30),
-    0 26px 48px -14px rgba(15, 23, 48, 0.46),
-    0 38px 68px -20px rgba(15, 23, 48, 0.34);
+    0 10px 20px -6px rgba(17, 17, 17, 0.24),
+    0 26px 48px -14px rgba(17, 17, 17, 0.36),
+    0 38px 68px -20px rgba(17, 17, 17, 0.24);
 }
 
 /* Subtle horizontal CNC brushed-aluminum micro-grain across printer barrel */
@@ -509,16 +568,16 @@
 .cv-printer-fascia {
   background: linear-gradient(
     180deg,
-    #E7E9EE 0%,
-    #F3F4F6 26%,
-    #F7F8FA 74%,
-    #ECEEF2 100%
+    #EAEAEA 0%,
+    #F4F4F4 26%,
+    #F8F8F8 74%,
+    #EFEFEF 100%
   );
   box-shadow:
-    inset 0 2px 3px rgba(17, 24, 39, 0.16),
+    inset 0 2px 3px rgba(17, 17, 17, 0.14),
     inset 0 -1px 1px rgba(255, 255, 255, 0.9),
-    inset 1.5px 0 2px rgba(17, 24, 39, 0.08),
-    inset -1.5px 0 2px rgba(17, 24, 39, 0.08),
+    inset 1.5px 0 2px rgba(17, 17, 17, 0.07),
+    inset -1.5px 0 2px rgba(17, 17, 17, 0.07),
     0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
@@ -526,27 +585,27 @@
 .cv-printer-chute-outer {
   background: linear-gradient(
     180deg,
-    #2E3139 0%,
-    #1B1D23 48%,
-    #111318 100%
+    #313134 0%,
+    #1D1D20 48%,
+    #121214 100%
   );
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     inset 0 -1.5px 2px rgba(0, 0, 0, 0.85),
-    0 6px 14px -4px rgba(15, 23, 42, 0.34);
+    0 6px 14px -4px rgba(17, 17, 17, 0.28);
 }
 
 .cv-printer-chute-inner {
   background: linear-gradient(
     180deg,
-    #16181E 0%,
-    #0A0B0E 65%,
-    #14161B 100%
+    #18181A 0%,
+    #0B0B0C 65%,
+    #151517 100%
   );
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.08),
     inset 0 -2px 3px rgba(0, 0, 0, 0.95),
-    0 4px 10px -2px rgba(15, 23, 42, 0.32);
+    0 4px 10px -2px rgba(17, 17, 17, 0.28);
 }
 
 /* Vivid neon blue LED light strip illuminating the paper exit slot while printing */
@@ -648,7 +707,10 @@
   .photo-wall-track-left,
   .photo-wall-track-right,
   .cv-printer-float,
-  .cv-sheet-float {
+  .cv-sheet-float,
+  .footer-liquid-wave-front,
+  .footer-liquid-wave-back,
+  .footer-liquid-copy-squish {
     opacity: 1;
     animation: none;
     transform: none;

@@ -34,6 +34,10 @@ import {
   SELECTED_WORK_PROJECTS,
   type NavLinkItem,
 } from './config/portfolio';
+import {
+  buildDefaultCaseStudyRecords,
+  type CmsCaseStudyRecord,
+} from './types/caseStudies';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { scheduleIdleImagePreload } from './utils/imagePreloader';
@@ -65,17 +69,46 @@ export default function App() {
       ? parseAppRouteFromLocation(window.location.pathname, VALID_PROJECT_IDS)
       : 'work',
   );
+  const [caseStudies, setCaseStudies] = useState<CmsCaseStudyRecord[]>(() =>
+    buildDefaultCaseStudyRecords(),
+  );
   const [transition, setTransition] = useState<ActiveTransitionState | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
   const [cvDrawerOpen, setCvDrawerOpen] = useState(false);
+  const [cvAutoPrintRequestId, setCvAutoPrintRequestId] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [aboutZoomRequestId, setAboutZoomRequestId] = useState<number | null>(null);
   const [releaseOtherWorldLockSeq, setReleaseOtherWorldLockSeq] = useState(0);
+
+  const caseStudiesRef = useRef<CmsCaseStudyRecord[]>(caseStudies);
+  caseStudiesRef.current = caseStudies;
+
+  // Sync live case studies from CMS API on load and whenever returning from /cms
+  useEffect(() => {
+    if (isCmsRoute(currentRoute)) return;
+    let active = true;
+    fetch('/api/case-studies', { cache: 'no-store' })
+      .then((res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) return null;
+        return res.json() as Promise<{ items?: CmsCaseStudyRecord[] }>;
+      })
+      .then((data) => {
+        if (active && data && Array.isArray(data.items)) {
+          setCaseStudies(data.items);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [currentRoute]);
 
   const noticeTimerRef = useRef<number | null>(null);
   const transitionTimersRef = useRef<number[]>([]);
   const transitionSeqRef = useRef(0);
   const aboutZoomSeqRef = useRef(0);
+  const cvAutoPrintSeqRef = useRef(0);
   const pendingAboutZoomAfterRouteRef = useRef(false);
   const currentRouteRef = useRef<AppRouteId>(currentRoute);
   const transitionRef = useRef<ActiveTransitionState | null>(transition);
@@ -124,7 +157,7 @@ export default function App() {
   useEffect(() => {
     if (isCmsRoute(currentRoute)) return;
     return scheduleIdleImagePreload([
-      ...SELECTED_WORK_PROJECTS.map((project) => ({
+      ...caseStudies.map((project) => ({
         sourceUrl: project.thumbnailSrc,
         targetWidthPx: 560,
       })),
@@ -138,7 +171,7 @@ export default function App() {
         format: 'thumb' as const,
       })),
     ]);
-  }, [currentRoute]);
+  }, [caseStudies, currentRoute]);
 
   // First-party portfolio visitor analytics (tracks public portfolio pages only; skips /cms)
   useEffect(() => {
@@ -304,9 +337,13 @@ export default function App() {
   // Sync browser Back/Forward with the same 4-phase page-as-card transition
   useEffect(() => {
     const handlePopState = () => {
+      const activeIds =
+        caseStudiesRef.current.length > 0
+          ? caseStudiesRef.current.map((p) => p.id)
+          : VALID_PROJECT_IDS;
       const nextRoute = parseAppRouteFromLocation(
         window.location.pathname,
-        VALID_PROJECT_IDS,
+        activeIds,
       );
       const returningFromCaseStudyToWork =
         isCaseStudyRoute(currentRouteRef.current) && nextRoute === 'work';
@@ -321,8 +358,17 @@ export default function App() {
 
   const handleOpenContact = useCallback(() => setContactOpen(true), []);
   const handleCloseContact = useCallback(() => setContactOpen(false), []);
-  const handleOpenCvDrawer = useCallback(() => setCvDrawerOpen(true), []);
-  const handleCloseCvDrawer = useCallback(() => setCvDrawerOpen(false), []);
+  const handleOpenCvDrawer = useCallback(() => {
+    setCvAutoPrintRequestId(null);
+    setCvDrawerOpen(true);
+  }, []);
+  const handleCloseCvDrawer = useCallback(() => {
+    setCvDrawerOpen(false);
+    setCvAutoPrintRequestId(null);
+  }, []);
+  const handleConsumeCvAutoPrint = useCallback(() => {
+    setCvAutoPrintRequestId(null);
+  }, []);
 
   const handleOpenCaseStudy = useCallback(
     (projectId: string) => {
@@ -389,8 +435,10 @@ export default function App() {
   }, [navigateToRoute, releaseOtherWorldLock, smoothScroll]);
 
   const handleResumeClick = useCallback(() => {
-    showNotice('Downloading resume PDF…');
-  }, [showNotice]);
+    cvAutoPrintSeqRef.current += 1;
+    setCvAutoPrintRequestId(cvAutoPrintSeqRef.current);
+    setCvDrawerOpen(true);
+  }, []);
 
   // Nav pills update to target route during Phase 4 (zoom-in) or reduced-crossfade; dim+blur during Phases 1-3
   const navDimmed =
@@ -436,12 +484,14 @@ export default function App() {
 
       const caseStudyId = extractCaseStudyId(route);
       if (caseStudyId) {
+        const activeList =
+          caseStudies.length > 0 ? caseStudies : buildDefaultCaseStudyRecords();
         const project =
-          SELECTED_WORK_PROJECTS.find((p) => p.id === caseStudyId) ??
-          SELECTED_WORK_PROJECTS[0];
+          activeList.find((p) => p.id === caseStudyId) ?? activeList[0];
         return (
           <CaseStudyPage
             project={project}
+            allProjects={activeList}
             onBackToWork={() => navigateToRoute('work', { targetSectionId: 'work' })}
             onOpenNextProject={handleOpenCaseStudy}
           />
@@ -475,7 +525,10 @@ export default function App() {
             <div className="h-px w-full bg-black/[0.07]" />
           </div>
 
-          <SelectedWorkSection onOpenCaseStudy={handleOpenCaseStudy} />
+          <SelectedWorkSection
+            projects={caseStudies}
+            onOpenCaseStudy={handleOpenCaseStudy}
+          />
 
           <OtherWorldTransitionSection
             subscribeScrollProgress={smoothScroll.subscribe}
@@ -495,6 +548,7 @@ export default function App() {
     },
     [
       aboutZoomRequestId,
+      caseStudies,
       consumeOtherWorldAutoZoom,
       handleOpenCaseStudy,
       handleOpenContact,
@@ -559,6 +613,8 @@ export default function App() {
         open={cvDrawerOpen}
         onClose={handleCloseCvDrawer}
         reducedMotion={prefersReducedMotion}
+        autoPrintRequestId={cvAutoPrintRequestId}
+        onConsumeAutoPrint={handleConsumeCvAutoPrint}
       />
 
       {contactOpen && (

@@ -5,6 +5,7 @@ import express from 'express';
 import { createCmsAuthSystem } from './src/server/cmsAuth.ts';
 import { createCmsAssetsRouter } from './src/server/cmsAssets.ts';
 import { createAnalyticsSystem } from './src/server/cmsAnalytics.ts';
+import { createCmsCaseStudiesSystem } from './src/server/cmsCaseStudies.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -22,14 +23,20 @@ async function startServer() {
     next();
   });
 
-  // Single-admin CMS Authentication, Website Analytics & Protected Code-Asset Management API
+  // Single-admin CMS Authentication, Website Analytics, Case Studies & Protected Code-Asset Management API
   const cmsAuth = createCmsAuthSystem();
   const analytics = createAnalyticsSystem({
     requireSession: cmsAuth.requireSession,
   });
+  const caseStudies = createCmsCaseStudiesSystem({
+    requireSession: cmsAuth.requireSession,
+    enforceSameOrigin: cmsAuth.enforceSameOrigin,
+  });
   app.use('/api/analytics', analytics.publicRouter);
+  app.use('/api/case-studies', caseStudies.publicRouter);
   app.use('/api/cms/auth', cmsAuth.router);
   app.use('/api/cms/analytics', analytics.cmsRouter);
+  app.use('/api/cms/case-studies', caseStudies.cmsRouter);
   app.use(
     '/api/cms/assets',
     createCmsAssetsRouter({

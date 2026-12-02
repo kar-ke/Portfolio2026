@@ -17,6 +17,8 @@ interface CvPrinterCanvasProps {
   open: boolean;
   reducedMotion: boolean;
   onTriggerDownload: () => void;
+  autoPrintRequestId?: number | null;
+  onConsumeAutoPrint?: () => void;
 }
 
 const INITIAL_FRAME: CvPrinterFrame = evaluateCvPrinterFrame(-1);
@@ -44,7 +46,7 @@ function OriginalResumeSheet({ showTornTop }: { showTornTop: boolean }) {
           aria-hidden="true"
           viewBox="0 0 360 8"
           preserveAspectRatio="none"
-          className="block w-full h-[7px] -mt-[6px] drop-shadow-[0_-1px_1px_rgba(15,23,42,0.08)]"
+          className="block w-full h-[7px] -mt-[6px] drop-shadow-[0_-1px_1px_rgba(17,17,17,0.08)]"
         >
           <path
             d="M0,8 L0,5 L5,1 L10,5 L15,1 L20,5 L25,1 L30,5 L35,1 L40,5 L45,1 L50,5 L55,1 L60,5 L65,1 L70,5 L75,1 L80,5 L85,1 L90,5 L95,1 L100,5 L105,1 L110,5 L115,1 L120,5 L125,1 L130,5 L135,1 L140,5 L145,1 L150,5 L155,1 L160,5 L165,1 L170,5 L175,1 L180,5 L185,1 L190,5 L195,1 L200,5 L205,1 L210,5 L215,1 L220,5 L225,1 L230,5 L235,1 L240,5 L245,1 L250,5 L255,1 L260,5 L265,1 L270,5 L275,1 L280,5 L285,1 L290,5 L295,1 L300,5 L305,1 L310,5 L315,1 L320,5 L325,1 L330,5 L335,1 L340,5 L345,1 L350,5 L355,1 L360,5 L360,8 Z"
@@ -93,6 +95,8 @@ export const CvPrinterCanvas = memo(function CvPrinterCanvas({
   open,
   reducedMotion,
   onTriggerDownload,
+  autoPrintRequestId = null,
+  onConsumeAutoPrint,
 }: CvPrinterCanvasProps) {
   const [frame, setFrame] = useState<CvPrinterFrame>(INITIAL_FRAME);
   const [printCount, setPrintCount] = useState(0);
@@ -101,6 +105,7 @@ export const CvPrinterCanvas = memo(function CvPrinterCanvas({
   const rafRef = useRef<number | null>(null);
   const startTimeRef = useRef<number | null>(null);
   const downloadTriggeredForRunRef = useRef(false);
+  const lastAutoPrintIdRef = useRef<number | null>(null);
   const phaseRef = useRef(frame.phase);
   phaseRef.current = frame.phase;
 
@@ -207,6 +212,29 @@ export const CvPrinterCanvas = memo(function CvPrinterCanvas({
 
     rafRef.current = window.requestAnimationFrame(tick);
   }, [isMuted, onTriggerDownload, reducedMotion, stopAnimation]);
+
+  // Automatically start printing once the side drawer finishes sliding in when triggered from the hero Resume button
+  useEffect(() => {
+    if (!open || autoPrintRequestId == null) return;
+    if (lastAutoPrintIdRef.current === autoPrintRequestId) return;
+
+    const delayMs = reducedMotion ? 60 : 320;
+    const timerId = window.setTimeout(() => {
+      lastAutoPrintIdRef.current = autoPrintRequestId;
+      onConsumeAutoPrint?.();
+      handleStartPrint();
+    }, delayMs);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, [
+    autoPrintRequestId,
+    handleStartPrint,
+    onConsumeAutoPrint,
+    open,
+    reducedMotion,
+  ]);
 
   const isBusy =
     frame.phase === 'warming' ||
@@ -325,8 +353,8 @@ export const CvPrinterCanvas = memo(function CvPrinterCanvas({
                     aria-hidden="true"
                     className="pointer-events-none mr-auto hidden sm:inline-flex items-center gap-[4px] opacity-30"
                   >
-                    <span className="w-[15px] h-[1.5px] rounded-full bg-[#64748B]" />
-                    <span className="w-[7px] h-[1.5px] rounded-full bg-[#64748B]" />
+                    <span className="w-[15px] h-[1.5px] rounded-full bg-[#71717A]" />
+                    <span className="w-[7px] h-[1.5px] rounded-full bg-[#71717A]" />
                   </span>
 
                   {/* Tactile machined Print button integrated neatly into the right edge of the recessed fascia */}
@@ -347,9 +375,9 @@ export const CvPrinterCanvas = memo(function CvPrinterCanvas({
                     data-testid="cv-print-button"
                     className={[
                       'inline-flex items-center gap-1 h-[17px] sm:h-[18px] px-2 rounded-[3.5px]',
-                      'bg-gradient-to-b from-[#FFFFFF] to-[#E6E8EE] hover:from-[#FFFFFF] hover:to-[#DCE0E8]',
-                      'border border-black/[0.11] shadow-[0_1px_2px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.9)]',
-                      'active:translate-y-[0.5px] active:shadow-[inset_0_1px_2px_rgba(15,23,42,0.16)]',
+                      'bg-gradient-to-b from-[#FFFFFF] to-[#EAEAEA] hover:from-[#FFFFFF] hover:to-[#E2E2E2]',
+                      'border border-black/[0.11] shadow-[0_1px_2px_rgba(17,17,17,0.10),inset_0_1px_0_rgba(255,255,255,0.9)]',
+                      'active:translate-y-[0.5px] active:shadow-[inset_0_1px_2px_rgba(17,17,17,0.16)]',
                       'text-[9.5px] sm:text-[10px] font-semibold tracking-[-0.01em] text-[#1D1D1F]',
                       'transition-[background,transform,opacity,box-shadow] duration-200',
                       isBusy ? 'opacity-75' : '',
@@ -434,7 +462,7 @@ export const CvPrinterCanvas = memo(function CvPrinterCanvas({
                 aria-hidden="true"
                 className={[
                   'relative w-[89.6%] h-[4.5px] bg-white rounded-b-[1px]',
-                  'shadow-[inset_0_2px_3px_rgba(15,23,42,0.22),0_3px_7px_rgba(15,23,42,0.12)]',
+                  'shadow-[inset_0_2px_3px_rgba(17,17,17,0.20),0_3px_7px_rgba(17,17,17,0.10)]',
                   'transition-opacity duration-150',
                   showPaper ? 'opacity-0' : 'opacity-100',
                 ].join(' ')}
@@ -449,8 +477,8 @@ export const CvPrinterCanvas = memo(function CvPrinterCanvas({
                 showPaper ? 'opacity-20' : 'opacity-100',
               ].join(' ')}
             >
-              <div className="absolute inset-x-[6%] top-0 h-[14px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(18,26,56,0.22)_0%,rgba(18,26,56,0.09)_50%,transparent_78%)] blur-[6px]" />
-              <div className="absolute inset-x-0 top-[3px] h-[20px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(30,42,84,0.12)_0%,rgba(30,42,84,0.04)_58%,transparent_80%)] blur-[10px]" />
+              <div className="absolute inset-x-[6%] top-0 h-[14px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(17,17,17,0.20)_0%,rgba(17,17,17,0.08)_50%,transparent_78%)] blur-[6px]" />
+              <div className="absolute inset-x-0 top-[3px] h-[20px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(17,17,17,0.11)_0%,rgba(17,17,17,0.04)_58%,transparent_80%)] blur-[10px]" />
             </div>
           </div>
 
@@ -508,8 +536,8 @@ export const CvPrinterCanvas = memo(function CvPrinterCanvas({
                   'block w-full rounded-b-[4px] border border-black/[0.09] bg-white',
                   isPrinted ? 'rounded-t-[1px]' : 'border-t-0',
                   isPrinted
-                    ? 'shadow-[0_28px_56px_-18px_rgba(15,23,42,0.26),0_10px_22px_-8px_rgba(15,23,42,0.12)] hover:shadow-[0_34px_66px_-18px_rgba(15,23,42,0.30),0_12px_26px_-8px_rgba(15,23,42,0.14)] hover:scale-[1.015]'
-                    : 'shadow-[0_14px_30px_-14px_rgba(15,23,42,0.18)]',
+                    ? 'shadow-[0_28px_56px_-18px_rgba(17,17,17,0.24),0_10px_22px_-8px_rgba(17,17,17,0.11)] hover:shadow-[0_34px_66px_-18px_rgba(17,17,17,0.28),0_12px_26px_-8px_rgba(17,17,17,0.13)] hover:scale-[1.015]'
+                    : 'shadow-[0_14px_30px_-14px_rgba(17,17,17,0.16)]',
                   'transition-[transform,box-shadow] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]',
                 ].join(' ')}
               >
@@ -557,7 +585,7 @@ export const CvPrinterCanvas = memo(function CvPrinterCanvas({
             'border transition-[background-color,color,border-color,transform] duration-200 active:scale-95',
             isMuted
               ? 'bg-black/[0.08] border-black/[0.12] text-[#6E6E73] hover:bg-black/[0.12] hover:text-[#111111]'
-              : 'bg-white/75 border-black/[0.08] text-[#1D1D1F] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.12)] hover:bg-white hover:border-black/[0.16]',
+              : 'bg-white/75 border-black/[0.08] text-[#1D1D1F] shadow-[0_2px_8px_-2px_rgba(17,17,17,0.12)] hover:bg-white hover:border-black/[0.16]',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]',
           ].join(' ')}
         >

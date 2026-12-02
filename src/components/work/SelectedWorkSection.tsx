@@ -1,16 +1,41 @@
 import { memo, useCallback } from 'react';
-import { SELECTED_WORK_PROJECTS } from '../../config/portfolio';
+import {
+  SELECTED_WORK_PROJECTS,
+  type SelectedWorkProject,
+} from '../../config/portfolio';
 import { preloadImageAsset } from '../../utils/imagePreloader';
 import { TransitionReveal } from '../transition/TransitionReveal';
 import { PixelWipeButton } from './PixelWipeButton';
 import { ProjectThumbnailFrame } from './ProjectThumbnails';
 
 interface SelectedWorkSectionProps {
+  projects?: readonly SelectedWorkProject[];
   onOpenCaseStudy: (projectId: string) => void;
 }
 
-/** Shared purple rounded-square placeholder app icon matching the reference card style. */
-function ProjectCardIcon() {
+/** App icon for each Selected Work card (uses provided favicon when available). */
+function ProjectCardIcon({
+  iconSrc,
+  company,
+}: {
+  iconSrc?: string;
+  company: string;
+}) {
+  if (iconSrc) {
+    return (
+      <img
+        src={iconSrc}
+        alt={`${company} app icon`}
+        width={23}
+        height={23}
+        loading="eager"
+        decoding="async"
+        draggable={false}
+        className="h-[23px] w-[23px] rounded-[6px] object-cover shrink-0 select-none shadow-[0_2px_6px_-2px_rgba(17,17,17,0.32)]"
+      />
+    );
+  }
+
   return (
     <span
       aria-hidden="true"
@@ -32,6 +57,7 @@ function ProjectCardIcon() {
 }
 
 export const SelectedWorkSection = memo(function SelectedWorkSection({
+  projects = SELECTED_WORK_PROJECTS,
   onOpenCaseStudy,
 }: SelectedWorkSectionProps) {
   const warmCaseStudyAsset = useCallback((thumbnailSrc: string) => {
@@ -60,7 +86,7 @@ export const SelectedWorkSection = memo(function SelectedWorkSection({
           </TransitionReveal>
 
           <TransitionReveal index={1} className="space-y-[76px] sm:space-y-[94px] lg:space-y-28">
-            {SELECTED_WORK_PROJECTS.map((project) => (
+            {projects.map((project) => (
               <article
                 key={project.id}
                 data-testid={`project-card-${project.id}`}
@@ -87,7 +113,10 @@ export const SelectedWorkSection = memo(function SelectedWorkSection({
                 {/* Right Column - Company Eyebrow, Hero-Matched Title & Description, and Pixel Wipe CTA */}
                 <div className="min-w-0 flex flex-col items-start">
                   <div className="inline-flex items-center gap-2.5">
-                    <ProjectCardIcon />
+                    <ProjectCardIcon
+                      iconSrc={project.iconSrc}
+                      company={project.displayName}
+                    />
                     <span className="font-mono text-[13px] sm:text-[13.5px] font-medium tracking-[0.12em] uppercase text-[#66666B] leading-none">
                       {project.company}
                     </span>

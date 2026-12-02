@@ -116,9 +116,8 @@ export const HeroSection = memo(function HeroSection({
                   <span>Say hi</span>
                 </button>
 
-                <a
-                  href={PORTFOLIO_COPY.resumePdfUrl}
-                  download={PORTFOLIO_COPY.resumeDownloadName}
+                <button
+                  type="button"
                   onClick={onResumeClick}
                   data-testid="resume-download-link"
                   className={[
@@ -131,7 +130,7 @@ export const HeroSection = memo(function HeroSection({
                 >
                   <span>Resume</span>
                   <FileText className="w-4 h-4 opacity-85" strokeWidth={1.85} aria-hidden="true" />
-                </a>
+                </button>
               </div>
             </TransitionReveal>
           </div>

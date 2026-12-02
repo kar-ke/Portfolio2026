@@ -237,7 +237,7 @@ test('MULTILINGUAL_GREETINGS, NAV_LINKS, and contact details match requested con
   assert.ok(MULTILINGUAL_GREETINGS.every((g) => g.englishVersion.length > 0));
   assert.deepEqual(
     NAV_LINKS.map((l) => l.label),
-    ['About', 'Work', 'Workflow'],
+    ['Work', 'About', 'Playground'],
   );
   assert.equal(NAV_LINKS.find((l) => l.id === 'about')?.href, '#other-world');
   assert.equal(PORTFOLIO_COPY.brandName, 'Karke');
@@ -522,7 +522,7 @@ test('SELECTED_WORK_PROJECTS provides 4 authentic projects with complete case st
 
   assert.deepEqual(
     SELECTED_WORK_PROJECTS.map((p) => p.company),
-    ['GETSET11', 'SCIFLARE', 'INVICTUS11', 'DEDUCTIVECLOUDS'],
+    ['AISLEMATE', 'SCIFLARE', 'INVICTUS11', 'DEDUCTIVECLOUDS'],
   );
 
   for (const project of SELECTED_WORK_PROJECTS) {
@@ -732,6 +732,7 @@ test('Page transition timing, staggered blur-in delays, cyclic routes, and edge 
   assert.equal(getAdjacentRoutes('workflow').next.id, 'work');
   assert.equal(getAdjacentRoutes('workflow').prev.id, 'work');
   assert.equal(parseRouteFromLocation('/about'), 'work');
+  assert.equal(parseRouteFromLocation('/playground'), 'workflow');
   assert.equal(parseRouteFromLocation('/workflow'), 'workflow');
   assert.equal(parseRouteFromLocation('/'), 'work');
 

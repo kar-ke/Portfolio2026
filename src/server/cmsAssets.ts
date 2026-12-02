@@ -13,13 +13,16 @@ import {
 } from '../config/portfolio.ts';
 import {
   derivePhotoWallThumbFilename,
-  encodePhotoWallDualCopy,
   isValidPhotoWallHoverFilename,
   PHOTO_WALL_HOVER_FILENAME_RE,
   PHOTO_WALL_HOVER_RETINA_PX,
   PHOTO_WALL_THUMB_PX,
   syncPhotoWallDualCopiesOnDisk,
 } from './photoWallProcessor.ts';
+import {
+  processUploadedImage,
+  STANDARD_AVIF_OPTIONS,
+} from './imagePipeline.ts';
 
 export type CmsAssetFolderId = 'photo-wall' | 'hero-polaroid' | 'projects';
 
@@ -327,6 +330,7 @@ export function readHeroMetadataFromPortfolioSource(portfolioSource: string): {
 export function updateHeroMetadataInSource(
   portfolioSource: string,
   updates: {
+    readonly sourceUrl?: string;
     readonly description?: string;
     readonly altText?: string;
     readonly polaroidCaption?: string;
@@ -334,6 +338,9 @@ export function updateHeroMetadataInSource(
   },
 ): string {
   let next = portfolioSource;
+  if (updates.sourceUrl !== undefined) {
+    next = replaceExportedStringConst(next, 'HERO_PORTRAIT_SRC', updates.sourceUrl);
+  }
   if (updates.description !== undefined) {
     next = replaceExportedStringConst(next, 'HERO_PORTRAIT_DESCRIPTION', updates.description);
   }
@@ -347,6 +354,20 @@ export function updateHeroMetadataInSource(
     next = replaceObjectPropertyString(next, 'locationLabel', updates.locationLabel);
   }
   return next;
+}
+
+function resolveCurrentCoreSourceUrl(
+  portfolioSource: string,
+  target: CoreTargetSpec,
+): string {
+  if (!portfolioSource) return target.sourceUrl;
+  if (target.folder === 'hero-polaroid') {
+    return readExportedStringConst(portfolioSource, 'HERO_PORTRAIT_SRC', target.sourceUrl);
+  }
+  const range = locateProjectBlockRange(portfolioSource, target.id);
+  if (!range) return target.sourceUrl;
+  const block = portfolioSource.slice(range.start, range.end);
+  return readObjectPropertyString(block, 'thumbnailSrc', target.sourceUrl);
 }
 
 function locateProjectBlockRange(
@@ -444,6 +465,7 @@ export function updateProjectMetadataInSource(
   portfolioSource: string,
   projectId: string,
   updates: {
+    readonly thumbnailSrc?: string;
     readonly description?: string;
     readonly altText?: string;
     readonly highlightBadge?: string;
@@ -455,6 +477,9 @@ export function updateProjectMetadataInSource(
   if (!range) return portfolioSource;
 
   let block = portfolioSource.slice(range.start, range.end);
+  if (updates.thumbnailSrc !== undefined) {
+    block = replaceObjectPropertyString(block, 'thumbnailSrc', updates.thumbnailSrc);
+  }
   if (updates.description !== undefined) {
     block = replaceObjectPropertyString(block, 'title', updates.description);
   }
@@ -561,9 +586,14 @@ export async function rebuildImageManifest(projectRoot: string): Promise<void> {
 
   const entries: Record<string, ManifestEntry> = {};
 
-  // 1. Rebuild core responsive PNG entries (Hero Polaroid, 4 Projects, Resume Sheet)
+  // 1. Rebuild core responsive entries (AVIF-only for .avif assets, PNG for legacy .png assets)
+  const portfolioPath = path.join(projectRoot, 'src', 'config', 'portfolio.ts');
+  const portfolioSource = await fs.readFile(portfolioPath, 'utf8').catch(() => '');
   const allCoreTargets = [
-    ...CORE_TARGETS.map((t) => ({ sourceUrl: t.sourceUrl, widths: t.widths })),
+    ...CORE_TARGETS.map((t) => ({
+      sourceUrl: resolveCurrentCoreSourceUrl(portfolioSource, t),
+      widths: t.widths,
+    })),
     RESUME_TARGET,
   ];
 
@@ -580,7 +610,9 @@ export async function rebuildImageManifest(projectRoot: string): Promise<void> {
       .digest('hex')
       .slice(0, 8);
 
-    const baseName = path.basename(sourcePath, path.extname(sourcePath));
+    const ext = path.extname(sourcePath).toLowerCase();
+    const isAvifSource = ext === '.avif';
+    const baseName = path.basename(sourcePath, ext);
     const metadata = await sharp(sourceBuffer).metadata();
     const intrinsicWidth = metadata.width ?? 800;
     const intrinsicHeight = metadata.height ?? 800;
@@ -595,49 +627,96 @@ export async function rebuildImageManifest(projectRoot: string): Promise<void> {
     const variants: ManifestVariant[] = [];
 
     for (const width of uniqueWidths) {
-      const pngFile = `${baseName}-${width}w.${hash}.png`;
-      keepTopFiles.add(pngFile);
-      const pngPath = path.join(optimizedDir, pngFile);
+      if (isAvifSource) {
+        const avifFile = `${baseName}-${width}w.${hash}.avif`;
+        keepTopFiles.add(avifFile);
+        const avifPath = path.join(optimizedDir, avifFile);
 
-      let pngBytes = 0;
-      try {
-        const st = await fs.stat(pngPath);
-        pngBytes = st.size;
-      } catch {
-        const pngBuffer = await sharp(sourceBuffer)
-          .resize({
-            width,
-            kernel: sharp.kernel.lanczos3,
-            withoutEnlargement: true,
-          })
-          .png({ compressionLevel: 9, adaptiveFiltering: true })
-          .toBuffer();
-        await fs.writeFile(pngPath, pngBuffer);
-        pngBytes = pngBuffer.length;
+        let avifBytes = 0;
+        try {
+          const st = await fs.stat(avifPath);
+          avifBytes = st.size;
+        } catch {
+          const avifBuffer = await sharp(sourceBuffer)
+            .resize({
+              width,
+              kernel: sharp.kernel.lanczos3,
+              withoutEnlargement: true,
+            })
+            .avif(STANDARD_AVIF_OPTIONS)
+            .toBuffer();
+          await fs.writeFile(avifPath, avifBuffer);
+          avifBytes = avifBuffer.length;
+        }
+
+        variants.push({
+          width,
+          avif: `/assets/optimized/${avifFile}`,
+          avifBytes,
+        });
+      } else {
+        const pngFile = `${baseName}-${width}w.${hash}.png`;
+        keepTopFiles.add(pngFile);
+        const pngPath = path.join(optimizedDir, pngFile);
+
+        let pngBytes = 0;
+        try {
+          const st = await fs.stat(pngPath);
+          pngBytes = st.size;
+        } catch {
+          const pngBuffer = await sharp(sourceBuffer)
+            .resize({
+              width,
+              kernel: sharp.kernel.lanczos3,
+              withoutEnlargement: true,
+            })
+            .png({ compressionLevel: 9, adaptiveFiltering: true })
+            .toBuffer();
+          await fs.writeFile(pngPath, pngBuffer);
+          pngBytes = pngBuffer.length;
+        }
+
+        variants.push({
+          width,
+          png: `/assets/optimized/${pngFile}`,
+          pngBytes,
+        });
       }
-
-      variants.push({
-        width,
-        png: `/assets/optimized/${pngFile}`,
-        pngBytes,
-      });
     }
 
-    const pngSrcSet = variants.map((v) => `${v.png} ${v.width}w`).join(', ');
-    const largest = variants[variants.length - 1];
-    const largestPng = largest?.png ?? target.sourceUrl;
+    if (isAvifSource) {
+      const avifSrcSet = variants.map((v) => `${v.avif} ${v.width}w`).join(', ');
+      const largest = variants[variants.length - 1];
+      const largestAvif = largest?.avif ?? target.sourceUrl;
 
-    entries[target.sourceUrl] = {
-      width: intrinsicWidth,
-      height: intrinsicHeight,
-      dominantColor,
-      lqip,
-      variants,
-      pngSrcSet,
-      defaultPngSrc: largestPng,
-      defaultSrc: largestPng,
-      fallbackSrc: target.sourceUrl,
-    };
+      entries[target.sourceUrl] = {
+        width: intrinsicWidth,
+        height: intrinsicHeight,
+        dominantColor,
+        lqip,
+        variants,
+        avifSrcSet,
+        defaultAvifSrc: largestAvif,
+        defaultSrc: largestAvif,
+        fallbackSrc: target.sourceUrl,
+      };
+    } else {
+      const pngSrcSet = variants.map((v) => `${v.png} ${v.width}w`).join(', ');
+      const largest = variants[variants.length - 1];
+      const largestPng = largest?.png ?? target.sourceUrl;
+
+      entries[target.sourceUrl] = {
+        width: intrinsicWidth,
+        height: intrinsicHeight,
+        dominantColor,
+        lqip,
+        variants,
+        pngSrcSet,
+        defaultPngSrc: largestPng,
+        defaultSrc: largestPng,
+        fallbackSrc: target.sourceUrl,
+      };
+    }
   }
 
   for (const dirent of existingTopFiles) {
@@ -826,7 +905,8 @@ export function createCmsAssetsRouter(options: CmsAssetsRouterOptions): Router {
       const heroMeta = readHeroMetadataFromPortfolioSource(portfolioSource);
 
       for (const target of CORE_TARGETS) {
-        const rel = target.sourceUrl.replace(/^\/+/, '');
+        const currentSourceUrl = resolveCurrentCoreSourceUrl(portfolioSource, target);
+        const rel = currentSourceUrl.replace(/^\/+/, '');
         const fullPath = path.join(publicDir, rel);
         try {
           const stat = await fs.stat(fullPath);
@@ -834,16 +914,21 @@ export function createCmsAssetsRouter(options: CmsAssetsRouterOptions): Router {
             .metadata()
             .catch(() => ({ width: 0, height: 0, format: 'png' }));
           totalBytes += stat.size;
+          const detectedExt = path.extname(fullPath).slice(1).toUpperCase();
+          const normalizedFormat =
+            detectedExt === 'AVIF'
+              ? 'AVIF'
+              : (meta.format === 'heif' ? 'AVIF' : meta.format ?? detectedExt ?? 'PNG').toUpperCase();
 
           if (target.folder === 'hero-polaroid') {
             heroPolaroid.push({
               id: target.id,
               filename: path.basename(fullPath),
               folder: 'hero-polaroid',
-              url: target.sourceUrl,
+              url: currentSourceUrl,
               description: heroMeta.description,
               altText: heroMeta.altText,
-              format: (meta.format ?? path.extname(fullPath).slice(1) ?? 'PNG').toUpperCase(),
+              format: normalizedFormat,
               sizeBytes: stat.size,
               width: meta.width ?? 0,
               height: meta.height ?? 0,
@@ -862,10 +947,10 @@ export function createCmsAssetsRouter(options: CmsAssetsRouterOptions): Router {
               id: target.id,
               filename: path.basename(fullPath),
               folder: 'projects',
-              url: target.sourceUrl,
+              url: currentSourceUrl,
               description: projMeta?.description ?? target.defaultDescription,
               altText: projMeta?.altText ?? target.defaultAltText,
-              format: (meta.format ?? path.extname(fullPath).slice(1) ?? 'PNG').toUpperCase(),
+              format: normalizedFormat,
               sizeBytes: stat.size,
               width: meta.width ?? 0,
               height: meta.height ?? 0,
@@ -1069,21 +1154,27 @@ export function createCmsAssetsRouter(options: CmsAssetsRouterOptions): Router {
           await writeAtomicFile(portfolioPath, nextSource);
         }
 
-        const rel = target.sourceUrl.replace(/^\/+/, '');
+        const currentSourceUrl = resolveCurrentCoreSourceUrl(nextSource, target);
+        const rel = currentSourceUrl.replace(/^\/+/, '');
         const fullPath = path.join(publicDir, rel);
         const stat = await fs.stat(fullPath);
         const meta = await sharp(fullPath)
           .metadata()
           .catch(() => ({ width: 0, height: 0, format: 'png' }));
+        const detectedExt = path.extname(fullPath).slice(1).toUpperCase();
+        const normalizedFormat =
+          detectedExt === 'AVIF'
+            ? 'AVIF'
+            : (meta.format === 'heif' ? 'AVIF' : meta.format ?? detectedExt ?? 'PNG').toUpperCase();
 
         const updatedItem: CmsAssetItem = {
           id: target.id,
           filename: path.basename(fullPath),
           folder: target.folder,
-          url: target.sourceUrl,
+          url: currentSourceUrl,
           description,
           altText,
-          format: (meta.format ?? 'PNG').toUpperCase(),
+          format: normalizedFormat,
           sizeBytes: stat.size,
           width: meta.width ?? 0,
           height: meta.height ?? 0,
@@ -1132,8 +1223,16 @@ export function createCmsAssetsRouter(options: CmsAssetsRouterOptions): Router {
         const nextOrder = maxOrder + 1;
         const slotPrefix = `photo-${String(nextOrder).padStart(2, '0')}`;
 
-        // Automatic dual-copy processing: 200x200 <=48 KB WebP thumb + 600x600 HD AVIF hover
-        const dual = await encodePhotoWallDualCopy(imageBuffer, slotPrefix);
+        // Automatic Photo Wall dual-copy processing: WebP thumbnail (<=48 KB) + HD AVIF hover
+        const processed = await processUploadedImage(imageBuffer, {
+          kind: 'photo-wall',
+          slotPrefix,
+        });
+        if (processed.kind !== 'photo-wall') {
+          res.status(500).json({ error: 'Failed to process photo wall image.' });
+          return;
+        }
+        const { dual } = processed;
         const hoverPath = resolveConfinedChild(photoWallDir, dual.hoverFilename);
         const thumbPath = resolveConfinedChild(photoWallDir, dual.thumbFilename);
         if (!hoverPath || !thumbPath) {
@@ -1230,7 +1329,15 @@ export function createCmsAssetsRouter(options: CmsAssetsRouterOptions): Router {
       try {
         const slotMatch = filename.match(PHOTO_WALL_HOVER_FILENAME_RE);
         const slotPrefix = slotMatch ? slotMatch[1] : 'photo-01';
-        const dual = await encodePhotoWallDualCopy(imageBuffer, slotPrefix);
+        const processed = await processUploadedImage(imageBuffer, {
+          kind: 'photo-wall',
+          slotPrefix,
+        });
+        if (processed.kind !== 'photo-wall') {
+          res.status(500).json({ error: 'Failed to process photo wall image.' });
+          return;
+        }
+        const { dual } = processed;
 
         const nextHoverPath = resolveConfinedChild(photoWallDir, dual.hoverFilename);
         const nextThumbPath = resolveConfinedChild(photoWallDir, dual.thumbFilename);
@@ -1357,7 +1464,7 @@ export function createCmsAssetsRouter(options: CmsAssetsRouterOptions): Router {
     },
   );
 
-  // Replace Hero Polaroid or a Project thumbnail on disk & regenerate responsive PNGs
+  // Replace Hero Polaroid or a Project thumbnail -> AVIF-only conversion pipeline (same visual quality, smaller size)
   router.post(
     '/core/:assetId/replace',
     options.enforceSameOrigin,
@@ -1384,39 +1491,107 @@ export function createCmsAssetsRouter(options: CmsAssetsRouterOptions): Router {
       }
 
       try {
-        const pngBuffer = await sharp(imageBuffer)
-          .rotate()
-          .png({ compressionLevel: 9, adaptiveFiltering: true })
-          .toBuffer();
-        const meta = await sharp(pngBuffer).metadata();
+        const maxWidthPx = target.folder === 'hero-polaroid' ? 1400 : 1400;
+        const processed = await processUploadedImage(imageBuffer, {
+          kind: 'standard',
+          maxWidthPx,
+        });
+        if (processed.kind !== 'standard') {
+          res.status(500).json({ error: 'Could not convert image to AVIF.' });
+          return;
+        }
+        const { avif } = processed;
 
-        const rel = target.sourceUrl.replace(/^\/+/, '');
-        const targetPath = path.join(publicDir, rel);
-        await fs.writeFile(targetPath, pngBuffer);
-        await rebuildImageManifest(projectRoot);
+        const aistudioDir = path.join(publicDir, 'assets', 'aistudio');
+        await fs.mkdir(aistudioDir, { recursive: true });
+        const safePrefix = target.id.replace(/[^a-z0-9_-]/gi, '').slice(0, 32) || 'asset';
+        const hash = crypto
+          .createHash('sha256')
+          .update(avif.buffer)
+          .digest('hex')
+          .slice(0, 8);
+        const nextFilename = `${safePrefix}_${hash}.avif`;
+        const targetPath = resolveConfinedChild(aistudioDir, nextFilename);
+        if (!targetPath) {
+          res.status(500).json({ error: 'Failed to resolve output asset path.' });
+          return;
+        }
+
+        await fs.writeFile(targetPath, avif.buffer);
+        const nextPublicUrl = `/assets/aistudio/${nextFilename}`;
 
         const portfolioSource = await fs.readFile(portfolioPath, 'utf8').catch(() => '');
+        if (portfolioSource) {
+          const updatedSource =
+            target.folder === 'hero-polaroid'
+              ? updateHeroMetadataInSource(portfolioSource, { sourceUrl: nextPublicUrl })
+              : updateProjectMetadataInSource(portfolioSource, target.id, {
+                  thumbnailSrc: nextPublicUrl,
+                });
+          if (updatedSource !== portfolioSource) {
+            await writeAtomicFile(portfolioPath, updatedSource);
+          }
+        }
+
+        // Keep CMS Case Studies JSON store in sync when a project thumbnail is replaced from Assets
+        if (target.folder === 'projects') {
+          const caseStudiesStorePath = path.join(
+            projectRoot,
+            '.data',
+            'cms-case-studies.json',
+          );
+          try {
+            const rawStore = await fs.readFile(caseStudiesStorePath, 'utf8');
+            const parsed = JSON.parse(rawStore) as {
+              version?: number;
+              items?: Array<{ id?: string; thumbnailSrc?: string; lastUpdated?: string }>;
+            };
+            if (Array.isArray(parsed.items)) {
+              let changed = false;
+              const nowIso = new Date().toISOString();
+              const nextItems = parsed.items.map((entry) => {
+                if (entry.id === target.id) {
+                  changed = true;
+                  return { ...entry, thumbnailSrc: nextPublicUrl, lastUpdated: nowIso };
+                }
+                return entry;
+              });
+              if (changed) {
+                await writeAtomicFile(
+                  caseStudiesStorePath,
+                  JSON.stringify({ version: 1, items: nextItems }, null, 2),
+                );
+              }
+            }
+          } catch {
+            // Store not initialized yet — will seed from portfolio.ts on first read
+          }
+        }
+
+        await rebuildImageManifest(projectRoot);
+
+        const refreshedPortfolio = await fs.readFile(portfolioPath, 'utf8').catch(() => '');
         const heroMeta =
           target.folder === 'hero-polaroid'
-            ? readHeroMetadataFromPortfolioSource(portfolioSource)
+            ? readHeroMetadataFromPortfolioSource(refreshedPortfolio)
             : null;
         const projMeta =
           target.folder === 'projects'
-            ? readProjectMetadataFromPortfolioSource(portfolioSource, target.id)
+            ? readProjectMetadataFromPortfolioSource(refreshedPortfolio, target.id)
             : null;
 
         const updatedItem: CmsAssetItem = {
           id: target.id,
-          filename: path.basename(targetPath),
+          filename: nextFilename,
           folder: target.folder,
-          url: `${target.sourceUrl}?v=${Date.now()}`,
+          url: `${nextPublicUrl}?v=${Date.now()}`,
           description:
             heroMeta?.description ?? projMeta?.description ?? target.defaultDescription,
           altText: heroMeta?.altText ?? projMeta?.altText ?? target.defaultAltText,
-          format: 'PNG',
-          sizeBytes: pngBuffer.length,
-          width: meta.width ?? 0,
-          height: meta.height ?? 0,
+          format: 'AVIF',
+          sizeBytes: avif.avifBytes,
+          width: avif.width,
+          height: avif.height,
           deletable: false,
           essentials: heroMeta
             ? {

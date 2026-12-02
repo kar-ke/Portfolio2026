@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   Check,
   Copy,
-  Linkedin,
   Mail,
   Phone,
   X,
@@ -15,46 +14,13 @@ interface ContactSheetProps {
   onClose: () => void;
 }
 
-/** Minimal monoline Behance icon matching Lucide's 24×24 1.75px stroke geometry. */
-function MinimalBehanceIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M3 7h4.2a2.3 2.3 0 0 1 0 4.6H3V7Z" />
-      <path d="M3 11.6h4.7a2.7 2.7 0 0 1 0 5.4H3v-5.4Z" />
-      <path d="M15 8h4.5" />
-      <path d="M21 14a3.5 3.5 0 1 0-1.1 2.55" />
-      <path d="M14 14h7" />
-    </svg>
-  );
-}
-
-/** Minimal monoline WhatsApp icon matching Lucide's 24×24 1.75px stroke geometry. */
-function MinimalWhatsAppIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M3 21l1.65-3.8A8.5 8.5 0 1 1 8.1 19.7L3 21Z" />
-      <path d="M9.4 9.2c.25-.45.55-.45.85-.45.22 0 .45.05.62.42l.68 1.55c.14.32.06.56-.12.78l-.48.55c.56.98 1.38 1.78 2.38 2.32l.55-.48c.22-.18.46-.26.78-.12l1.55.68c.37.17.42.4.42.62 0 .3 0 .6-.45.85-.55.3-1.45.45-2.45.12-1.95-.65-3.85-2.55-4.5-4.5-.33-1-.18-1.9.17-2.34Z" />
-    </svg>
-  );
-}
+const CONTACT_SOCIAL_ICON_URLS = {
+  linkedin:
+    'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/linkedin/linkedin-original.svg',
+  behance:
+    'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/behance/behance-original.svg',
+  whatsapp: 'https://api.iconify.design/logos/whatsapp-icon.svg',
+} as const;
 
 export function ContactSheet({ open, onClose }: ContactSheetProps) {
   const [copied, setCopied] = useState(false);
@@ -166,10 +132,16 @@ export function ContactSheet({ open, onClose }: ContactSheetProps) {
               aria-label="LinkedIn profile"
               className="group flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-[#F5F5F3] hover:bg-[#ECECE9] border border-black/[0.05] px-3 py-3 text-[#1D1D1F] transition-all duration-200 hover:-translate-y-[1px]"
             >
-              <Linkedin
-                className="w-[18px] h-[18px] text-[#1D1D1F]/80 group-hover:text-[#0A66C2] transition-colors"
-                strokeWidth={1.75}
+              <img
+                src={CONTACT_SOCIAL_ICON_URLS.linkedin}
+                alt=""
+                width={20}
+                height={20}
+                loading="eager"
+                decoding="async"
+                referrerPolicy="no-referrer"
                 aria-hidden="true"
+                className="w-5 h-5 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
               />
               <span className="text-[12.5px] font-medium tracking-[-0.01em]">
                 LinkedIn
@@ -183,7 +155,17 @@ export function ContactSheet({ open, onClose }: ContactSheetProps) {
               aria-label="Behance portfolio"
               className="group flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-[#F5F5F3] hover:bg-[#ECECE9] border border-black/[0.05] px-3 py-3 text-[#1D1D1F] transition-all duration-200 hover:-translate-y-[1px]"
             >
-              <MinimalBehanceIcon className="w-[18px] h-[18px] text-[#1D1D1F]/80 group-hover:text-[#1769FF] transition-colors" />
+              <img
+                src={CONTACT_SOCIAL_ICON_URLS.behance}
+                alt=""
+                width={20}
+                height={20}
+                loading="eager"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                aria-hidden="true"
+                className="w-5 h-5 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+              />
               <span className="text-[12.5px] font-medium tracking-[-0.01em]">
                 Behance
               </span>
@@ -199,7 +181,17 @@ export function ContactSheet({ open, onClose }: ContactSheetProps) {
               title={`WhatsApp ${PORTFOLIO_COPY.contactPhone}`}
               className="group hidden md:flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-[#F5F5F3] hover:bg-[#ECECE9] border border-black/[0.05] px-3 py-3 text-[#1D1D1F] transition-all duration-200 hover:-translate-y-[1px]"
             >
-              <MinimalWhatsAppIcon className="w-[18px] h-[18px] text-[#1D1D1F]/80 group-hover:text-[#16A34A] transition-colors" />
+              <img
+                src={CONTACT_SOCIAL_ICON_URLS.whatsapp}
+                alt=""
+                width={20}
+                height={20}
+                loading="eager"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                aria-hidden="true"
+                className="w-5 h-5 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+              />
               <span className="text-[12.5px] font-medium tracking-[-0.01em]">
                 WhatsApp
               </span>

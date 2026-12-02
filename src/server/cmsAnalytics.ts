@@ -60,8 +60,9 @@ const SAFE_ID_RE = /^[A-Za-z0-9_-]{6,64}$/;
 
 const PAGE_LABELS: Record<string, string> = {
   '/': 'Home',
-  '/workflow': 'Workflow',
-  '/work/getset11': 'GetSet11 Case Study',
+  '/playground': 'Playground',
+  '/workflow': 'Playground',
+  '/work/getset11': 'Aislemate Case Study',
   '/work/sciflare': 'Sciflare Case Study',
   '/work/invictus11': 'Invictus11 Case Study',
   '/work/deductiveclouds': 'Deductiveclouds Case Study',

@@ -16,7 +16,7 @@ export interface RouteDefinition {
 
 export const PORTFOLIO_ROUTES: readonly RouteDefinition[] = [
   { id: 'work', label: 'Work', path: '/' },
-  { id: 'workflow', label: 'Workflow', path: '/workflow' },
+  { id: 'workflow', label: 'Playground', path: '/playground' },
 ] as const;
 
 export function createCaseStudyRoute(projectId: string): CaseStudyRouteId {
@@ -185,7 +185,7 @@ export function computeEdgeHoverSide(
 /** Maps a pathname cleanly to a top-level PortfolioRouteId. */
 export function parseRouteFromLocation(pathname: string): PortfolioRouteId {
   const clean = pathname.replace(/\/+$/, '').toLowerCase();
-  if (clean === '/workflow') return 'workflow';
+  if (clean === '/playground' || clean === '/workflow') return 'workflow';
   return 'work';
 }
 

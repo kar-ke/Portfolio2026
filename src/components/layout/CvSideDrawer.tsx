@@ -11,6 +11,8 @@ interface CvSideDrawerProps {
   onClose: () => void;
   reducedMotion: boolean;
   onDownloadTriggered?: () => void;
+  autoPrintRequestId?: number | null;
+  onConsumeAutoPrint?: () => void;
 }
 
 /**
@@ -24,6 +26,8 @@ export const CvSideDrawer = memo(function CvSideDrawer({
   onClose,
   reducedMotion,
   onDownloadTriggered,
+  autoPrintRequestId = null,
+  onConsumeAutoPrint,
 }: CvSideDrawerProps) {
   const [drawerWidthPx, setDrawerWidthPx] = useState<number>(() =>
     typeof window !== 'undefined'
@@ -140,6 +144,8 @@ export const CvSideDrawer = memo(function CvSideDrawer({
               open={open}
               reducedMotion={reducedMotion}
               onTriggerDownload={handleTriggerDownload}
+              autoPrintRequestId={autoPrintRequestId}
+              onConsumeAutoPrint={onConsumeAutoPrint}
             />
           </motion.aside>
         </div>

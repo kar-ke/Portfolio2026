@@ -10,6 +10,7 @@ import {
 import {
   ArrowLeft,
   ChevronRight,
+  FileText,
   Folder,
   Image as ImageIcon,
   LayoutDashboard,
@@ -41,13 +42,14 @@ import { IMAGE_MANIFEST } from '../../generated/imageManifest';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import type { CmsAssetEssentials, CmsAssetFolderId } from '../../server/cmsAssets';
 import { CmsAnalyticsSection } from './CmsAnalyticsSection';
+import { CmsCaseStudiesSection } from './CmsCaseStudiesSection';
 import {
   CmsAssetEditModal,
   type CmsAssetEditDraft,
   type EditableCmsAssetItem,
 } from './CmsAssetEditModal';
 
-export type CmsSectionId = 'dashboard' | 'assets' | 'settings';
+export type CmsSectionId = 'dashboard' | 'case-studies' | 'assets' | 'settings';
 export type CmsDashboardAssetItem = EditableCmsAssetItem;
 
 interface CmsAssetsSummaryPayload {
@@ -498,8 +500,6 @@ export const CmsDashboard = memo(function CmsDashboard({
         if (!assets?.writable) {
           const previewUrl = URL.createObjectURL(file);
           const dims = await readImageNaturalDimensions(previewUrl);
-          const nextFormat =
-            (file.type.split('/')[1] || 'IMG').toUpperCase().replace('JPEG', 'JPG');
           const updatedItem: CmsDashboardAssetItem = {
             ...target,
             url: previewUrl,
@@ -508,11 +508,11 @@ export const CmsDashboard = memo(function CmsDashboard({
             sizeBytes: file.size,
             width: dims.width || target.width,
             height: dims.height || target.height,
-            format: target.folder === 'photo-wall' ? 'WEBP + AVIF' : nextFormat,
+            format: target.folder === 'photo-wall' ? 'WEBP + AVIF' : 'AVIF',
           };
           applyItemUpdate(target.folder, target.id, updatedItem);
           showToast(
-            'Preview updated locally. Run the Node server to write directly to codebase files.',
+            'Preview updated locally. Run the Node server to convert and write AVIF assets to disk.',
           );
           return;
         }
@@ -545,7 +545,7 @@ export const CmsDashboard = memo(function CmsDashboard({
         showToast(
           target.folder === 'photo-wall'
             ? 'Replaced and saved as WebP thumbnail + HD AVIF hover copy.'
-            : 'Image replaced and optimized in codebase assets.',
+            : 'Image converted to AVIF and saved to codebase assets.',
         );
       } catch {
         showToast('Failed to replace image asset. Please try again.', 'error');
@@ -712,6 +712,14 @@ export const CmsDashboard = memo(function CmsDashboard({
     const sumSize = (items: readonly CmsDashboardAssetItem[]) =>
       items.reduce((acc, item) => acc + item.sizeBytes, 0);
 
+    const formatSummary = (
+      items: readonly CmsDashboardAssetItem[],
+      fallback: string,
+    ): string => {
+      const unique = Array.from(new Set(items.map((item) => item.format).filter(Boolean)));
+      return unique.length > 0 ? unique.join(' · ') : fallback;
+    };
+
     return [
       {
         id: 'photo-wall' as const,
@@ -727,7 +735,7 @@ export const CmsDashboard = memo(function CmsDashboard({
         title: FOLDER_META['hero-polaroid'].title,
         subtitle: FOLDER_META['hero-polaroid'].subtitle,
         count: hp.length,
-        formatLabel: 'PNG',
+        formatLabel: formatSummary(hp, 'AVIF'),
         sizeBytes: sumSize(hp),
         previews: hp.slice(0, 1).map((item) => item.url),
       },
@@ -736,7 +744,7 @@ export const CmsDashboard = memo(function CmsDashboard({
         title: FOLDER_META.projects.title,
         subtitle: FOLDER_META.projects.subtitle,
         count: pr.length,
-        formatLabel: 'PNG',
+        formatLabel: formatSummary(pr, 'AVIF'),
         sizeBytes: sumSize(pr),
         previews: pr.slice(0, 4).map((item) => item.url),
       },
@@ -754,6 +762,7 @@ export const CmsDashboard = memo(function CmsDashboard({
     readonly icon: typeof LayoutDashboard;
   }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'case-studies', label: 'Case Studies', icon: FileText },
     { id: 'assets', label: 'Assets', icon: Folder },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
@@ -901,6 +910,11 @@ export const CmsDashboard = memo(function CmsDashboard({
                   Dashboard
                 </span>
               )}
+              {activeSection === 'case-studies' && (
+                <span className="font-semibold text-[#111111] truncate">
+                  Case Studies
+                </span>
+              )}
               {activeSection === 'settings' && (
                 <span className="font-semibold text-[#111111] truncate">
                   Settings
@@ -969,6 +983,15 @@ export const CmsDashboard = memo(function CmsDashboard({
             <CmsAnalyticsSection
               sessionToken={sessionToken}
               staticPreviewMode={staticPreviewMode}
+            />
+          )}
+
+          {/* SECTION 1B: CASE STUDIES */}
+          {activeSection === 'case-studies' && (
+            <CmsCaseStudiesSection
+              sessionToken={sessionToken}
+              staticPreviewMode={staticPreviewMode}
+              onToast={showToast}
             />
           )}
 

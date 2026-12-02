@@ -1,6 +1,9 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { PORTFOLIO_COPY } from '../../config/portfolio';
-import { FooterTetrisGame } from './FooterTetrisGame';
+import { HERO_PORTRAIT_SRC, PORTFOLIO_COPY } from '../../config/portfolio';
+import { InstantImage } from '../common/InstantImage';
+
+const GOOGLE_AI_STUDIO_ICON_URL =
+  'https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/aistudio.svg';
 
 interface SiteFooterProps {
   onCopyNotice?: (message: string) => void;
@@ -53,12 +56,12 @@ function GitHubIcon() {
 }
 
 /**
- * Midnight pixel-dithered footer composition matching the reference layout:
- * - Deep navy-charcoal micro-pixel dither with soft steel-blue registration dots
- * - Top row: "Let’s build together" + X / LinkedIn / GitHub icons stacked on left,
- *   email + Copy pill on right
- * - Center: Wide recessed dark midnight chamber housing the playable monochrome Tetris game
- * - Bottom: Centered "@2026 Karthikeyan Ramesh" copyright
+ * Minimal midnight pixel-dithered footer:
+ * - Deep navy-charcoal micro-pixel dither with spaced steel-blue registration dots
+ * - Centered hero heading ("Let’s build together") above a unified smoked-glass email capsule
+ *   with an embedded concentric Copy pill that fills with an animated emerald liquid wave
+ *   and morphs into "Copied" on click
+ * - Bottom row: copyright on the left, X / LinkedIn / GitHub icons on the right
  */
 export const SiteFooter = memo(function SiteFooter({
   onCopyNotice,
@@ -96,13 +99,14 @@ export const SiteFooter = memo(function SiteFooter({
 
     setCopied(true);
     onCopyNotice?.('Email copied to clipboard');
+
     if (copyTimerRef.current !== null) {
       window.clearTimeout(copyTimerRef.current);
     }
     copyTimerRef.current = window.setTimeout(() => {
       setCopied(false);
       copyTimerRef.current = null;
-    }, 2000);
+    }, 2400);
   }, [onCopyNotice]);
 
   const ditherTileUrl =
@@ -126,75 +130,206 @@ export const SiteFooter = memo(function SiteFooter({
         }}
       />
 
-      {/* Reference 3-Band Vertical Composition */}
-      <div className="relative z-10 w-full max-w-[1320px] mx-auto px-6 sm:px-10 lg:px-14 pt-12 sm:pt-14 lg:pt-16 pb-10 sm:pb-12">
-        {/* Band 1: Top-left stacked heading + social icons | Top-right email + Copy pill */}
-        <div className="mb-8 sm:mb-10 flex flex-col sm:flex-row sm:items-start justify-between gap-6">
-          {/* Left: "Let’s build together" stacked above X, LinkedIn, GitHub icons */}
-          <div className="flex flex-col items-start">
-            <p
-              data-testid="footer-heading"
-              className="text-[22px] sm:text-[26px] font-medium tracking-[-0.025em] leading-[1.2] text-white/45 select-none"
-            >
-              Let’s build together
-            </p>
-            <div className="mt-4 sm:mt-5 flex items-center gap-5 text-white/45">
-              <a
-                href={PORTFOLIO_COPY.xUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="X (Twitter)"
-                className="inline-flex items-center justify-center p-0.5 text-white/45 hover:text-white/90 transition-colors"
-              >
-                <XIcon />
-              </a>
-              <a
-                href={PORTFOLIO_COPY.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className="inline-flex items-center justify-center p-0.5 text-white/45 hover:text-white/90 transition-colors"
-              >
-                <LinkedInIcon />
-              </a>
-              <a
-                href={PORTFOLIO_COPY.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-                className="inline-flex items-center justify-center p-0.5 text-white/45 hover:text-white/90 transition-colors"
-              >
-                <GitHubIcon />
-              </a>
-            </div>
-          </div>
+      <div className="relative z-10 w-full max-w-[1320px] min-h-[430px] sm:min-h-[490px] lg:min-h-[540px] mx-auto px-6 sm:px-10 lg:px-16 pt-20 sm:pt-24 pb-10 sm:pb-12 flex flex-col justify-between">
+        {/* Centered Headline + Unified Smoked-Glass Email Capsule */}
+        <div className="flex-1 flex flex-col items-center justify-center py-8 sm:py-12">
+          <h2
+            data-testid="footer-heading"
+            className="text-center text-[34px] sm:text-[46px] lg:text-[54px] font-medium tracking-[-0.03em] leading-[1.1] text-[#F5F6FA] select-none"
+          >
+            Let’s build together
+          </h2>
 
-          {/* Right: Email + Copy Pill */}
-          <div className="flex items-center gap-3.5 flex-wrap sm:flex-nowrap sm:pt-1">
+          {/* Unified translucent smoked-glass email + concentric liquid Copy pill */}
+          <div
+            className={[
+              'mt-6 sm:mt-8 inline-flex items-center max-w-full rounded-full',
+              'pl-5 sm:pl-6 pr-1.5 py-1.5 gap-3 sm:gap-4',
+              'bg-white/[0.12] backdrop-blur-xl backdrop-saturate-[140%]',
+              'transition-[border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+              copied
+                ? 'border border-emerald-400/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_0_30px_-8px_rgba(34,197,94,0.45),0_14px_34px_-12px_rgba(0,0,0,0.55)]'
+                : 'border border-white/[0.24] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_14px_34px_-12px_rgba(0,0,0,0.55)]',
+            ].join(' ')}
+          >
             <a
               href={`mailto:${PORTFOLIO_COPY.contactEmail}`}
-              className="text-[13.5px] sm:text-[14px] font-normal tracking-[-0.01em] text-white/55 hover:text-white/90 transition-colors whitespace-nowrap"
+              className="text-[13px] sm:text-[14.5px] font-normal tracking-[-0.01em] text-white/85 hover:text-white transition-colors truncate"
             >
               {PORTFOLIO_COPY.contactEmail}
             </a>
+
             <button
               type="button"
               onClick={handleCopyEmail}
               data-testid="footer-copy-email-btn"
-              className="inline-flex items-center justify-center h-[38px] min-w-[74px] px-5 rounded-full bg-white/[0.12] hover:bg-white/[0.18] border border-white/[0.24] text-[12.5px] font-medium text-white/92 transition-colors cursor-pointer whitespace-nowrap"
+              data-copied={copied ? 'true' : 'false'}
+              aria-live="polite"
+              className={[
+                'relative isolate overflow-hidden inline-flex items-center justify-center shrink-0',
+                'h-[36px] sm:h-[38px] min-w-[74px] sm:min-w-[82px] px-4 sm:px-5 rounded-full',
+                'text-[12.5px] sm:text-[13px] font-medium tracking-[-0.01em] cursor-pointer select-none whitespace-nowrap',
+                'transition-[border-color,background-color,box-shadow,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400',
+                copied
+                  ? 'footer-liquid-copy-squish border border-emerald-300/65 bg-emerald-600/35 text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.52),0_0_22px_-3px_rgba(34,197,94,0.7)]'
+                  : 'border border-white/[0.28] bg-white/[0.11] hover:bg-white/[0.18] text-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]',
+              ].join(' ')}
             >
-              {copied ? 'Copied' : 'Copy'}
+              {/* Animated rising emerald liquid body with dual sinusoidal wave crests */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-[-6%] -bottom-[6%] h-[150%] z-0 transition-transform duration-[640ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  transform: copied
+                    ? 'translate3d(0, 8%, 0)'
+                    : 'translate3d(0, 112%, 0)',
+                }}
+              >
+                {/* Back translucent mint-emerald wave crest */}
+                <svg
+                  viewBox="0 0 240 28"
+                  preserveAspectRatio="none"
+                  className="footer-liquid-wave-back absolute left-0 -top-[11px] w-[200%] h-[18px]"
+                >
+                  <path
+                    d="M0,14 C20,4 40,24 60,14 C80,4 100,24 120,14 C140,4 160,24 180,14 C200,4 220,24 240,14 L240,28 L0,28 Z"
+                    fill="rgba(74, 222, 128, 0.58)"
+                  />
+                </svg>
+
+                {/* Front glossy emerald wave crest */}
+                <svg
+                  viewBox="0 0 240 28"
+                  preserveAspectRatio="none"
+                  className="footer-liquid-wave-front absolute left-0 -top-[9px] w-[200%] h-[18px]"
+                >
+                  <path
+                    d="M0,13 C20,23 40,3 60,13 C80,23 100,3 120,13 C140,23 160,3 180,13 C200,23 220,3 240,13 L240,28 L0,28 Z"
+                    fill="#22C55E"
+                  />
+                </svg>
+
+                {/* Rich liquid body gradient */}
+                <span className="block w-full h-full bg-gradient-to-b from-[#22C55E] via-[#16A34A] to-[#15803D]" />
+              </span>
+
+              {/* Specular glass reflection & caustic sweep across the liquid surface */}
+              <span
+                aria-hidden="true"
+                className={[
+                  'pointer-events-none absolute inset-0 z-10 rounded-full transition-opacity duration-500',
+                  copied ? 'opacity-100' : 'opacity-0',
+                ].join(' ')}
+              >
+                <span className="absolute inset-x-2 top-[1px] h-[45%] rounded-full bg-gradient-to-b from-white/40 via-white/10 to-transparent" />
+                <span className="animate-liquid-sheen absolute inset-y-[-20%] left-0 w-[60%] bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+              </span>
+
+              {/* Smooth cross-sliding Copy / Copied label */}
+              <span className="relative z-20 inline-grid place-items-center overflow-hidden leading-none">
+                <span
+                  aria-hidden={copied}
+                  className={[
+                    'col-start-1 row-start-1 transition-[transform,opacity,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                    copied
+                      ? '-translate-y-2.5 opacity-0 blur-[2px]'
+                      : 'translate-y-0 opacity-100 blur-0',
+                  ].join(' ')}
+                >
+                  Copy
+                </span>
+                <span
+                  aria-hidden={!copied}
+                  className={[
+                    'col-start-1 row-start-1 font-semibold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.22)] transition-[transform,opacity,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                    copied
+                      ? 'translate-y-0 opacity-100 blur-0'
+                      : 'translate-y-2.5 opacity-0 blur-[2px]',
+                  ].join(' ')}
+                >
+                  Copied
+                </span>
+              </span>
             </button>
           </div>
         </div>
 
-        {/* Band 2: Wide rounded recessed dark midnight Tetris game arena */}
-        <FooterTetrisGame />
+        {/* Bottom Row: Copyright (left), Built with AI Studio + Avatar squircle (center), Social links (right) */}
+        <div className="w-full pt-8 grid grid-cols-1 sm:grid-cols-3 items-center gap-4">
+          <p className="text-[13.5px] sm:text-[14px] font-normal tracking-[-0.01em] text-white/38 text-center sm:text-left">
+            @{new Date().getFullYear()} Karthikeyan Ramesh
+          </p>
 
-        {/* Band 3: Centered Copyright */}
-        <p className="mt-8 sm:mt-10 text-center text-[13.5px] sm:text-[14px] font-normal tracking-[-0.01em] text-white/35">
-          @{new Date().getFullYear()} Karthikeyan Ramesh
-        </p>
+          <div
+            data-testid="footer-built-with"
+            className="inline-flex items-center justify-center gap-2 text-[13px] sm:text-[13.5px] font-normal tracking-[-0.01em] text-white/45 select-none"
+          >
+            <span>Built with</span>
+            <span
+              title="Google AI Studio"
+              className="footer-squircle inline-flex items-center justify-center w-[24px] h-[24px] bg-white/[0.12] shrink-0"
+            >
+              <img
+                src={GOOGLE_AI_STUDIO_ICON_URL}
+                alt="Google AI Studio"
+                width={14}
+                height={14}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-[14px] h-[14px] object-contain brightness-0 invert opacity-90"
+              />
+            </span>
+            <span aria-hidden="true" className="text-[12px] text-white/35 font-medium">
+              +
+            </span>
+            <span
+              title="Karthikeyan"
+              className="footer-squircle inline-block w-[24px] h-[24px] bg-white/[0.12] overflow-hidden shrink-0"
+            >
+              <InstantImage
+                src={HERO_PORTRAIT_SRC}
+                alt="Karthikeyan avatar"
+                sizes="24px"
+                loading="lazy"
+                disableBlurUp
+                className="block w-full h-full"
+                imgClassName="block w-full h-full object-cover object-top"
+              />
+            </span>
+          </div>
+
+          <div className="flex items-center justify-center sm:justify-end gap-5 sm:gap-6 text-white/45">
+            <a
+              href={PORTFOLIO_COPY.xUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="X (Twitter)"
+              className="inline-flex items-center justify-center p-0.5 text-white/45 hover:text-white/95 transition-colors"
+            >
+              <XIcon />
+            </a>
+            <a
+              href={PORTFOLIO_COPY.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              className="inline-flex items-center justify-center p-0.5 text-white/45 hover:text-white/95 transition-colors"
+            >
+              <LinkedInIcon />
+            </a>
+            <a
+              href={PORTFOLIO_COPY.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              className="inline-flex items-center justify-center p-0.5 text-white/45 hover:text-white/95 transition-colors"
+            >
+              <GitHubIcon />
+            </a>
+          </div>
+        </div>
       </div>
     </footer>
   );

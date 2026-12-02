@@ -47,9 +47,9 @@ export const PORTFOLIO_COPY = {
 } as const;
 
 export const NAV_LINKS: readonly NavLinkItem[] = [
-  { id: 'about', label: 'About', href: '#other-world' },
   { id: 'work', label: 'Work', href: '#work' },
-  { id: 'workflow', label: 'Workflow', href: '#workflow' },
+  { id: 'about', label: 'About', href: '#other-world' },
+  { id: 'workflow', label: 'Playground', href: '#playground' },
 ] as const;
 
 export const MULTILINGUAL_GREETINGS: readonly GreetingItem[] = [
@@ -192,35 +192,38 @@ export interface SelectedWorkProject {
   readonly thumbnailVariant: ProjectThumbnailVariant;
   readonly thumbnailSrc: string;
   readonly thumbnailAlt: string;
+  readonly iconSrc?: string;
 }
 
 export const SELECTED_WORK_PROJECTS: readonly SelectedWorkProject[] = [
   {
     id: 'getset11',
-    company: 'GETSET11',
-    displayName: 'GetSet11',
-    brandMonogram: 'G11',
+    company: 'AISLEMATE',
+    displayName: 'Aislemate',
+    brandMonogram: 'AM',
     brandBgClass: 'bg-[#111827] text-white',
-    title: 'Designing 0-to-1 fantasy football & wallet flows',
+    iconSrc: '/assets/aistudio/aislemate_fevicon_8f83cfec.png',
+    title: 'Turning grocery lists into aisle routes & one-tap checkout',
     summary:
-      'A fantasy football platform I designed end to end across product, web, and marketing, covering contests, multi-currency wallets, and launch assets in one cohesive system. Crafted 80+ screens across 12 core flows from concept to developer handoff.',
-    highlightBadge: '80+ Screens · 12 End-to-End Flows',
-    badges: ['80+ Screens Shipped', '12 End-to-End Flows'],
+      'Grounded in research with 60+ shoppers, I designed an in-store companion that eliminates blind aisle hunting and checkout queues—turning any shopping list into a live aisle-by-aisle route, building your bill as you scan, and letting you pay in one tap.',
+    highlightBadge: '60+ Shoppers Researched · 3 End-to-End Flows',
+    badges: ['60+ Shoppers Researched', '3 End-to-End Flows'],
     ctaLabel: 'View case study',
-    role: 'Freelance Product Designer',
-    timeline: 'Oct 2025 – Sep 2026',
-    team: '1 Product Designer, 1 PM & 4 Engineers',
-    eyebrow: 'FANTASY SPORTS, LIVE 2026',
-    subtitle: 'End-to-end contests, multi-currency wallets, and launch systems',
-    deliverables: ['Product Design', 'Design System', 'Web & Marketing'],
+    role: 'Researcher, UI Designer',
+    timeline: '4 Weeks',
+    team: 'Concept Design · Solo End-to-End',
+    eyebrow: 'CONCEPT DESIGN · MOBILE APP',
+    subtitle:
+      'An in-store grocery companion connecting planning, navigation, item validation, and self-checkout',
+    deliverables: ['User Research', 'Mobile App UI', 'End-to-End Flows'],
     caseStudyPoints: [
-      'Designed 80+ screens across 12 end-to-end user flows from 0-to-1 concepts through interactive prototyping and developer handoff.',
-      'Structured core contest entry, multi-currency wallet, rake, fee transparency, and prize distribution experiences for clarity and trust.',
-      'Optimized the marketing website and LCCP-compliant launch creatives across Meta, Google PMax, email, and in-app promotions.',
+      'Combined qualitative interviews and a 60+ participant survey to uncover why finding products and waiting in queues break in-store shopping.',
+      'Designed three end-to-end flows—list to basket, search to basket, and discover—powered by real-time POS data and crowd intelligence.',
+      'Replaced post-shopping checkout with scan-as-you-pick cart building and aisle-by-aisle routing to eliminate backtracking and queue waits.',
     ],
     thumbnailVariant: 'getset11',
     thumbnailSrc: '/assets/aistudio/img_1_f642dcc5.png',
-    thumbnailAlt: 'Selected work project 1 mobile interface showcase',
+    thumbnailAlt: 'Aislemate smart grocery shopping mobile app showcase',
   },
   {
     id: 'sciflare',
