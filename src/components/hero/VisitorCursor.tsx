@@ -10,6 +10,10 @@ interface VisitorCursorProps {
  * the hero viewport. Desktop fine-pointer only; completely decoupled from
  * the scripted "karke" cursor and never intercepts real clicks or scrolling.
  */
+const CURSOR_SE_OFFSET_PX = 20;
+const ELASTIC_STIFFNESS = 165;
+const ELASTIC_DAMPING = 16;
+
 export function VisitorCursor({ containerRef }: VisitorCursorProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -19,6 +23,8 @@ export function VisitorCursor({ containerRef }: VisitorCursorProps) {
   const initializedRef = useRef(false);
   const targetRef = useRef({ x: 0, y: 0 });
   const currentRef = useRef({ x: 0, y: 0 });
+  const velocityRef = useRef({ vx: 0, vy: 0 });
+  const lastFrameTimeRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -49,24 +55,57 @@ export function VisitorCursor({ containerRef }: VisitorCursorProps) {
         window.cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
       }
+      lastFrameTimeRef.current = null;
     };
 
     const startLoop = () => {
       if (rafRef.current !== null) return;
-      const tick = () => {
-        const dx = targetRef.current.x - currentRef.current.x;
-        const dy = targetRef.current.y - currentRef.current.y;
-        const factor = prefersReducedMotion ? 1 : 0.28;
-
-        currentRef.current.x += dx * factor;
-        currentRef.current.y += dy * factor;
-        applyDom();
-
-        if (Math.hypot(targetRef.current.x - currentRef.current.x, targetRef.current.y - currentRef.current.y) < 0.3) {
+      lastFrameTimeRef.current = null;
+      const tick = (now: number) => {
+        if (prefersReducedMotion) {
           currentRef.current.x = targetRef.current.x;
           currentRef.current.y = targetRef.current.y;
+          velocityRef.current.vx = 0;
+          velocityRef.current.vy = 0;
           applyDom();
           rafRef.current = null;
+          lastFrameTimeRef.current = null;
+          return;
+        }
+
+        const prevTime = lastFrameTimeRef.current;
+        lastFrameTimeRef.current = now;
+        const dt =
+          prevTime === null
+            ? 1 / 60
+            : Math.min(0.032, Math.max(0.001, (now - prevTime) / 1000));
+
+        const dx = targetRef.current.x - currentRef.current.x;
+        const dy = targetRef.current.y - currentRef.current.y;
+
+        const ax = dx * ELASTIC_STIFFNESS - velocityRef.current.vx * ELASTIC_DAMPING;
+        const ay = dy * ELASTIC_STIFFNESS - velocityRef.current.vy * ELASTIC_DAMPING;
+
+        velocityRef.current.vx += ax * dt;
+        velocityRef.current.vy += ay * dt;
+        currentRef.current.x += velocityRef.current.vx * dt;
+        currentRef.current.y += velocityRef.current.vy * dt;
+        applyDom();
+
+        const dist = Math.hypot(
+          targetRef.current.x - currentRef.current.x,
+          targetRef.current.y - currentRef.current.y,
+        );
+        const speed = Math.hypot(velocityRef.current.vx, velocityRef.current.vy);
+
+        if (dist < 0.15 && speed < 1.5) {
+          currentRef.current.x = targetRef.current.x;
+          currentRef.current.y = targetRef.current.y;
+          velocityRef.current.vx = 0;
+          velocityRef.current.vy = 0;
+          applyDom();
+          rafRef.current = null;
+          lastFrameTimeRef.current = null;
           return;
         }
 
@@ -83,12 +122,13 @@ export function VisitorCursor({ containerRef }: VisitorCursorProps) {
       }
 
       const rect = container.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
+      const x = event.clientX - rect.left + CURSOR_SE_OFFSET_PX;
+      const y = event.clientY - rect.top + CURSOR_SE_OFFSET_PX;
 
       targetRef.current = { x, y };
       if (!initializedRef.current || !visibleRef.current) {
         currentRef.current = { x, y };
+        velocityRef.current = { vx: 0, vy: 0 };
         initializedRef.current = true;
       }
       visibleRef.current = true;
@@ -98,6 +138,7 @@ export function VisitorCursor({ containerRef }: VisitorCursorProps) {
 
     const handlePointerLeave = () => {
       visibleRef.current = false;
+      velocityRef.current = { vx: 0, vy: 0 };
       applyDom();
       stopLoop();
     };
@@ -127,8 +168,8 @@ export function VisitorCursor({ containerRef }: VisitorCursorProps) {
     >
       {/* Subtle, smaller Figma multiplayer pointer for the visitor ("you") */}
       <svg
-        width="14"
-        height="16"
+        width="16.8"
+        height="19.2"
         viewBox="0 0 17 19"
         fill="none"
         className="block drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.2)]"
@@ -141,7 +182,7 @@ export function VisitorCursor({ containerRef }: VisitorCursorProps) {
           strokeLinejoin="round"
         />
       </svg>
-      <span className="ml-[9px] -mt-[2px] inline-flex items-center rounded-[2px] rounded-tr-[5px] rounded-br-[5px] rounded-bl-[5px] bg-[#7C3AED] px-[7px] py-[1.5px] text-[10px] font-medium leading-[14px] tracking-[0.005em] text-white shadow-[0_2px_5px_rgba(0,0,0,0.16),0_1px_1.5px_rgba(0,0,0,0.08)]">
+      <span className="ml-[10.8px] -mt-[2.4px] inline-flex items-center rounded-[2.4px] rounded-tr-[6px] rounded-br-[6px] rounded-bl-[6px] bg-[#7C3AED] px-[8.4px] py-[1.8px] text-[12px] font-medium leading-[16.8px] tracking-[0.005em] text-white shadow-[0_2px_5px_rgba(0,0,0,0.16),0_1px_1.5px_rgba(0,0,0,0.08)]">
         you
       </span>
     </div>

@@ -40,9 +40,9 @@ export const PORTFOLIO_COPY = {
   xUrl: 'https://x.com/karke',
   githubUrl: 'https://github.com/kar-ke',
   behanceUrl: 'https://www.behance.net/karthikeyan_ramesh',
-  resumePdfUrl: '/assets/aistudio/Karthikeyan_resume_badf8dc1.pdf',
+  resumePdfUrl: '/assets/aistudio/karthikeyan_resume.pdf',
   resumePreviewImageUrl: '/assets/aistudio/karthikeyan_resume_sheet.png',
-  resumeDownloadName: 'Karthikeyan_Ramesh_Resume.pdf',
+  resumeDownloadName: 'karthikeyan_resume.pdf',
   locationLabel: 'Based in India',
 } as const;
 

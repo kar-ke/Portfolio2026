@@ -37,7 +37,7 @@ export const FloatingCvPeek = memo(function FloatingCvPeek({
       data-testid="floating-cv-peek"
       className={[
         'floating-cv-peek-trigger fixed z-30 right-0 cursor-pointer',
-        'bottom-3 pl-5 pr-0 py-2',
+        'bottom-[35%] pl-5 pr-0 py-2',
         'sm:bottom-auto sm:top-[148px] sm:pl-6 sm:pr-0 sm:py-2',
         'transition-[opacity,filter] duration-300 ease-out',
         'focus-visible:outline-none',

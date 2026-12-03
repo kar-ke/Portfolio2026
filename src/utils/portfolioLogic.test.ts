@@ -122,28 +122,6 @@ import {
   shouldCancelLongPress,
 } from './cmsTrigger';
 import {
-  createSignedSessionToken,
-  hashPasswordScrypt,
-  isSameOriginRequest,
-  timingSafeStringEqual,
-  verifyPasswordScrypt,
-  verifySignedSessionToken,
-} from '../server/cmsAuth';
-import {
-  decodeImageDataUrl,
-  isValidPhotoWallFilename,
-  parsePhotoWallAltsFromSource,
-  parsePhotoWallNotesFromSource,
-  readHeroMetadataFromPortfolioSource,
-  readProjectMetadataFromPortfolioSource,
-  removePhotoWallAltAtIndex,
-  removePhotoWallNoteAtIndex,
-  resolveConfinedChild,
-  updateHeroMetadataInSource,
-  updatePhotoWallMetadataInSource,
-  updateProjectMetadataInSource,
-} from '../server/cmsAssets';
-import {
   derivePhotoWallHoverFilename,
   derivePhotoWallThumbFilename,
   encodePhotoWallDualCopy,
@@ -247,8 +225,8 @@ test('MULTILINGUAL_GREETINGS, NAV_LINKS, and contact details match requested con
   assert.equal(PORTFOLIO_COPY.behanceUrl, 'https://www.behance.net/karthikeyan_ramesh');
   assert.equal(PORTFOLIO_COPY.whatsappUrl, 'https://wa.me/919498875422');
   assert.equal(PORTFOLIO_COPY.contactPhoneHref, 'tel:+919498875422');
-  assert.equal(PORTFOLIO_COPY.resumePdfUrl, '/assets/aistudio/Karthikeyan_resume_badf8dc1.pdf');
-  assert.equal(PORTFOLIO_COPY.resumeDownloadName, 'Karthikeyan_Ramesh_Resume.pdf');
+  assert.equal(PORTFOLIO_COPY.resumePdfUrl, '/assets/aistudio/karthikeyan_resume.pdf');
+  assert.equal(PORTFOLIO_COPY.resumeDownloadName, 'karthikeyan_resume.pdf');
 });
 
 test('segmentGraphemes keeps Indic combining marks intact without splitting clusters', () => {
@@ -1406,7 +1384,7 @@ test('Photo Wall runs slower with non-alternating directions, interspersed empty
   assert.ok(WATER_BUBBLE_AUDIO_CONFIG.minTriggerIntervalMs >= 40);
 });
 
-test('CMS route, navbar Karke long-press gesture, scrypt hashing, Bearer sessions, and same-origin checks work securely', () => {
+test('Dashboard route and navbar Karke long-press gesture work cleanly', () => {
   // Dedicated /cms route parsing keeps top-level portfolio nav clean
   assert.equal(parseAppRouteFromLocation('/cms'), 'cms');
   assert.equal(parseAppRouteFromLocation('/CMS/'), 'cms');
@@ -1426,59 +1404,6 @@ test('CMS route, navbar Karke long-press gesture, scrypt hashing, Bearer session
   assert.equal(computeLongPressBlurHeightVh(0.5), 2.5);
   assert.equal(computeLongPressBlurHeightVh(1), 5);
   assert.equal(computeLongPressBlurHeightVh(1.4), 5);
-
-  // Salted scrypt hashing verifies matching password and rejects wrong password/salt
-  const sampleSecret = 'TestFixturePass!2026';
-  const { salt, hash } = hashPasswordScrypt(sampleSecret);
-  assert.ok(salt.length === 32 && hash.length === 128);
-  assert.equal(verifyPasswordScrypt(sampleSecret, salt, hash), true);
-  assert.equal(verifyPasswordScrypt('WrongFixturePass!', salt, hash), false);
-  assert.equal(timingSafeStringEqual('karke__', 'karke__'), true);
-  assert.equal(timingSafeStringEqual('karke__', 'karke'), false);
-
-  // Signed Bearer session tokens verify, reject tampering/expiry, and respect logout revocation
-  const signingSecret = Buffer.from('0123456789abcdef0123456789abcdef', 'utf8');
-  const revoked = new Set<string>();
-  const { token, payload } = createSignedSessionToken('karke__', signingSecret, 1_700_000_000);
-  assert.equal(
-    verifySignedSessionToken(token, signingSecret, revoked, 1_700_000_100)?.sub,
-    'karke__',
-  );
-  assert.equal(
-    verifySignedSessionToken(`${token}tamper`, signingSecret, revoked, 1_700_000_100),
-    null,
-  );
-  assert.equal(
-    verifySignedSessionToken(token, signingSecret, revoked, payload.exp + 1),
-    null,
-  );
-  revoked.add(payload.jti);
-  assert.equal(
-    verifySignedSessionToken(token, signingSecret, revoked, 1_700_000_100),
-    null,
-  );
-
-  // Same-origin validation accepts matching hosts and rejects cross-origin spoofing
-  assert.equal(
-    isSameOriginRequest(
-      'https://ais-dev-demo.asia-east1.run.app',
-      'ais-dev-demo.asia-east1.run.app',
-      'localhost:3000',
-    ),
-    true,
-  );
-  assert.equal(
-    isSameOriginRequest('http://localhost:3000', undefined, 'localhost:3000'),
-    true,
-  );
-  assert.equal(
-    isSameOriginRequest(
-      'https://evil.example.com',
-      'ais-dev-demo.asia-east1.run.app',
-      'localhost:3000',
-    ),
-    false,
-  );
 });
 
 test('Hosting readiness: every referenced portfolio & manifest asset exists on disk and static configs are valid', () => {
@@ -1562,88 +1487,6 @@ test('Hosting readiness: every referenced portfolio & manifest asset exists on d
     fs.existsSync(path.resolve(process.cwd(), 'netlify.toml')),
     'netlify.toml must exist for Netlify deployments',
   );
-});
-
-test('CMS asset helpers enforce filename allow-list, path confinement, image decoding, and PHOTO_WALL_NOTES sync', () => {
-  // Photo wall hover filename allow-list (strictly photo-XX.<hash>.avif; rejects non-AVIF & traversal)
-  assert.equal(isValidPhotoWallFilename('photo-01.e82a1547.avif'), true);
-  assert.equal(isValidPhotoWallFilename('photo-41.9a0bc12f.avif'), true);
-  assert.equal(isValidPhotoWallFilename('photo-01.e82a1547.jpg'), false);
-  assert.equal(isValidPhotoWallFilename('../secret.avif'), false);
-  assert.equal(isValidPhotoWallFilename('sub/photo-01.e82a1547.avif'), false);
-  assert.equal(isValidPhotoWallFilename('photo-01.e82a1547.svg'), false);
-  assert.equal(isValidPhotoWallFilename('arbitrary.avif'), false);
-
-  // Path confinement blocks traversal outside target folder
-  const baseDir = path.resolve(process.cwd(), 'public/assets/optimized/photo-wall');
-  const confined = resolveConfinedChild(baseDir, 'photo-01.e82a1547.avif');
-  assert.equal(confined, path.join(baseDir, 'photo-01.e82a1547.avif'));
-  assert.equal(resolveConfinedChild(baseDir, '../index.html'), null);
-  assert.equal(resolveConfinedChild(baseDir, 'nested/photo-01.avif'), null);
-  assert.equal(resolveConfinedChild(baseDir, ''), null);
-
-  // Image data URL decoder accepts PNG/JPG/WebP/AVIF and rejects non-raster/script payloads
-  const validPng = decodeImageDataUrl(
-    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-  );
-  assert.ok(validPng && validPng.length > 10);
-  assert.equal(decodeImageDataUrl('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='), null);
-  assert.equal(decodeImageDataUrl('data:text/html;base64,PHNjcmlwdD4='), null);
-  assert.equal(decodeImageDataUrl('not-a-data-url'), null);
-
-  // PHOTO_WALL_NOTES parser matches live config and removes an index cleanly in memory
-  const hobbiesPath = path.resolve(process.cwd(), 'src/config/hobbies.ts');
-  const hobbiesSource = fs.readFileSync(hobbiesPath, 'utf8');
-  const parsedNotes = parsePhotoWallNotesFromSource(hobbiesSource);
-  assert.equal(parsedNotes.length, PHOTO_WALL_NOTES.length);
-  assert.equal(parsedNotes[0], PHOTO_WALL_NOTES[0]);
-  assert.equal(parsedNotes[parsedNotes.length - 1], PHOTO_WALL_NOTES[PHOTO_WALL_NOTES.length - 1]);
-
-  const updatedSource = removePhotoWallNoteAtIndex(hobbiesSource, 1);
-  const remainingNotes = parsePhotoWallNotesFromSource(updatedSource);
-  assert.equal(remainingNotes.length, PHOTO_WALL_NOTES.length - 1);
-  assert.equal(remainingNotes[0], PHOTO_WALL_NOTES[0]);
-  assert.equal(remainingNotes[1], PHOTO_WALL_NOTES[2]);
-
-  // PHOTO_WALL_ALT_TEXTS syncs on edit and delete in memory
-  const parsedAlts = parsePhotoWallAltsFromSource(hobbiesSource);
-  assert.equal(parsedAlts.length, PHOTO_WALL_NOTES.length);
-  const editedHobbies = updatePhotoWallMetadataInSource(hobbiesSource, 0, {
-    description: 'Updated rainbow hat caption',
-    altText: 'Updated accessible alt text for photo 1',
-  });
-  assert.equal(parsePhotoWallNotesFromSource(editedHobbies)[0], 'Updated rainbow hat caption');
-  assert.equal(parsePhotoWallAltsFromSource(editedHobbies)[0], 'Updated accessible alt text for photo 1');
-  assert.equal(parsePhotoWallAltsFromSource(removePhotoWallAltAtIndex(hobbiesSource, 0)).length, parsedAlts.length - 1);
-
-  // Hero Polaroid & Project metadata updates round-trip cleanly in memory
-  const portfolioPath = path.resolve(process.cwd(), 'src/config/portfolio.ts');
-  const portfolioSource = fs.readFileSync(portfolioPath, 'utf8');
-  const editedHero = updateHeroMetadataInSource(portfolioSource, {
-    description: 'Updated Hero Portrait',
-    altText: 'Updated portrait alt text',
-    polaroidCaption: 'me_02.jpg',
-    locationLabel: 'Chennai, India',
-  });
-  const heroRead = readHeroMetadataFromPortfolioSource(editedHero);
-  assert.equal(heroRead.description, 'Updated Hero Portrait');
-  assert.equal(heroRead.altText, 'Updated portrait alt text');
-  assert.equal(heroRead.polaroidCaption, 'me_02.jpg');
-  assert.equal(heroRead.locationLabel, 'Chennai, India');
-
-  const editedProject = updateProjectMetadataInSource(portfolioSource, 'getset11', {
-    description: 'Updated GetSet11 Title',
-    altText: 'Updated GetSet11 Alt',
-    highlightBadge: '100+ Screens',
-    role: 'Lead Product Designer',
-    timeline: '2025 – 2026',
-  });
-  const projRead = readProjectMetadataFromPortfolioSource(editedProject, 'getset11');
-  assert.equal(projRead?.description, 'Updated GetSet11 Title');
-  assert.equal(projRead?.altText, 'Updated GetSet11 Alt');
-  assert.equal(projRead?.highlightBadge, '100+ Screens');
-  assert.equal(projRead?.role, 'Lead Product Designer');
-  assert.equal(projRead?.timeline, '2025 – 2026');
 });
 
 test('CMS website analytics classifies sources, geography, devices, and aggregates KPIs + timeseries cleanly', () => {

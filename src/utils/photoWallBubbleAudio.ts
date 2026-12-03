@@ -54,58 +54,119 @@ function getAudioContextConstructor(): AudioContextCtor | null {
   return window.AudioContext ?? w.webkitAudioContext ?? null;
 }
 
+const GLOBAL_UNLOCK_EVENTS = [
+  'pointerdown',
+  'pointerup',
+  'mousedown',
+  'mouseup',
+  'click',
+  'keydown',
+  'touchstart',
+  'touchend',
+  'wheel',
+  'pointermove',
+] as const;
+
+let sharedAudioCtx: AudioContext | null = null;
+let sharedListenersBound = false;
+let sharedSilentPrimed = false;
+
+function getOrCreateSharedAudioContext(): AudioContext | null {
+  const Ctor = getAudioContextConstructor();
+  if (!Ctor) return null;
+
+  if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+    try {
+      sharedAudioCtx = new Ctor();
+      sharedSilentPrimed = false;
+    } catch {
+      return null;
+    }
+  }
+  return sharedAudioCtx;
+}
+
+function primeSilentAudioBuffer(ctx: AudioContext): void {
+  if (sharedSilentPrimed) return;
+  try {
+    const buffer = ctx.createBuffer(1, 1, 22050);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.start(0);
+    sharedSilentPrimed = true;
+  } catch {
+    // Ignore priming failures before browser unlocks audio output
+  }
+}
+
+function attemptUnlockSharedAudioContext(): void {
+  const ctx = getOrCreateSharedAudioContext();
+  if (!ctx) return;
+
+  if (ctx.state === 'running') {
+    primeSilentAudioBuffer(ctx);
+    detachGlobalUnlockListeners();
+    return;
+  }
+
+  // Handle both 'suspended' and iOS/WebKit 'interrupted' states
+  void ctx
+    .resume()
+    .then(() => {
+      if (sharedAudioCtx && sharedAudioCtx.state === 'running') {
+        primeSilentAudioBuffer(sharedAudioCtx);
+        detachGlobalUnlockListeners();
+      }
+    })
+    .catch(() => {});
+}
+
+function detachGlobalUnlockListeners(): void {
+  if (typeof window === 'undefined' || !sharedListenersBound) return;
+  sharedListenersBound = false;
+  for (const eventName of GLOBAL_UNLOCK_EVENTS) {
+    window.removeEventListener(eventName, attemptUnlockSharedAudioContext, true);
+  }
+}
+
+/**
+ * Eagerly initializes the shared Web Audio context and binds capture-phase unlock
+ * listeners from app startup so hover sound is ready immediately whenever the
+ * browser permits audio playback, and stays unlocked across route transitions.
+ */
+export function initPhotoWallBubbleAudioUnlock(): void {
+  if (typeof window === 'undefined') return;
+  attemptUnlockSharedAudioContext();
+  if (sharedAudioCtx?.state === 'running' || sharedListenersBound) return;
+  sharedListenersBound = true;
+  for (const eventName of GLOBAL_UNLOCK_EVENTS) {
+    window.addEventListener(eventName, attemptUnlockSharedAudioContext, {
+      capture: true,
+      passive: true,
+    });
+  }
+}
+
 /**
  * Lightweight, zero-dependency Web Audio synthesizer for a single tactile water bubble sound
  * on each photo hover. Uses Minnaert bubble resonance (smooth upward sine pitch sweep + soft
- * glassy harmonic shimmer) and unlocks silently on the first user gesture.
+ * glassy harmonic shimmer) backed by a persistent session-wide AudioContext.
  */
 export class PhotoWallBubbleSoundEngine {
-  private ctx: AudioContext | null = null;
   private hoverCount = 0;
   private lastPlayedAtMs = 0;
-  private unlockBound = false;
-
-  private readonly handleUnlockGesture = () => {
-    this.unlock();
-  };
 
   public attachUnlockListeners(): void {
-    if (typeof window === 'undefined' || this.unlockBound) return;
-    this.unlockBound = true;
-    window.addEventListener('pointerdown', this.handleUnlockGesture, {
-      passive: true,
-    });
-    window.addEventListener('click', this.handleUnlockGesture, {
-      passive: true,
-    });
-    window.addEventListener('keydown', this.handleUnlockGesture, {
-      passive: true,
-    });
-    window.addEventListener('touchstart', this.handleUnlockGesture, {
-      passive: true,
-    });
+    initPhotoWallBubbleAudioUnlock();
   }
 
   public unlock(): void {
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      void ctx.resume().catch(() => {});
-    }
+    attemptUnlockSharedAudioContext();
   }
 
   private ensureContext(): AudioContext | null {
-    const Ctor = getAudioContextConstructor();
-    if (!Ctor) return null;
-
-    if (!this.ctx || this.ctx.state === 'closed') {
-      try {
-        this.ctx = new Ctor();
-      } catch {
-        return null;
-      }
-    }
-    return this.ctx;
+    return getOrCreateSharedAudioContext();
   }
 
   /**
@@ -122,22 +183,30 @@ export class PhotoWallBubbleSoundEngine {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    if (ctx.state === 'suspended') {
-      // Attempt silent resume; only fire once running so bubbles never queue up stale
-      void ctx
-        .resume()
-        .then(() => {
-          if (this.ctx && this.ctx.state === 'running') {
-            this.triggerSingleBubble(this.ctx);
-          }
-        })
-        .catch(() => {});
+    if (ctx.state === 'running') {
+      this.triggerSingleBubble(ctx);
       return;
     }
 
-    if (ctx.state === 'running') {
-      this.triggerSingleBubble(ctx);
-    }
+    // Attempt immediate resume; only play if the browser resumes right away so bubbles never queue up stale
+    const requestedAtMs = nowMs;
+    void ctx
+      .resume()
+      .then(() => {
+        const elapsedMs =
+          (typeof performance !== 'undefined' ? performance.now() : Date.now()) -
+          requestedAtMs;
+        if (
+          sharedAudioCtx &&
+          sharedAudioCtx.state === 'running' &&
+          elapsedMs < 250
+        ) {
+          primeSilentAudioBuffer(sharedAudioCtx);
+          detachGlobalUnlockListeners();
+          this.triggerSingleBubble(sharedAudioCtx);
+        }
+      })
+      .catch(() => {});
   }
 
   private triggerSingleBubble(ctx: AudioContext): void {
@@ -226,16 +295,7 @@ export class PhotoWallBubbleSoundEngine {
   }
 
   public dispose(): void {
-    if (typeof window !== 'undefined' && this.unlockBound) {
-      window.removeEventListener('pointerdown', this.handleUnlockGesture);
-      window.removeEventListener('click', this.handleUnlockGesture);
-      window.removeEventListener('keydown', this.handleUnlockGesture);
-      window.removeEventListener('touchstart', this.handleUnlockGesture);
-      this.unlockBound = false;
-    }
-    if (this.ctx && this.ctx.state !== 'closed') {
-      void this.ctx.close().catch(() => {});
-    }
-    this.ctx = null;
+    // Keep the shared AudioContext alive across route/component mounts so
+    // an already-unlocked session never drops back to a suspended state.
   }
 }

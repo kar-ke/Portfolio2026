@@ -29,15 +29,18 @@ export const HeroSection = memo(function HeroSection({
       ref={heroRef}
       id="top"
       aria-label="Introduction"
-      className="relative w-full min-h-[88svh] lg:min-h-[90vh] flex items-center pt-32 pb-16 sm:pt-36 sm:pb-20 lg:pt-32 lg:pb-14"
+      className="relative w-full min-h-[88svh] lg:min-h-[90vh] flex items-center pt-32 pb-16 sm:pt-36 sm:pb-20 lg:pt-32 lg:pb-14 overflow-x-clip"
     >
       <div className="relative z-10 w-full max-w-[1140px] mx-auto px-6 sm:px-10 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-14 sm:gap-16 lg:gap-10 xl:gap-12">
           {/* Left Column — Editorial Composition matching Reference */}
-          <div className="lg:col-span-7 flex flex-col items-start">
+          <div className="order-2 lg:order-1 lg:col-span-7 flex flex-col items-center text-center lg:items-start lg:text-left">
             <TransitionReveal index={0} className="w-full">
               <div
-                className={isIdle ? 'mb-1 sm:mb-1.5 animate-hero-reveal' : 'mb-1 sm:mb-1.5'}
+                className={[
+                  'mb-1 sm:mb-1.5 flex justify-center lg:justify-start',
+                  isIdle ? 'animate-hero-reveal' : '',
+                ].join(' ')}
                 style={isIdle ? { animationDelay: '40ms' } : undefined}
               >
                 <MultilingualGreeting />
@@ -82,7 +85,7 @@ export const HeroSection = memo(function HeroSection({
             <TransitionReveal index={2}>
               <p
                 className={[
-                  'mt-2.5 sm:mt-3 text-[16px] sm:text-[17px] leading-[1.68] tracking-[-0.008em] text-[#515154] max-w-[50ch] font-medium',
+                  'mt-2.5 sm:mt-3 mx-auto lg:mx-0 text-[16px] sm:text-[17px] leading-[1.68] tracking-[-0.008em] text-[#515154] max-w-[50ch] font-medium',
                   isIdle ? 'animate-hero-reveal' : '',
                 ].join(' ')}
                 style={isIdle ? { animationDelay: '300ms' } : undefined}
@@ -92,10 +95,10 @@ export const HeroSection = memo(function HeroSection({
             </TransitionReveal>
 
             {/* Primary Hero Pill Actions matching Reference */}
-            <TransitionReveal index={3} variant="button">
+            <TransitionReveal index={3} variant="button" className="w-full lg:w-auto">
               <div
                 className={[
-                  'mt-8 sm:mt-10 flex flex-wrap items-center gap-3.5',
+                  'mt-8 sm:mt-10 flex flex-nowrap sm:flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3.5 w-full lg:w-auto',
                   isIdle ? 'animate-hero-reveal' : '',
                 ].join(' ')}
                 style={isIdle ? { animationDelay: '380ms' } : undefined}
@@ -106,8 +109,8 @@ export const HeroSection = memo(function HeroSection({
                   onClick={onSayHi}
                   data-testid="say-hi-button"
                   className={[
-                    'inline-flex items-center justify-center gap-2 rounded-full h-[50px] sm:h-[54px] min-w-[160px] sm:min-w-[176px] px-7 sm:px-8',
-                    'bg-[#F1F1F3] hover:bg-[#FBE99B] text-[#111111] text-[15px] font-semibold tracking-[-0.01em] whitespace-nowrap shrink-0 cursor-pointer',
+                    'inline-flex items-center justify-center gap-2 rounded-full h-[50px] sm:h-[54px] flex-1 max-w-[164px] min-w-0 px-4 sm:flex-none sm:max-w-none sm:min-w-[176px] sm:px-8',
+                    'bg-[#F1F1F3] hover:bg-[#FBE99B] text-[#111111] text-[15px] font-semibold tracking-[-0.01em] whitespace-nowrap sm:shrink-0 cursor-pointer',
                     'hover:shadow-[0_8px_20px_-8px_rgba(234,200,72,0.38)]',
                     'hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.985]',
                     'transition-[background-color,color,transform,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
@@ -121,8 +124,8 @@ export const HeroSection = memo(function HeroSection({
                   onClick={onResumeClick}
                   data-testid="resume-download-link"
                   className={[
-                    'inline-flex items-center justify-center gap-2 rounded-full h-[50px] sm:h-[54px] min-w-[160px] sm:min-w-[176px] px-7 sm:px-8',
-                    'bg-[#242426] hover:bg-[#111111] text-white text-[15px] font-semibold tracking-[-0.01em] whitespace-nowrap shrink-0 cursor-pointer',
+                    'inline-flex items-center justify-center gap-2 rounded-full h-[50px] sm:h-[54px] flex-1 max-w-[164px] min-w-0 px-4 sm:flex-none sm:max-w-none sm:min-w-[176px] sm:px-8',
+                    'bg-[#242426] hover:bg-[#111111] text-white text-[15px] font-semibold tracking-[-0.01em] whitespace-nowrap sm:shrink-0 cursor-pointer',
                     'shadow-[0_4px_14px_-4px_rgba(17,17,17,0.22)] hover:shadow-[0_8px_22px_-6px_rgba(17,17,17,0.28)]',
                     'hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.985]',
                     'transition-[background-color,transform,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
@@ -138,7 +141,7 @@ export const HeroSection = memo(function HeroSection({
           {/* Right Column — Right-Tilted Polaroid Portrait with Subtle Parallax */}
           <TransitionReveal
             index={0}
-            className="lg:col-span-5 flex justify-center lg:justify-end"
+            className="order-1 lg:order-2 lg:col-span-5 flex justify-center lg:justify-end"
           >
             <div
               className={isIdle ? 'animate-hero-reveal' : ''}

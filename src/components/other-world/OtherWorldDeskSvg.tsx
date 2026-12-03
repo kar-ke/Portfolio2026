@@ -402,39 +402,39 @@ export const OtherWorldDeskSvg = memo(function OtherWorldDeskSvg({
             <>
               <text
                 x="180"
-                y="-92"
+                y="-76"
                 textAnchor="middle"
                 fill={ink}
                 fontFamily={fontFamily}
-                fontSize="57"
+                fontSize="40"
                 fontWeight="600"
-                letterSpacing="-1.9"
+                letterSpacing="-1.3"
                 data-testid="other-world-mobile-heading"
               >
                 {OTHER_WORLD_COPY.leftLine1} {OTHER_WORLD_COPY.rightLine1}
               </text>
               <text
                 x="180"
-                y="-33"
+                y="-34"
                 textAnchor="middle"
                 fill={ink}
                 fontFamily={fontFamily}
-                fontSize="57"
+                fontSize="40"
                 fontWeight="600"
-                letterSpacing="-1.9"
+                letterSpacing="-1.3"
               >
                 {OTHER_WORLD_COPY.leftLine2} {OTHER_WORLD_COPY.rightLine2}
               </text>
 
               <text
                 x="180"
-                y="280"
+                y="274"
                 textAnchor="middle"
                 fill={subtleInk}
                 fontFamily={fontFamily}
-                fontSize="17"
+                fontSize="15"
                 fontWeight="500"
-                letterSpacing="-0.15"
+                letterSpacing="-0.12"
                 data-testid="other-world-subtitles"
               >
                 {`${OTHER_WORLD_COPY.leftSubtitle} ${OTHER_WORLD_COPY.rightSubtitle}`}

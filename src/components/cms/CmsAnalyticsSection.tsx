@@ -19,11 +19,6 @@ import { AnalyticsLineChart } from './AnalyticsLineChart';
 
 type DatePresetId = 'today' | '7d' | '30d' | '90d' | 'custom';
 
-interface CmsAnalyticsSectionProps {
-  readonly sessionToken: string;
-  readonly staticPreviewMode: boolean;
-}
-
 function formatIsoDateLocal(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -367,10 +362,7 @@ const BreakdownCard = memo(function BreakdownCard({
   );
 });
 
-export const CmsAnalyticsSection = memo(function CmsAnalyticsSection({
-  sessionToken,
-  staticPreviewMode,
-}: CmsAnalyticsSectionProps) {
+export const CmsAnalyticsSection = memo(function CmsAnalyticsSection() {
   const initialRange = useMemo(() => getPresetBounds('7d'), []);
   const [preset, setPreset] = useState<DatePresetId>('7d');
   const [fromDate, setFromDate] = useState(initialRange.from);
@@ -394,17 +386,9 @@ export const CmsAnalyticsSection = memo(function CmsAnalyticsSection({
         setLoading(true);
       }
 
-      if (staticPreviewMode || sessionToken === 'static-preview-session') {
-        setReport(buildLocalFallbackReport(from, to));
-        setLoading(false);
-        setRefreshing(false);
-        return;
-      }
-
       try {
         const params = new URLSearchParams({ from, to });
-        const response = await fetch(`/api/cms/analytics?${params.toString()}`, {
-          headers: { Authorization: `Bearer ${sessionToken}` },
+        const response = await fetch(`/api/analytics/report?${params.toString()}`, {
           cache: 'no-store',
         });
         const contentType = response.headers.get('content-type') || '';
@@ -421,7 +405,7 @@ export const CmsAnalyticsSection = memo(function CmsAnalyticsSection({
         setRefreshing(false);
       }
     },
-    [sessionToken, staticPreviewMode],
+    [],
   );
 
   useEffect(() => {

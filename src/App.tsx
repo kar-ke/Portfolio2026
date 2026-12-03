@@ -19,7 +19,7 @@ import { CvSideDrawer } from './components/layout/CvSideDrawer';
 import { FloatingCvPeek } from './components/layout/FloatingCvPeek';
 import { SiteFooter } from './components/layout/SiteFooter';
 import { OtherWorldTransitionSection } from './components/other-world/OtherWorldTransitionSection';
-import { CmsLoginPage } from './components/cms/CmsLoginPage';
+import { CmsDashboard } from './components/cms/CmsDashboard';
 import { CaseStudyPage } from './components/pages/CaseStudyPage';
 import { WorkflowPage } from './components/pages/WorkflowPage';
 import { EdgeRouteArrows } from './components/transition/EdgeRouteArrows';
@@ -34,10 +34,6 @@ import {
   SELECTED_WORK_PROJECTS,
   type NavLinkItem,
 } from './config/portfolio';
-import {
-  buildDefaultCaseStudyRecords,
-  type CmsCaseStudyRecord,
-} from './types/caseStudies';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { scheduleIdleImagePreload } from './utils/imagePreloader';
@@ -69,9 +65,6 @@ export default function App() {
       ? parseAppRouteFromLocation(window.location.pathname, VALID_PROJECT_IDS)
       : 'work',
   );
-  const [caseStudies, setCaseStudies] = useState<CmsCaseStudyRecord[]>(() =>
-    buildDefaultCaseStudyRecords(),
-  );
   const [transition, setTransition] = useState<ActiveTransitionState | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
   const [cvDrawerOpen, setCvDrawerOpen] = useState(false);
@@ -79,30 +72,6 @@ export default function App() {
   const [notice, setNotice] = useState<string | null>(null);
   const [aboutZoomRequestId, setAboutZoomRequestId] = useState<number | null>(null);
   const [releaseOtherWorldLockSeq, setReleaseOtherWorldLockSeq] = useState(0);
-
-  const caseStudiesRef = useRef<CmsCaseStudyRecord[]>(caseStudies);
-  caseStudiesRef.current = caseStudies;
-
-  // Sync live case studies from CMS API on load and whenever returning from /cms
-  useEffect(() => {
-    if (isCmsRoute(currentRoute)) return;
-    let active = true;
-    fetch('/api/case-studies', { cache: 'no-store' })
-      .then((res) => {
-        const contentType = res.headers.get('content-type') || '';
-        if (!res.ok || !contentType.includes('application/json')) return null;
-        return res.json() as Promise<{ items?: CmsCaseStudyRecord[] }>;
-      })
-      .then((data) => {
-        if (active && data && Array.isArray(data.items)) {
-          setCaseStudies(data.items);
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [currentRoute]);
 
   const noticeTimerRef = useRef<number | null>(null);
   const transitionTimersRef = useRef<number[]>([]);
@@ -157,7 +126,7 @@ export default function App() {
   useEffect(() => {
     if (isCmsRoute(currentRoute)) return;
     return scheduleIdleImagePreload([
-      ...caseStudies.map((project) => ({
+      ...SELECTED_WORK_PROJECTS.map((project) => ({
         sourceUrl: project.thumbnailSrc,
         targetWidthPx: 560,
       })),
@@ -171,7 +140,7 @@ export default function App() {
         format: 'thumb' as const,
       })),
     ]);
-  }, [caseStudies, currentRoute]);
+  }, [currentRoute]);
 
   // First-party portfolio visitor analytics (tracks public portfolio pages only; skips /cms)
   useEffect(() => {
@@ -337,13 +306,9 @@ export default function App() {
   // Sync browser Back/Forward with the same 4-phase page-as-card transition
   useEffect(() => {
     const handlePopState = () => {
-      const activeIds =
-        caseStudiesRef.current.length > 0
-          ? caseStudiesRef.current.map((p) => p.id)
-          : VALID_PROJECT_IDS;
       const nextRoute = parseAppRouteFromLocation(
         window.location.pathname,
-        activeIds,
+        VALID_PROJECT_IDS,
       );
       const returningFromCaseStudyToWork =
         isCaseStudyRoute(currentRouteRef.current) && nextRoute === 'work';
@@ -476,7 +441,7 @@ export default function App() {
     (route: AppRouteId) => {
       if (isCmsRoute(route)) {
         return (
-          <CmsLoginPage
+          <CmsDashboard
             onBackToPortfolio={() => navigateToRoute('work')}
           />
         );
@@ -484,14 +449,13 @@ export default function App() {
 
       const caseStudyId = extractCaseStudyId(route);
       if (caseStudyId) {
-        const activeList =
-          caseStudies.length > 0 ? caseStudies : buildDefaultCaseStudyRecords();
         const project =
-          activeList.find((p) => p.id === caseStudyId) ?? activeList[0];
+          SELECTED_WORK_PROJECTS.find((p) => p.id === caseStudyId) ??
+          SELECTED_WORK_PROJECTS[0];
         return (
           <CaseStudyPage
             project={project}
-            allProjects={activeList}
+            allProjects={SELECTED_WORK_PROJECTS}
             onBackToWork={() => navigateToRoute('work', { targetSectionId: 'work' })}
             onOpenNextProject={handleOpenCaseStudy}
           />
@@ -526,7 +490,7 @@ export default function App() {
           </div>
 
           <SelectedWorkSection
-            projects={caseStudies}
+            projects={SELECTED_WORK_PROJECTS}
             onOpenCaseStudy={handleOpenCaseStudy}
           />
 
@@ -548,7 +512,6 @@ export default function App() {
     },
     [
       aboutZoomRequestId,
-      caseStudies,
       consumeOtherWorldAutoZoom,
       handleOpenCaseStudy,
       handleOpenContact,

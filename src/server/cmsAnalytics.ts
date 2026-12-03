@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import express, { type NextFunction, type Request, type Response, type Router } from 'express';
+import express, { type Router } from 'express';
 
 export type AnalyticsDeviceType = 'Desktop' | 'Mobile' | 'Tablet';
 
@@ -512,15 +512,13 @@ export function aggregateAnalyticsReport(
 }
 
 export interface AnalyticsSystem {
-  readonly publicRouter: Router;
-  readonly cmsRouter: Router;
+  readonly router: Router;
 }
 
-export function createAnalyticsSystem(options: {
-  readonly requireSession: (req: Request, res: Response, next: NextFunction) => void;
+export function createAnalyticsSystem(options?: {
   readonly projectRoot?: string;
 }): AnalyticsSystem {
-  const projectRoot = options.projectRoot ?? process.cwd();
+  const projectRoot = options?.projectRoot ?? process.cwd();
   const storeDir = path.join(projectRoot, '.data');
   const storePath = path.join(storeDir, 'cms-analytics.json');
 
@@ -586,11 +584,11 @@ export function createAnalyticsSystem(options: {
     return true;
   }
 
-  // Public first-party analytics collection router (/api/analytics)
-  const publicRouter = express.Router();
-  publicRouter.use(express.json({ limit: '16kb' }));
+  // First-party analytics collection & dashboard reporting router (/api/analytics)
+  const router = express.Router();
+  router.use(express.json({ limit: '16kb' }));
 
-  publicRouter.post('/collect', async (req, res) => {
+  router.post('/collect', async (req, res) => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
     if (!checkRateLimit(ip)) {
       res.status(429).json({ ok: false });
@@ -662,15 +660,8 @@ export function createAnalyticsSystem(options: {
     res.status(204).end();
   });
 
-  // Protected CMS analytics query router (/api/cms/analytics)
-  const cmsRouter = express.Router();
-  cmsRouter.use((_req, res, next) => {
+  router.get('/report', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    next();
-  });
-  cmsRouter.use(options.requireSession);
-
-  cmsRouter.get('/', async (req, res) => {
     try {
       const fromParam = typeof req.query.from === 'string' ? req.query.from : undefined;
       const toParam = typeof req.query.to === 'string' ? req.query.to : undefined;
@@ -682,5 +673,5 @@ export function createAnalyticsSystem(options: {
     }
   });
 
-  return { publicRouter, cmsRouter };
+  return { router };
 }

@@ -1,5 +1,4 @@
 import path from 'node:path';
-import { rebuildImageManifest } from '../src/server/cmsAssets.ts';
 import { syncPhotoWallDualCopiesOnDisk } from '../src/server/photoWallProcessor.ts';
 
 function formatKb(bytes: number): string {
@@ -11,18 +10,17 @@ function formatMb(bytes: number): string {
 }
 
 /**
- * One-command CLI backfill & sync script for CMS Photo Wall images:
+ * One-command CLI backfill & sync script for Photo Wall images:
  * - Scans public/assets/optimized/photo-wall/ for existing AVIF (or legacy JPG/PNG) photos
  * - Automatically generates crisp, small WebP thumbnail copies (<= 48 KB each) alongside
  *   each high-quality AVIF hover copy
- * - Cleans orphaned thumbnails and rebuilds src/generated/imageManifest.ts
+ * - Cleans orphaned thumbnails (run `npm run optimize:images` afterward to rebuild the manifest)
  */
 async function main(): Promise<void> {
   const projectRoot = process.cwd();
   const photoWallDir = path.join(projectRoot, 'public', 'assets', 'optimized', 'photo-wall');
 
   const report = await syncPhotoWallDualCopiesOnDisk(photoWallDir);
-  await rebuildImageManifest(projectRoot);
 
   console.log(
     `[photo-wall:sync] Verified ${report.pairs.length} paired Photo Wall images (WebP thumb + AVIF hover).`,

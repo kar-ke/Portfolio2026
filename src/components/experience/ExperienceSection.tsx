@@ -45,15 +45,15 @@ export const ExperienceSection = memo(function ExperienceSection({
             {EXPERIENCE_ROLES.map((item) => (
               <li
                 key={item.id}
-                className="border-b border-black/[0.09] py-4 sm:py-[19px] grid grid-cols-1 sm:grid-cols-[1.35fr_1fr_124px] items-baseline gap-y-1 gap-x-6"
+                className="border-b border-black/[0.09] py-4 sm:py-[19px] grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[1.35fr_1fr_124px] items-baseline gap-y-1 gap-x-4 sm:gap-x-6"
               >
-                <span className="text-[15.5px] sm:text-[16.5px] font-medium tracking-[-0.015em] text-[#1D1D1F]">
+                <span className="order-1 sm:order-none min-w-0 text-[15.5px] sm:text-[16.5px] font-medium tracking-[-0.015em] text-[#1D1D1F]">
                   {item.role}
                 </span>
-                <span className="text-[14px] sm:text-[15px] font-normal text-[#6E6E73]">
+                <span className="order-3 col-span-2 sm:order-none sm:col-span-1 text-[14px] sm:text-[15px] font-normal text-[#6E6E73]">
                   {item.company}
                 </span>
-                <span className="text-[14px] sm:text-[15px] font-normal text-[#6E6E73] sm:text-right tabular-nums whitespace-nowrap">
+                <span className="order-2 sm:order-none text-[14px] sm:text-[15px] font-normal text-[#6E6E73] text-right tabular-nums whitespace-nowrap shrink-0">
                   {item.period}
                 </span>
               </li>
@@ -70,15 +70,15 @@ export const ExperienceSection = memo(function ExperienceSection({
             {EDUCATION_ITEMS.map((item) => (
               <li
                 key={item.id}
-                className="border-b border-black/[0.09] py-4 sm:py-[19px] grid grid-cols-1 sm:grid-cols-[1.35fr_1fr_124px] items-baseline gap-y-1 gap-x-6"
+                className="border-b border-black/[0.09] py-4 sm:py-[19px] grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[1.35fr_1fr_124px] items-baseline gap-y-1 gap-x-4 sm:gap-x-6"
               >
-                <span className="text-[15.5px] sm:text-[16.5px] font-medium tracking-[-0.015em] text-[#1D1D1F]">
+                <span className="order-1 sm:order-none min-w-0 text-[15.5px] sm:text-[16.5px] font-medium tracking-[-0.015em] text-[#1D1D1F]">
                   {item.degree}
                 </span>
-                <span className="text-[14px] sm:text-[15px] font-normal text-[#6E6E73]">
+                <span className="order-3 col-span-2 sm:order-none sm:col-span-1 text-[14px] sm:text-[15px] font-normal text-[#6E6E73]">
                   {item.institution}
                 </span>
-                <span className="text-[14px] sm:text-[15px] font-normal text-[#6E6E73] sm:text-right tabular-nums whitespace-nowrap">
+                <span className="order-2 sm:order-none text-[14px] sm:text-[15px] font-normal text-[#6E6E73] text-right tabular-nums whitespace-nowrap shrink-0">
                   {item.period}
                 </span>
               </li>
