@@ -1,11 +1,24 @@
-import { memo, useContext, useRef, useState } from 'react';
+import { memo, useContext, useMemo, useRef, useState } from 'react';
 import { FileText } from 'lucide-react';
-import { PORTFOLIO_COPY } from '../../config/portfolio';
+import { HERO_INTRO_COMPANIES, PORTFOLIO_COPY } from '../../config/portfolio';
 import { PageCardContext, TransitionReveal } from '../transition/TransitionReveal';
 import { FigmaDesignerStage } from './FigmaDesignerStage';
 import { MultilingualGreeting } from './MultilingualGreeting';
 import { PolaroidPortrait } from './PolaroidPortrait';
 import { VisitorCursor } from './VisitorCursor';
+
+const HERO_COMPANY_BY_NAME = new Map(
+  HERO_INTRO_COMPANIES.map((company) => [company.name, company]),
+);
+
+function splitHeroIntro(text: string): string[] {
+  if (HERO_INTRO_COMPANIES.length === 0) return [text];
+  const escaped = HERO_INTRO_COMPANIES.map((company) =>
+    company.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+  );
+  const pattern = new RegExp(`(${escaped.join('|')})`, 'g');
+  return text.split(pattern);
+}
 
 interface HeroSectionProps {
   onSayHi: () => void;
@@ -23,6 +36,10 @@ export const HeroSection = memo(function HeroSection({
   const sayHiBtnRef = useRef<HTMLButtonElement>(null);
   const polaroidCaptionRef = useRef<HTMLElement>(null);
   const [polaroidLayerSelected, setPolaroidLayerSelected] = useState(false);
+  const introSegments = useMemo(
+    () => splitHeroIntro(PORTFOLIO_COPY.introParagraph),
+    [],
+  );
 
   return (
     <section
@@ -90,7 +107,29 @@ export const HeroSection = memo(function HeroSection({
                 ].join(' ')}
                 style={isIdle ? { animationDelay: '300ms' } : undefined}
               >
-                {PORTFOLIO_COPY.introParagraph}
+                {introSegments.map((segment, idx) => {
+                  const company = HERO_COMPANY_BY_NAME.get(segment);
+                  if (!company) {
+                    return <span key={idx}>{segment}</span>;
+                  }
+                  return (
+                    <span
+                      key={idx}
+                      className="inline whitespace-nowrap font-semibold text-[#111111]"
+                    >
+                      <img
+                        src={company.logoSrc}
+                        alt=""
+                        aria-hidden="true"
+                        width={20}
+                        height={20}
+                        decoding="async"
+                        className="inline-block w-[1.15em] h-[1.15em] mr-[0.28em] align-[-0.21em] object-contain select-none"
+                      />
+                      <span>{company.name}</span>
+                    </span>
+                  );
+                })}
               </p>
             </TransitionReveal>
 

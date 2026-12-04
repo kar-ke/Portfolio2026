@@ -94,7 +94,7 @@ export const SelectedWorkSection = memo(function SelectedWorkSection({
                 className="grid grid-cols-1 lg:grid-cols-[560px_1fr] items-center gap-8 sm:gap-10 lg:gap-14 xl:gap-16 lg:min-h-[392px]"
               >
                 {/* Left Column - Fixed-Dimension 34px Rounded Thumbnail */}
-                <div className="w-full sm:w-[560px] mx-auto lg:mx-0">
+                <div className="w-full sm:w-[560px]">
                   <button
                     type="button"
                     onClick={() => onOpenCaseStudy(project.id)}
@@ -111,22 +111,22 @@ export const SelectedWorkSection = memo(function SelectedWorkSection({
                 </div>
 
                 {/* Right Column - Company Eyebrow, Hero-Matched Title & Description, and Pixel Wipe CTA */}
-                <div className="min-w-0 flex flex-col items-center text-center lg:items-start lg:text-left">
-                  <div className="inline-flex items-center justify-center lg:justify-start gap-2.5">
+                <div className="min-w-0 flex flex-col items-start text-left">
+                  <div className="inline-flex items-center gap-2.5">
                     <ProjectCardIcon
                       iconSrc={project.iconSrc}
                       company={project.displayName}
                     />
-                    <span className="font-sans text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] leading-[1.35] text-[#1D1D1F] lg:font-mono lg:text-[13.5px] lg:font-medium lg:tracking-[0.12em] lg:uppercase lg:text-[#66666B] lg:leading-none">
+                    <span className="font-mono text-[13.5px] font-medium tracking-[0.12em] uppercase text-[#66666B] leading-none">
                       {project.company}
                     </span>
                   </div>
 
-                  <h3 className="mt-3.5 font-sans text-[16px] sm:text-[17px] font-semibold tracking-[-0.008em] leading-[1.68] text-[#515154] lg:text-[20px] lg:font-semibold lg:tracking-[-0.02em] lg:leading-[1.35] lg:text-[#1D1D1F] [text-wrap:balance] max-w-[30ch]">
+                  <h3 className="mt-3.5 font-sans text-[20px] font-semibold tracking-[-0.02em] leading-[1.35] text-[#1D1D1F] [text-wrap:balance] max-w-[30ch]">
                     <button
                       type="button"
                       onClick={() => onOpenCaseStudy(project.id)}
-                      className="text-center lg:text-left cursor-pointer hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0066CC] rounded-sm"
+                      className="text-left cursor-pointer hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0066CC] rounded-sm"
                     >
                       {project.title}
                     </button>

@@ -338,7 +338,7 @@ export function FigmaDesignerStage({
         <span
           ref={rippleRef}
           style={{ opacity: 0 }}
-          className="absolute left-[1.8px] top-[1.8px] h-[28.8px] w-[28.8px] rounded-full border-[1.5px] border-[#0D99FF] bg-[#0D99FF]/10 will-change-transform"
+          className="absolute left-[1.98px] top-[1.98px] h-[31.68px] w-[31.68px] rounded-full border-[1.5px] border-[#0D99FF] bg-[#0D99FF]/10 will-change-transform"
         />
 
         <div
@@ -346,8 +346,8 @@ export function FigmaDesignerStage({
           className="origin-top-left transition-transform duration-100 ease-out"
         >
           <svg
-            width="20.4"
-            height="22.8"
+            width="22.44"
+            height="25.08"
             viewBox="0 0 17 19"
             fill="none"
             className="block drop-shadow-[0_1.5px_2.5px_rgba(0,0,0,0.24)]"
@@ -361,7 +361,7 @@ export function FigmaDesignerStage({
             />
           </svg>
 
-          <span className="ml-[13.2px] -mt-[2.4px] inline-flex items-center rounded-[2.4px] rounded-tr-[7.2px] rounded-br-[7.2px] rounded-bl-[7.2px] bg-[#0D99FF] px-[9.6px] py-[2.4px] text-[13.2px] font-medium leading-[18px] tracking-[0.005em] text-white shadow-[0_2px_6px_rgba(0,0,0,0.18),0_1px_2px_rgba(0,0,0,0.1)]">
+          <span className="ml-[14.52px] -mt-[2.64px] inline-flex items-center rounded-[2.64px] rounded-tr-[7.92px] rounded-br-[7.92px] rounded-bl-[7.92px] bg-[#0D99FF] px-[10.56px] py-[2.64px] text-[14.52px] font-medium leading-[19.8px] tracking-[0.005em] text-white shadow-[0_2px_6px_rgba(0,0,0,0.18),0_1px_2px_rgba(0,0,0,0.1)]">
             karke
           </span>
         </div>

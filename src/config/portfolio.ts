@@ -30,7 +30,7 @@ export const PORTFOLIO_COPY = {
   nameHeading: 'I am Karthikeyan',
   roleHeading: 'Product & Visual Designer.',
   introParagraph:
-    'Based in India, I design thoughtful digital experiences and visual identities. I enjoy turning complex problems into simple, intuitive products through design, technology, and experimentation.',
+    'Based in India, designing thoughtful digital experiences. Previously at Sciflare, where I worked on how fans build teams and play fantasy sports. On the side, Im building Kanakku, an open-source POS',
   ctaLabel: 'Get in Touch',
   contactEmail: 'karthikramesh.work@gmail.com',
   contactPhone: '+91 9498875422',
@@ -45,6 +45,22 @@ export const PORTFOLIO_COPY = {
   resumeDownloadName: 'karthikeyan_resume.pdf',
   locationLabel: 'Based in India',
 } as const;
+
+export interface HeroCompanyMention {
+  readonly name: string;
+  readonly logoSrc: string;
+}
+
+export const HERO_INTRO_COMPANIES: readonly HeroCompanyMention[] = [
+  {
+    name: 'Sciflare',
+    logoSrc: '/assets/aistudio/sciflare_logo_f1e53634.png',
+  },
+  {
+    name: 'Kanakku',
+    logoSrc: '/assets/aistudio/kanakku_logo_07804b07.png',
+  },
+] as const;
 
 export const NAV_LINKS: readonly NavLinkItem[] = [
   { id: 'work', label: 'Work', href: '#work' },

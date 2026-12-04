@@ -680,6 +680,12 @@
   animation-play-state: paused;
 }
 
+/* Hide default OS cursor inside Hero while the custom purple cursor is active */
+.hero-custom-cursor-active,
+.hero-custom-cursor-active * {
+  cursor: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

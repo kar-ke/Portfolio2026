@@ -33,7 +33,7 @@ export interface PhotoWallFrameProps {
  * Reusable 100x100 iOS-squircle photo frame for the Other World photo wall.
  * Renders its optimized photo with a pure desaturation black-and-white filter
  * (no darkening, shadow crush, or contrast shift) and smoothly reveals full color
- * over 400ms when intentionally hovered.
+ * over 400ms when intentionally hovered.  the hivered state is noe behaving as inted
  */
 export const PhotoWallFrame = memo(function PhotoWallFrame({
   tileId,
