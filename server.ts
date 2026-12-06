@@ -2,7 +2,6 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
-import { createAnalyticsSystem } from './src/server/cmsAnalytics.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -19,10 +18,6 @@ async function startServer() {
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     next();
   });
-
-  // First-party website analytics collection & dashboard reporting API
-  const analytics = createAnalyticsSystem();
-  app.use('/api/analytics', analytics.router);
 
   // Clean JSON error response for malformed API payloads instead of raw HTML stack traces
   app.use(
@@ -84,7 +79,7 @@ async function startServer() {
       }),
     );
 
-    // SPA fallback for client routes (/cms, /workflow, /work/:id, /); never serve HTML for missing /api or /assets files
+    // SPA fallback for client routes (/playground, /workflow, /work/:id, /); never serve HTML for missing /api or /assets files
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/') || req.path.startsWith('/assets/')) {
         next();

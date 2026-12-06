@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MULTILINGUAL_GREETINGS } from '../../config/portfolio';
+import { MULTILINGUAL_GREETINGS } from '../home/Hero';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
 export const GREETING_ROTATE_CONFIG = {
@@ -58,8 +58,8 @@ export function MultilingualGreeting() {
   const getTypographyClasses = (langCode: string) => {
     const isLatin = ['en', 'es', 'pt', 'it', 'fr', 'de'].includes(langCode);
     return isLatin
-      ? 'font-serif italic text-[21px] sm:text-[24px] lg:text-[27px] tracking-[-0.015em]'
-      : 'font-sans font-medium text-[17.5px] sm:text-[20px] lg:text-[22px] tracking-[-0.015em]';
+      ? 'font-serif italic text-l sm:text-xl lg:text-2xl'
+      : 'font-sans font-medium text-m sm:text-l';
   };
 
   const handlePauseStart = () => {
@@ -194,14 +194,14 @@ export function MultilingualGreeting() {
             ].join(' ')}
           />
 
-          <span className="relative z-10 text-[12.5px] font-semibold tracking-[-0.01em] text-[#1D1D1F] whitespace-nowrap">
+          <span className="relative z-10 text-label font-semibold text-[#1D1D1F] whitespace-nowrap">
             {displayedGreeting?.englishVersion}
           </span>
           <span
             aria-hidden="true"
             className="relative z-10 h-[3px] w-[3px] rounded-full bg-[#1D1D1F]/28"
           />
-          <span className="relative z-10 text-[11.5px] font-medium tracking-[-0.005em] text-[#515154] whitespace-nowrap">
+          <span className="relative z-10 text-label font-medium text-[#515154] whitespace-nowrap">
             {displayedGreeting?.language}
           </span>
         </div>

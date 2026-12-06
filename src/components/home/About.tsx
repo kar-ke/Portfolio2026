@@ -1,10 +1,104 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AlignLeft, ListFilter } from 'lucide-react';
-import {
-  ABOUT_STORY_PARAGRAPHS,
-  type AboutReadingMode,
-} from '../../config/portfolio';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+
+export type AboutReadingMode = 'story' | 'tldr';
+
+export interface AboutStorySegment {
+  readonly text: string;
+  readonly keepInTldr: boolean;
+}
+
+export interface AboutStoryParagraph {
+  readonly id: string;
+  readonly segments: readonly AboutStorySegment[];
+}
+
+export const ABOUT_STORY_PARAGRAPHS: readonly AboutStoryParagraph[] = [
+  {
+    id: 'origins-2015',
+    segments: [
+      {
+        text: 'It all started in 2015, when my dad bought our first Android phone. ',
+        keepInTldr: false,
+      },
+      {
+        text: 'I was just a curious kid who went down a rabbit hole of apps',
+        keepInTldr: true,
+      },
+      {
+        text: ', launchers, widgets, and icon packs. While everyone else used their phones, I was busy redesigning mine every week. ',
+        keepInTldr: false,
+      },
+      {
+        text: 'Looking back, I was probably doing UI exploration before I even knew what UI was.',
+        keepInTldr: true,
+      },
+    ],
+  },
+  {
+    id: 'college-days',
+    segments: [
+      {
+        text: 'In my college days, I was heavily into fine arts, dance, and photography, doing everything I could to get an OD and bunk classes. On a random day, I somehow won a Photoshop competition despite knowing little more than the Pen Tool, a victory that still surprises me.',
+        keepInTldr: false,
+      },
+    ],
+  },
+  {
+    id: 'ddc-lockdown',
+    segments: [
+      {
+        text: 'After graduation, I joined DDC as a UI Developer. But while building products, I found myself far more interested in the screens than the code behind them. During the lockdown, I finally connected the dots. ',
+        keepInTldr: false,
+      },
+      {
+        text: 'I realized that building digital products combined everything I loved: how things work, how they look, and how they make people feel.',
+        keepInTldr: true,
+      },
+    ],
+  },
+  {
+    id: 'sciflare-switch',
+    segments: [
+      {
+        text: 'That realization eventually led me to switch careers and join Sciflare as a UI UX Designer.',
+        keepInTldr: true,
+      },
+    ],
+  },
+  {
+    id: 'today-craft',
+    segments: [
+      {
+        text: 'Today, I design digital products for the same reason I spent hours customizing Android phones as a kid.',
+        keepInTldr: false,
+      },
+    ],
+  },
+] as const;
+
+export function getFullAboutText(
+  paragraphs: readonly AboutStoryParagraph[] = ABOUT_STORY_PARAGRAPHS,
+): string {
+  return paragraphs
+    .map((p) => p.segments.map((s) => s.text).join(''))
+    .join('\n\n');
+}
+
+export function getTldrAboutText(
+  paragraphs: readonly AboutStoryParagraph[] = ABOUT_STORY_PARAGRAPHS,
+): string {
+  return paragraphs
+    .map((p) =>
+      p.segments
+        .filter((s) => s.keepInTldr)
+        .map((s) => s.text.trim())
+        .join(' '),
+    )
+    .filter((line) => line.length > 0)
+    .join('\n\n');
+}
 
 interface ThumbMetrics {
   left: number;
@@ -12,7 +106,7 @@ interface ThumbMetrics {
   ready: boolean;
 }
 
-interface AboutSectionProps {
+interface AboutProps {
   sectionId?: string;
   className?: string;
   variant?: 'default' | 'frosted-overlay';
@@ -20,13 +114,13 @@ interface AboutSectionProps {
   onModeChange?: (mode: AboutReadingMode) => void;
 }
 
-export const AboutSection = memo(function AboutSection({
+export const About = memo(function About({
   sectionId = 'about',
   className = '',
   variant = 'default',
   externalMode,
   onModeChange,
-}: AboutSectionProps) {
+}: AboutProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [mode, setMode] = useState<AboutReadingMode>(externalMode ?? 'story');
   const [flowPulseKey, setFlowPulseKey] = useState(0);
@@ -152,7 +246,7 @@ export const AboutSection = memo(function AboutSection({
             >
               <h2
                 id={`${sectionId}-heading`}
-                className="text-[22px] sm:text-[25px] lg:text-[27px] font-bold tracking-[-0.03em] leading-[1.16] text-[#1D1D1F]"
+                className="text-xl lg:text-2xl font-bold text-[#1D1D1F]"
               >
                 About me
               </h2>
@@ -215,7 +309,7 @@ export const AboutSection = memo(function AboutSection({
                   onClick={() => handleSelectMode('story', true)}
                   className={[
                     'relative z-10 inline-flex items-center justify-center gap-1.5 h-[34px] sm:h-[36px] px-4 rounded-full',
-                    'text-[13.5px] tracking-[-0.01em] whitespace-nowrap cursor-pointer',
+                    'text-s whitespace-nowrap cursor-pointer',
                     'transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
                     !isTldr
                       ? 'font-semibold text-[#1D1D1F]'
@@ -241,7 +335,7 @@ export const AboutSection = memo(function AboutSection({
                   onClick={() => handleSelectMode('tldr', true)}
                   className={[
                     'relative z-10 inline-flex items-center justify-center gap-1.5 h-[34px] sm:h-[36px] px-4 rounded-full',
-                    'text-[13.5px] tracking-[-0.01em] whitespace-nowrap cursor-pointer',
+                    'text-s whitespace-nowrap cursor-pointer',
                     'transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
                     isTldr
                       ? 'font-semibold text-[#1D1D1F]'
@@ -265,8 +359,8 @@ export const AboutSection = memo(function AboutSection({
               aria-labelledby={isTldr ? 'about-tab-tldr' : 'about-tab-story'}
               className={
                 isFrostedOverlay
-                  ? 'space-y-4 sm:space-y-[18px] text-[15px] sm:text-[16px] leading-[1.64] tracking-[-0.008em] font-medium text-[#424245]'
-                  : 'space-y-6 text-[16px] sm:text-[17px] leading-[1.72] tracking-[-0.008em] font-medium text-[#424245]'
+                  ? 'space-y-4 sm:space-y-[18px] text-m font-medium text-[#424245]'
+                  : 'space-y-6 text-m font-medium text-[#424245]'
               }
             >
               {(() => {

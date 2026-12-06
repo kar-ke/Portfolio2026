@@ -63,7 +63,7 @@ export const FloatingCvPeek = memo(function FloatingCvPeek({
           >
             KR
           </span>
-          <span className="block text-[11.5px] sm:text-[13px] font-bold tracking-[-0.03em] text-[#111111] leading-none">
+          <span className="block text-label sm:text-s font-bold text-[#111111] leading-none">
             CV
           </span>
         </span>

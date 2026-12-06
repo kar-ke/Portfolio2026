@@ -381,7 +381,7 @@ export const PixelWipeButton = memo(function PixelWipeButton({
         'pixel-wipe-btn relative inline-flex items-center justify-center rounded-full overflow-hidden isolate select-none',
         'bg-[#f1f1f1] text-[#000000]',
         'px-[22px] py-[11px] sm:px-[24px] sm:py-[12px]',
-        'text-[13.5px] sm:text-[14px] font-semibold tracking-[-0.01em] leading-[1.2] whitespace-nowrap shrink-0',
+        'text-s font-semibold whitespace-nowrap shrink-0',
         'active:scale-[0.985] transition-transform duration-150',
         'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0066CC]',
         className,

@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { HERO_PORTRAIT_SRC, PORTFOLIO_COPY } from '../../config/portfolio';
+import { PORTFOLIO_COPY } from '../../config/portfolio';
+import { HERO_PORTRAIT_SRC } from '../home/Hero';
 import { InstantImage } from '../common/InstantImage';
 
 const GOOGLE_AI_STUDIO_ICON_URL =
@@ -135,7 +136,7 @@ export const SiteFooter = memo(function SiteFooter({
         <div className="flex-1 flex flex-col items-center justify-center py-8 sm:py-12">
           <h2
             data-testid="footer-heading"
-            className="text-center text-[34px] sm:text-[46px] lg:text-[54px] font-medium tracking-[-0.03em] leading-[1.1] text-[#F5F6FA] select-none"
+            className="text-center text-display font-medium text-[#F5F6FA] select-none"
           >
             Let’s build together
           </h2>
@@ -154,7 +155,7 @@ export const SiteFooter = memo(function SiteFooter({
           >
             <a
               href={`mailto:${PORTFOLIO_COPY.contactEmail}`}
-              className="text-[13px] sm:text-[14.5px] font-normal tracking-[-0.01em] text-white/85 hover:text-white transition-colors truncate"
+              className="text-s font-normal text-white/85 hover:text-white transition-colors truncate"
             >
               {PORTFOLIO_COPY.contactEmail}
             </a>
@@ -168,7 +169,7 @@ export const SiteFooter = memo(function SiteFooter({
               className={[
                 'relative isolate overflow-hidden inline-flex items-center justify-center shrink-0',
                 'h-[36px] sm:h-[38px] min-w-[74px] sm:min-w-[82px] px-4 sm:px-5 rounded-full',
-                'text-[12.5px] sm:text-[13px] font-medium tracking-[-0.01em] cursor-pointer select-none whitespace-nowrap',
+                'text-label sm:text-s font-medium cursor-pointer select-none whitespace-nowrap',
                 'transition-[border-color,background-color,box-shadow,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400',
                 copied
@@ -257,13 +258,13 @@ export const SiteFooter = memo(function SiteFooter({
 
         {/* Bottom Row: Copyright (left), Built with AI Studio + Avatar squircle (center), Social links (right) */}
         <div className="w-full pt-8 grid grid-cols-1 sm:grid-cols-3 items-center gap-4">
-          <p className="text-[13.5px] sm:text-[14px] font-normal tracking-[-0.01em] text-white/38 text-center sm:text-left">
+          <p className="text-s font-normal text-white/38 text-center sm:text-left">
             @{new Date().getFullYear()} Karthikeyan Ramesh
           </p>
 
           <div
             data-testid="footer-built-with"
-            className="inline-flex items-center justify-center gap-2 text-[13px] sm:text-[13.5px] font-normal tracking-[-0.01em] text-white/45 select-none"
+            className="inline-flex items-center justify-center gap-2 text-s font-normal text-white/45 select-none"
           >
             <span>Built with</span>
             <span
@@ -281,7 +282,7 @@ export const SiteFooter = memo(function SiteFooter({
                 className="w-[14px] h-[14px] object-contain brightness-0 invert opacity-90"
               />
             </span>
-            <span aria-hidden="true" className="text-[12px] text-white/35 font-medium">
+            <span aria-hidden="true" className="text-label text-white/35 font-medium">
               +
             </span>
             <span

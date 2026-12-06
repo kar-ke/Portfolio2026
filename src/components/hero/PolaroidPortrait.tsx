@@ -3,7 +3,7 @@ import {
   HERO_PORTRAIT_ALT,
   HERO_PORTRAIT_CAPTION,
   HERO_PORTRAIT_SRC,
-} from '../../config/portfolio';
+} from '../home/Hero';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { InstantImage } from '../common/InstantImage';
 import {
@@ -194,10 +194,10 @@ export function PolaroidPortrait({
             />
           ) : (
             <div className="h-full w-full flex flex-col items-center justify-center bg-[#F0EEE9] px-6 text-center">
-              <span className="text-[28px] font-semibold tracking-[-0.03em] text-[#111111]/70">
+              <span className="text-2xl font-semibold text-[#111111]/70">
                 K.
               </span>
-              <span className="mt-2 text-[13px] text-[#6E6E73]">
+              <span className="mt-2 text-s text-[#6E6E73]">
                 Portrait placeholder
               </span>
             </div>
@@ -211,7 +211,7 @@ export function PolaroidPortrait({
 
         <figcaption
           style={{ fontFamily: 'var(--font-handwriting)' }}
-          className="absolute inset-x-0 bottom-2.5 sm:bottom-3.5 flex justify-center text-[18px] sm:text-[20px] leading-none tracking-[0.01em] text-[#2C2C2E]/85 select-none pointer-events-none"
+          className="absolute inset-x-0 bottom-2.5 sm:bottom-3.5 flex justify-center text-m sm:text-l leading-none text-[#2C2C2E]/85 select-none pointer-events-none"
         >
           <span ref={captionRef} className="inline-block">
             {caption}

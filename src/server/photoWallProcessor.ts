@@ -4,9 +4,8 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 /**
- * Shared two-tier Photo Wall image processor used by both:
- * 1. The CLI backfill/sync script (`scripts/photo-wall-dual-copy.ts` & `scripts/optimize-images.ts`)
- * 2. The CMS upload & replace backend routes (`src/server/cmsAssets.ts`)
+ * Shared two-tier Photo Wall image processor used by
+ * the CLI backfill/sync script (`scripts/photo-wall-dual-copy.ts` & `scripts/optimize-images.ts`).
  *
  * Every Photo Wall photograph is automatically stored as two paired files:
  * - Thumbnail copy (WebP): 200x200 (2x Retina for 100x100 tiles), Lanczos3 + micro-sharpen,

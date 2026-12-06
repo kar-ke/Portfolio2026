@@ -1,4 +1,10 @@
-import { PHOTO_WALL_IMAGE_KEYS } from '../generated/imageManifest';
+import { memo } from 'react';
+import { PHOTO_WALL_IMAGE_KEYS } from '../../generated/imageManifest';
+import {
+  type ScrollProgressListener,
+  type SmoothScrollToOptions,
+} from '../../hooks/useSmoothScroll';
+import { OtherWorldTransitionSection } from '../other-world/OtherWorldTransitionSection';
 
 export const OTHER_WORLD_COPY = {
   leftLine1: 'Welcome',
@@ -88,7 +94,7 @@ export const PHOTO_WALL_NOTES: readonly string[] = [
   'Pink helmet & best company',
 ] as const;
 
-/** Accessible alt text for each Photo Wall photograph, editable via CMS */
+/** Accessible alt text for each Photo Wall photograph */
 export const PHOTO_WALL_ALT_TEXTS: readonly string[] = [
   'Friends wearing colorful rainbow hats smiling together',
   'Friends riding together in an auto rickshaw wearing bandanas',
@@ -288,3 +294,21 @@ export function buildPhotoWallLayout(
 
   return grid;
 }
+
+interface PhotoWallProps {
+  subscribeScrollProgress?: (listener: ScrollProgressListener) => () => void;
+  scrollToY?: (targetY: number, options?: SmoothScrollToOptions) => void;
+  jumpToY?: (targetY: number) => void;
+  notifyScrollIntent?: (direction: 'down' | 'up') => void;
+  autoZoomRequestId?: number | null;
+  onConsumeAutoZoomRequest?: () => void;
+  releaseLockSeq?: number;
+}
+
+/**
+ * Wraps the scroll-locked Other World transition stage that choreographs the monitor zoom,
+ * locked About card, and continuous Photo Wall marquee together.
+ */
+export const PhotoWall = memo(function PhotoWall(props: PhotoWallProps) {
+  return <OtherWorldTransitionSection {...props} />;
+});

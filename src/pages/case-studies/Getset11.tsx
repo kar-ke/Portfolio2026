@@ -1,0 +1,1105 @@
+import { memo } from 'react';
+import { CaseStudyNextFooter } from '../../components/case-study/CaseStudyNextFooter';
+import {
+  CaseStudySidebarNav,
+  type TocSectionItem,
+} from '../../components/case-study/CaseStudySidebarNav';
+import { ImagePlaceholder } from '../../components/case-study/ImagePlaceholder';
+import { TransitionReveal } from '../../components/transition/TransitionReveal';
+
+export interface Getset11Props {
+  onBackToWork: () => void;
+  onOpenNextProject: (projectId: string) => void;
+  onScrollToY?: (targetY: number) => void;
+}
+
+const TOC_SECTIONS: readonly TocSectionItem[] = [
+  { id: 'aislemate-tldr', label: 'TL;DR' },
+  { id: 'aislemate-problem', label: 'Problem Statement' },
+  { id: 'aislemate-research', label: 'User Research' },
+  { id: 'aislemate-ux-solution', label: 'UX Solution' },
+  { id: 'aislemate-ideation', label: 'Ideation' },
+  { id: 'aislemate-wireframes', label: 'Wireframes' },
+  { id: 'aislemate-ui-design', label: 'User Interface Design' },
+  { id: 'aislemate-validation', label: 'Validation & Metrics' },
+  { id: 'aislemate-whats-next', label: "What's Next" },
+] as const;
+
+const CASUAL_RESEARCH_PHOTOS = [
+  {
+    label: '460 × 500',
+    ariaLabel: 'Casual research photo 1 of 3',
+    sizeClass:
+      'aspect-[0.92] h-[200px] sm:h-auto sm:flex-[0.92_1_0%] lg:flex-none lg:h-[108px]',
+  },
+  {
+    label: '530 × 500',
+    ariaLabel: 'Casual research photo 2 of 3',
+    sizeClass:
+      'aspect-[1.06] h-[200px] sm:h-auto sm:flex-[1.06_1_0%] lg:flex-none lg:h-[108px]',
+  },
+  {
+    label: '890 × 500',
+    ariaLabel: 'Casual research photo 3 of 3',
+    sizeClass:
+      'aspect-[1.78] h-[200px] sm:h-auto sm:flex-[1.78_1_0%] lg:flex-none lg:h-[108px]',
+  },
+] as const;
+
+function CasualResearchPhotos() {
+  return (
+    <div className="mt-6 lg:flex lg:items-center">
+      <div className="-mx-6 px-6 flex items-stretch gap-3 overflow-x-auto snap-x snap-mandatory scroll-pl-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0 sm:overflow-visible sm:snap-none sm:w-full lg:w-auto lg:shrink-0">
+        {CASUAL_RESEARCH_PHOTOS.map((photo) => (
+          <div
+            key={photo.ariaLabel}
+            role="img"
+            aria-label={photo.ariaLabel}
+            className={[
+              'shrink-0 snap-start bg-[#E5E5E7] rounded-[6px] flex items-center justify-center',
+              photo.sizeClass,
+            ].join(' ')}
+          >
+            <span className="font-mono text-label text-[#6E6E73]">
+              {photo.label}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <svg
+        viewBox="0 0 120 84"
+        fill="none"
+        stroke="#326ed6"
+        strokeOpacity="0.45"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="hidden lg:block w-16 shrink-0 mx-5"
+      >
+        <path d="M4 58 C20 50 44 56 40 70 C37 82 20 78 26 64 C34 46 66 34 114 24" />
+        <path d="M102 16 L114 24 L103 33" />
+      </svg>
+
+      <p className="mt-5 lg:mt-0 lg:flex-1 lg:max-w-[340px] font-handwriting text-[#326ed6] text-[20px] leading-[1.2] text-left">
+        People usually open up more in relaxed conversations than in formal interviews. So I kept the setup casual, more like tea, stories, and room to rant than a structured Q&amp;A.
+      </p>
+    </div>
+  );
+}
+
+export const Getset11 = memo(function Getset11({
+  onBackToWork,
+  onOpenNextProject,
+  onScrollToY,
+}: Getset11Props) {
+  return (
+    <article
+      data-testid="case-study-page"
+      data-project-id="getset11"
+      className="w-full min-h-screen bg-white text-[#111111]"
+    >
+      <CaseStudySidebarNav
+        sections={TOC_SECTIONS}
+        onBackToWork={onBackToWork}
+        onScrollToY={onScrollToY}
+      />
+
+      <div
+        data-testid="case-study-content-container"
+        className="w-full max-w-[940px] mx-auto lg:ml-[216px] lg:mr-6 xl:ml-[228px] xl:mr-auto min-[1420px]:mx-auto px-6 sm:px-10 lg:px-12 pt-24 sm:pt-28 pb-20 sm:pb-28"
+      >
+        <header>
+          <TransitionReveal index={0}>
+            <h1
+              data-testid="case-study-title"
+              className="text-xl md:text-2xl lg:text-3xl font-bold text-[#111111] [text-wrap:balance]"
+            >
+              Aislemate: A smart grocery shopping app
+            </h1>
+          </TransitionReveal>
+
+          <TransitionReveal index={1}>
+            <p className="mt-4 sm:mt-5 text-m font-medium text-[#666666] max-w-[60ch]">
+              An in-store grocery companion connecting planning, navigation, item validation, and self-checkout
+            </p>
+          </TransitionReveal>
+
+          {/* 4-Column Metadata Row with Individual Top Hairlines */}
+          <TransitionReveal index={2}>
+            <dl
+              data-testid="case-study-meta-grid"
+              className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 sm:gap-8"
+            >
+              <div className="border-t border-[#E5E5EA] pt-4">
+                <dt className="font-mono text-label font-medium uppercase text-[#326ed6]">
+                  Role
+                </dt>
+                <dd className="mt-2 flex flex-col items-start text-left text-m font-normal text-[#2C2C2E]">
+                  {'Researcher, UI Designer'.split(', ').map((item) => (
+                    <span key={item}>{item}</span>
+                  ))}
+                </dd>
+              </div>
+              <div className="border-t border-[#E5E5EA] pt-4">
+                <dt className="font-mono text-label font-medium uppercase text-[#326ed6]">
+                  Timeline
+                </dt>
+                <dd className="mt-2 flex flex-col items-start text-left text-m font-normal text-[#2C2C2E]">
+                  {'4 Weeks'.split(', ').map((item) => (
+                    <span key={item}>{item}</span>
+                  ))}
+                </dd>
+              </div>
+              <div className="border-t border-[#E5E5EA] pt-4">
+                <dt className="font-mono text-label font-medium uppercase text-[#326ed6]">
+                  Nature
+                </dt>
+                <dd className="mt-2 flex flex-col items-start text-left text-m font-normal text-[#2C2C2E]">
+                  {'Concept Design, Mobile App'.split(', ').map((item) => (
+                    <span key={item}>{item}</span>
+                  ))}
+                </dd>
+              </div>
+              <div className="border-t border-[#E5E5EA] pt-4">
+                <dt className="font-mono text-label font-medium uppercase text-[#326ed6]">
+                  Methods
+                </dt>
+                <dd className="mt-2 flex flex-col items-start text-left text-m font-normal text-[#2C2C2E]">
+                  {'Surveys, Interviews, Competitor Analysis'.split(', ').map((item) => (
+                    <span key={item}>{item}</span>
+                  ))}
+                </dd>
+              </div>
+            </dl>
+          </TransitionReveal>
+        </header>
+
+        {/* Hero Showcase */}
+        <TransitionReveal index={3} className="mt-11 sm:mt-12">
+          <div
+            data-testid="case-study-hero-media"
+            className="w-full aspect-[577/390] rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#E5E5E7]"
+          >
+            <img
+              src="/assets/aistudio/aislemate_thumbnail_70114150.png"
+              alt="Aislemate smart grocery shopping mobile app showcase"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </TransitionReveal>
+
+        {/* Below-the-Fold Editorial Case Study Content */}
+        <div className="mt-16 sm:mt-20 space-y-16 sm:space-y-20">
+          {/* TL;DR */}
+          <TransitionReveal index={4}>
+            <section
+              id="aislemate-tldr"
+              aria-labelledby="aislemate-tldr-heading"
+              className="scroll-mt-20"
+            >
+              <h2
+                id="aislemate-tldr-heading"
+                className="text-xl lg:text-2xl font-semibold text-[#111111]"
+              >
+                TL;DR
+              </h2>
+              <dl className="mt-6 divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
+                <div className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[130px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                  <dt className="text-s sm:text-m font-semibold text-[#111111]">
+                    What
+                  </dt>
+                  <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    I designed Aislemate, an in-store grocery app that turns lists into aisle-by-aisle routes, tracks your bill as you scan items, and lets you pay with one tap.
+                  </dd>
+                </div>
+                <div className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[130px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                  <dt className="text-s sm:text-m font-semibold text-[#111111]">
+                    Why
+                  </dt>
+                  <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    Shoppers enter stores unsure where items are or how long queues will take. Among 60+ surveyed shoppers, most said finding a product takes longer than deciding to buy it.
+                  </dd>
+                </div>
+                <div className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[130px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                  <dt className="text-s sm:text-m font-semibold text-[#111111]">
+                    Outcome
+                  </dt>
+                  <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    Not tested with live shoppers yet, though nearly all 60+ surveyed shoppers said they were open to an in-store app. Next is a test with 5–6 shoppers in a real store.
+                  </dd>
+                </div>
+                <div className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[130px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                  <dt className="text-s sm:text-m font-semibold text-[#111111]">
+                    My Role
+                  </dt>
+                  <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    Solo researcher and UI designer over 4 weeks, covering interviews, a 60+ person survey, competitor analysis, wireframes, and three core in-store flows.
+                  </dd>
+                </div>
+              </dl>
+            </section>
+          </TransitionReveal>
+
+          {/* PROBLEM STATEMENT */}
+          <section
+            id="aislemate-problem"
+            aria-labelledby="aislemate-problem-heading"
+            className="scroll-mt-20 pt-2 border-t border-[#EFEFF1]"
+          >
+            <h2
+              id="aislemate-problem-heading"
+              className="mt-12 text-xl lg:text-2xl font-semibold text-[#111111]"
+            >
+              Problem Statement
+            </h2>
+            <div className="mt-5 space-y-4 max-w-[65ch]">
+              <p className="text-m font-medium text-[#666666]">
+                Quick commerce has set expectations for speed and visibility. But in physical stores, shoppers still walk in without knowing where items are, whether they&apos;re in stock, or how long checkout will take.
+              </p>
+              <p className="text-m font-medium text-[#666666]">
+                Even small shopping trips turn into time-consuming tasks, with people walking through multiple aisles and waiting in unpredictable queues.
+              </p>
+              <p className="text-m font-medium text-[#666666]">
+                Despite this, the in-store experience, where most grocery shopping in India still happens, remains largely unsupported by digital products.
+              </p>
+            </div>
+            <blockquote className="mt-8 border-l-2 border-[#111111] pl-5 py-1 max-w-[62ch]">
+              <p className="text-l font-semibold text-[#111111]">
+                How might we bring the speed and convenience of online grocery shopping to the in-store experience?
+              </p>
+            </blockquote>
+          </section>
+
+          {/* USER RESEARCH */}
+          <section
+            id="aislemate-research"
+            aria-labelledby="aislemate-research-heading"
+            className="scroll-mt-20 pt-2 border-t border-[#EFEFF1] space-y-12 sm:space-y-14"
+          >
+            <div>
+              <h2
+                id="aislemate-research-heading"
+                className="mt-12 text-xl lg:text-2xl font-semibold text-[#111111]"
+              >
+                User Research
+              </h2>
+              <div className="mt-5 space-y-4 max-w-[65ch]">
+                <p className="text-m font-medium text-[#666666]">
+                  Before moving into design, I conducted detailed user research to understand users&apos; needs, behaviours, and shopping preferences. Rather than designing based on assumptions, I prioritised uncovering user motivations, pain points, and decision-making patterns to ensure design decisions were grounded in real user needs.
+                </p>
+                <p className="text-m font-medium text-[#666666]">
+                  To build a balanced understanding, I combined qualitative and quantitative research methods, using interviews to capture emotional context and survey data to validate patterns with measurable insights.
+                </p>
+              </div>
+            </div>
+
+            {/* Research Goals */}
+            <div>
+              <h3 className="text-m sm:text-l font-semibold text-[#1D1D1F]">
+                Research Goals
+              </h3>
+              <ol className="mt-4 divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
+                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_minmax(0,1fr)_auto] gap-y-2 sm:gap-x-6 items-baseline">
+                  <span className="font-mono text-label font-medium text-[#86868B]">
+                    01
+                  </span>
+                  <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                    Understand shoppers&apos; planning behaviours before entering a supermarket.
+                  </p>
+                  <p className="font-handwriting text-[#326ed6] text-[20px] sm:text-[22px] leading-[1.2] -rotate-1 max-w-[28ch] sm:justify-self-end">
+                    do they plan at home, or wing it once inside?
+                  </p>
+                </li>
+                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_minmax(0,1fr)_auto] gap-y-2 sm:gap-x-6 items-baseline">
+                  <span className="font-mono text-label font-medium text-[#86868B]">
+                    02
+                  </span>
+                  <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                    Identify the biggest pain points during in-store navigation and product discovery.
+                  </p>
+                  <p className="font-handwriting text-[#326ed6] text-[20px] sm:text-[22px] leading-[1.2] -rotate-1 max-w-[28ch] sm:justify-self-end">
+                    where exactly do people get stuck or lose time?
+                  </p>
+                </li>
+                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_minmax(0,1fr)_auto] gap-y-2 sm:gap-x-6 items-baseline">
+                  <span className="font-mono text-label font-medium text-[#86868B]">
+                    03
+                  </span>
+                  <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                    Explore how shoppers manage shopping lists and remember items throughout their trip.
+                  </p>
+                  <p className="font-handwriting text-[#326ed6] text-[20px] sm:text-[22px] leading-[1.2] -rotate-1 max-w-[28ch] sm:justify-self-end">
+                    paper, WhatsApp or memory: what actually works?
+                  </p>
+                </li>
+              </ol>
+            </div>
+
+            {/* Qualitative Research */}
+            <div>
+              <h3 className="text-l lg:text-xl font-semibold text-[#1D1D1F]">
+                Qualitative Research
+              </h3>
+              <div className="mt-4 space-y-4 max-w-[65ch]">
+                <p className="text-m font-medium text-[#666666]">
+                  For qualitative research, I held informal chats, both face-to-face and virtual, averaging 20 minutes each and powered by countless cups of tea, to learn more about their shopping journey. Rather than asking scripted questions, I encouraged people to talk through their real shopping experience, which helped uncover candid behaviours and pain points they often didn&apos;t consciously notice.
+                </p>
+              </div>
+              <CasualResearchPhotos />
+              <div className="mt-10">
+                <h4 className="text-m sm:text-l font-semibold text-[#1D1D1F]">
+                  Identified Pain Points from Qualitative Research
+                </h4>
+                <p className="mt-4 text-m font-medium text-[#666666] max-w-[65ch]">
+                  After analysing the interview data, I identified and summarised six recurring pain points that emerged as the most critical issues to address.
+                </p>
+                <div className="mt-7 rounded-[22px] sm:rounded-[26px] overflow-hidden">
+                  <img
+                    src="/assets/aistudio/aislemate_pain_points.png"
+                    width={1793}
+                    height={1523}
+                    loading="lazy"
+                    alt="Illustrated storyboard of six pain points from qualitative research"
+                    className="block w-full h-auto"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Quantitative Research */}
+            <div>
+              <h3 className="text-l lg:text-xl font-semibold text-[#1D1D1F]">
+                Quantitative Research
+              </h3>
+              <div className="mt-4 space-y-4 max-w-[65ch]">
+                <p className="text-m font-medium text-[#666666]">
+                  To support interview insights with measurable data, I created an online survey and gathered responses from 60+ participants aged 20–55, including working professionals, homemakers, and students who regularly shop at retail stores.
+                </p>
+                <p className="text-m font-medium text-[#666666]">
+                  To capture diverse perspectives, the survey was shared across WhatsApp groups of family, friends, college communities, and office colleagues, helping reach people with varied shopping habits and routines.
+                </p>
+                <p className="text-m font-medium text-[#666666]">
+                  The survey explored shopping behaviour, planning patterns, product discovery challenges, checkout experiences, and openness to mobile-assisted shopping.
+                </p>
+              </div>
+              <ImagePlaceholder
+                label="Quantitative survey responses visual placeholder"
+                aspectClass="aspect-[16/9]"
+                className="mt-7"
+              />
+            </div>
+
+            {/* Insights Derived from Survey Responses */}
+            <div className="bg-[#F1F1F3] rounded-[22px] sm:rounded-[26px] p-6 sm:p-8">
+              <h3 className="text-l lg:text-xl font-semibold text-[#1D1D1F]">
+                Insights Derived from Survey Responses
+              </h3>
+              <p className="mt-4 text-m font-medium text-[#666666] max-w-[65ch]">
+                While interviews uncovered personal experiences and emotions, survey responses helped measure how common those frustrations were. Four patterns stood out across participants:
+              </p>
+              <ol className="mt-5 divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
+                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
+                  <span className="font-mono text-label font-medium text-[#86868B]">
+                    01
+                  </span>
+                  <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                    Most respondents said finding a product takes longer than deciding to buy it.
+                  </p>
+                </li>
+                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
+                  <span className="font-mono text-label font-medium text-[#86868B]">
+                    02
+                  </span>
+                  <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                    A majority keep a list in some form, yet still forget items or backtrack.
+                  </p>
+                </li>
+                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
+                  <span className="font-mono text-label font-medium text-[#86868B]">
+                    03
+                  </span>
+                  <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                    Many said checkout queues disrupt or shorten their trip.
+                  </p>
+                </li>
+                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
+                  <span className="font-mono text-label font-medium text-[#86868B]">
+                    04
+                  </span>
+                  <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                    Nearly all were open to using a mobile app inside the store.
+                  </p>
+                </li>
+              </ol>
+            </div>
+
+            {/* Competitor Analysis */}
+            <div>
+              <h3 className="text-l lg:text-xl font-semibold text-[#1D1D1F]">
+                Competitor Analysis
+              </h3>
+              <p className="mt-4 text-m font-medium text-[#666666] max-w-[65ch]">
+                I reviewed how existing apps support shoppers, and found a gap between planning, finding and paying.
+              </p>
+              <dl className="mt-5 divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
+                <div className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[260px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                  <dt className="text-m font-semibold text-[#111111]">
+                    Delivery apps (e.g. Blinkit, Zepto, BigBasket)
+                  </dt>
+                  <dd className="text-m font-medium text-[#666666]">
+                    strong discovery and speed, but no in-store support.
+                  </dd>
+                </div>
+                <div className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[260px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                  <dt className="text-m font-semibold text-[#111111]">
+                    Scan-and-go apps (e.g. Walmart Scan &amp; Go)
+                  </dt>
+                  <dd className="text-m font-medium text-[#666666]">
+                    solve checkout, but not finding items.
+                  </dd>
+                </div>
+                <div className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[260px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                  <dt className="text-m font-semibold text-[#111111]">
+                    Retailer apps
+                  </dt>
+                  <dd className="text-m font-medium text-[#666666]">
+                    mostly promotions and loyalty, with little navigation.
+                  </dd>
+                </div>
+              </dl>
+              <p className="mt-5 text-m font-semibold text-[#111111] max-w-[65ch]">
+                Gap: no product connects the list, the route and the checkout into one flow.
+              </p>
+              <ImagePlaceholder
+                label="Competitor analysis comparison visual placeholder"
+                aspectClass="aspect-[16/9]"
+                className="mt-7"
+              />
+            </div>
+
+            {/* User Research Takeaways */}
+            <div className="bg-[#F1F1F3] rounded-[22px] sm:rounded-[26px] p-6 sm:p-8">
+              <h3 className="text-l lg:text-xl font-semibold text-[#1D1D1F]">
+                User Research Takeaways
+              </h3>
+              <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
+                <li className="border-t border-[#ECECEE] pt-3.5 flex items-baseline gap-3.5">
+                  <span className="font-mono text-label font-medium text-[#86868B] shrink-0">
+                    01
+                  </span>
+                  <span className="text-m font-medium text-[#666666]">
+                    Finding products is harder than choosing them
+                  </span>
+                </li>
+                <li className="border-t border-[#ECECEE] pt-3.5 flex items-baseline gap-3.5">
+                  <span className="font-mono text-label font-medium text-[#86868B] shrink-0">
+                    02
+                  </span>
+                  <span className="text-m font-medium text-[#666666]">
+                    Lists help people remember, but not navigate
+                  </span>
+                </li>
+                <li className="border-t border-[#ECECEE] pt-3.5 flex items-baseline gap-3.5">
+                  <span className="font-mono text-label font-medium text-[#86868B] shrink-0">
+                    03
+                  </span>
+                  <span className="text-m font-medium text-[#666666]">
+                    Shoppers lose time walking and backtracking
+                  </span>
+                </li>
+                <li className="border-t border-[#ECECEE] pt-3.5 flex items-baseline gap-3.5">
+                  <span className="font-mono text-label font-medium text-[#86868B] shrink-0">
+                    04
+                  </span>
+                  <span className="text-m font-medium text-[#666666]">
+                    Mobile assistance is widely accepted
+                  </span>
+                </li>
+                <li className="border-t border-[#ECECEE] pt-3.5 flex items-baseline gap-3.5">
+                  <span className="font-mono text-label font-medium text-[#86868B] shrink-0">
+                    05
+                  </span>
+                  <span className="text-m font-medium text-[#666666]">
+                    Queues and checkout disrupt the shopping flow
+                  </span>
+                </li>
+                <li className="border-t border-[#ECECEE] pt-3.5 flex items-baseline gap-3.5">
+                  <span className="font-mono text-label font-medium text-[#86868B] shrink-0">
+                    06
+                  </span>
+                  <span className="text-m font-medium text-[#666666]">
+                    Users want shopping to feel faster and simpler
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          {/* UX SOLUTION */}
+          <section
+            id="aislemate-ux-solution"
+            aria-labelledby="aislemate-ux-solution-heading"
+            className="scroll-mt-20 pt-2 border-t border-[#EFEFF1]"
+          >
+            <h2
+              id="aislemate-ux-solution-heading"
+              className="mt-12 text-xl lg:text-2xl font-semibold text-[#111111]"
+            >
+              UX Solution
+            </h2>
+            <div className="mt-5 space-y-4 max-w-[65ch]">
+              <p className="text-m font-medium text-[#666666]">
+                Instead of building another delivery app, I focused on what actually happens inside the store. The goal was simple: help people get in, find what they need, and get out without wasting time.
+              </p>
+              <p className="text-m font-medium text-[#666666]">
+                So the experience was designed to connect everything into one flow, instead of leaving users to figure things out on their own.
+              </p>
+              <p className="text-m font-medium text-[#666666]">
+                This came down to three key parts:
+              </p>
+            </div>
+            <ol className="mt-5 divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
+              <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
+                <span className="font-mono text-label font-medium text-[#86868B]">
+                  01
+                </span>
+                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                  Turning shopping lists into something you can actually use inside the store
+                </p>
+              </li>
+              <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
+                <span className="font-mono text-label font-medium text-[#86868B]">
+                  02
+                </span>
+                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                  Helping people find items without walking every aisle or asking for help
+                </p>
+              </li>
+              <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
+                <span className="font-mono text-label font-medium text-[#86868B]">
+                  03
+                </span>
+                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                  Reducing guesswork with real-time info, like product details and checkout wait time
+                </p>
+              </li>
+            </ol>
+          </section>
+
+          {/* IDEATION */}
+          <section
+            id="aislemate-ideation"
+            aria-labelledby="aislemate-ideation-heading"
+            className="scroll-mt-20 pt-2 border-t border-[#EFEFF1]"
+          >
+            <h2
+              id="aislemate-ideation-heading"
+              className="mt-12 text-xl lg:text-2xl font-semibold text-[#111111]"
+            >
+              Ideation
+            </h2>
+            <h3 className="mt-4 text-m sm:text-l font-semibold text-[#1D1D1F]">
+              Earliest form of user flows
+            </h3>
+            <p className="mt-3.5 text-m font-medium text-[#666666] max-w-[65ch]">
+              My first flow treated checkout as a separate stage after shopping. While sketching it, I realised the cart could build as the user picks items, which removed an entire step and led to the scan-as-you-pick approach.
+            </p>
+            <ImagePlaceholder
+              label="Earliest user flows diagram placeholder"
+              aspectClass="aspect-[16/9]"
+              className="mt-7"
+            />
+          </section>
+
+          {/* WIREFRAMES */}
+          <section
+            id="aislemate-wireframes"
+            aria-labelledby="aislemate-wireframes-heading"
+            className="scroll-mt-20 pt-2 border-t border-[#EFEFF1]"
+          >
+            <h2
+              id="aislemate-wireframes-heading"
+              className="mt-12 text-l sm:text-xl font-bold text-[#111111]"
+            >
+              Wireframes
+            </h2>
+            <p className="mt-5 text-m font-medium text-[#666666] max-w-[65ch]">
+              I translated ideas into mid-fidelity wireframes early, before committing to visual design. This helped me test the core flows and catch structural issues before they became expensive to fix at the hi-fi stage.
+            </p>
+            <ImagePlaceholder
+              label="Mid-fidelity wireframes placeholder"
+              aspectClass="aspect-[16/9]"
+              className="mt-7"
+            />
+          </section>
+
+          {/* USER INTERFACE DESIGN */}
+          <section
+            id="aislemate-ui-design"
+            aria-labelledby="aislemate-ui-design-heading"
+            className="scroll-mt-20 pt-2 border-t border-[#EFEFF1] space-y-12 sm:space-y-16"
+          >
+            <div>
+              <h2
+                id="aislemate-ui-design-heading"
+                className="mt-12 text-xl lg:text-2xl font-semibold text-[#111111]"
+              >
+                User Interface Design
+              </h2>
+              <p className="mt-5 text-m font-medium text-[#666666] max-w-[65ch]">
+                Based on early research, I identified three core flows that cover most in-store shopping behaviours:
+              </p>
+              <ol className="mt-5 divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
+                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_170px_1fr] gap-1.5 sm:gap-4 items-baseline">
+                  <span className="font-mono text-label font-medium text-[#86868B]">
+                    01
+                  </span>
+                  <span className="text-m font-semibold text-[#111111]">
+                    List to basket
+                  </span>
+                  <p className="text-m font-medium text-[#666666]">
+                    Create a shopping list → navigate in-store → scan items → self-checkout
+                  </p>
+                </li>
+                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_170px_1fr] gap-1.5 sm:gap-4 items-baseline">
+                  <span className="font-mono text-label font-medium text-[#86868B]">
+                    02
+                  </span>
+                  <span className="text-m font-semibold text-[#111111]">
+                    Search to basket
+                  </span>
+                  <p className="text-m font-medium text-[#666666]">
+                    Search for a product → view aisle location and stock → navigate → scan → checkout
+                  </p>
+                </li>
+                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_170px_1fr] gap-1.5 sm:gap-4 items-baseline">
+                  <span className="font-mono text-label font-medium text-[#86868B]">
+                    03
+                  </span>
+                  <span className="text-m font-semibold text-[#111111]">
+                    Discover
+                  </span>
+                  <p className="text-m font-medium text-[#666666]">
+                    Browse deals, check crowd timings, and explore recipes while planning the visit
+                  </p>
+                </li>
+              </ol>
+            </div>
+
+            {/* Design Decisions 1–5 */}
+            <div className="space-y-14 sm:space-y-16">
+              {/* Design Decision 01 */}
+              <div className="space-y-6">
+                <div>
+                  <p className="font-eyebrow text-label font-medium uppercase text-[#326ed6]">
+                    Design Decision 01
+                  </p>
+                  <h3 className="mt-2 text-l font-semibold text-[#111111] max-w-[54ch]">
+                    Three ways to create a list
+                  </h3>
+                </div>
+                <ImagePlaceholder
+                  label="Design Decision 1 UI screens placeholder"
+                  aspectClass="aspect-[16/10]"
+                />
+                <dl className="divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Insight
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      People already keep grocery lists in different ways, like WhatsApp, notes, or photos, and won&apos;t rewrite them.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Decision
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      Instead of changing that habit, the app supports it. Users can type, paste, or scan a list. The scan option turns a handwritten list into items, so there&apos;s no need to rewrite anything.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Considered
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      A single in-app list builder. It would be cleaner, but it forces a behaviour change.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Tradeoff
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      Handwriting recognition will sometimes misread items, so scanned items are shown for quick confirmation before the list is saved.
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              {/* Design Decision 02 */}
+              <div className="space-y-6">
+                <div>
+                  <p className="font-eyebrow text-label font-medium uppercase text-[#326ed6]">
+                    Design Decision 02
+                  </p>
+                  <h3 className="mt-2 text-l font-semibold text-[#111111] max-w-[54ch]">
+                    List items map to aisles and guide you through the store
+                  </h3>
+                </div>
+                <ImagePlaceholder
+                  label="Design Decision 2 UI screens placeholder"
+                  aspectClass="aspect-[16/10]"
+                />
+                <dl className="divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Insight
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      Lists help people remember but not navigate, so shoppers backtrack.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Decision
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      Once a list is saved, each item is linked to a store location and arranged into a simple walking route. The &quot;Up next&quot; bar shows what to pick next, where to go, and how far it is.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Why this matters
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      Without this, the list is just a checklist. With it, the list becomes a navigation system. This is the product&apos;s core value proposition: the moment where the app saves real time and reduces the cognitive load of remembering &quot;where did I see that?&quot;
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Considered
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      A full store map with a pin for every item. It looks impressive but demands attention while walking and pushing a trolley.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Tradeoff
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      A fixed route doesn&apos;t suit shoppers who browse, so users can skip or reorder items and the route recalculates.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Edge case
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      If stock data is wrong, an item can be marked &quot;not found&quot; and removed from the route.
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              {/* Design Decision 03 */}
+              <div className="space-y-6">
+                <div>
+                  <p className="font-eyebrow text-label font-medium uppercase text-[#326ed6]">
+                    Design Decision 03
+                  </p>
+                  <h3 className="mt-2 text-l font-semibold text-[#111111] max-w-[54ch]">
+                    Scan as you pick, because &quot;checkout is already done by the time you&apos;re done shopping&quot;
+                  </h3>
+                </div>
+                <ImagePlaceholder
+                  label="Design Decision 3 UI screens placeholder"
+                  aspectClass="aspect-[16/10]"
+                />
+                <dl className="divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Insight
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      Queues break the shopping flow, and the wait is unpredictable.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Decision
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      As users pick items, they scan the barcode and the cart builds automatically in the background. By the time they&apos;re done, the bill is ready. Payment takes a single tap, with no queue and no re-scanning.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Considered
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      Smart carts or camera-based item detection. Both need hardware the store doesn&apos;t have.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Tradeoff
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      Self-scanning relies on shopper honesty, so stores will want a spot check or random audit at exit. I designed the shopper side and flagged this as a store-side requirement.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Edge case
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      If a barcode doesn&apos;t work, users can enter the product number manually, so checkout doesn&apos;t get blocked.
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              {/* Design Decision 04 */}
+              <div className="space-y-6">
+                <div>
+                  <p className="font-eyebrow text-label font-medium uppercase text-[#326ed6]">
+                    Design Decision 04
+                  </p>
+                  <h3 className="mt-2 text-l font-semibold text-[#111111] max-w-[54ch]">
+                    Search and product details are designed for in-store use
+                  </h3>
+                </div>
+                <ImagePlaceholder
+                  label="Design Decision 4 UI screens placeholder"
+                  aspectClass="aspect-[16/10]"
+                />
+                <dl className="divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Insight
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      In a store, people need a fast answer to &quot;where is it, and should I buy it&quot;, not a long product page.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Decision
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      When users search for a product, the result shows what matters inside the store: aisle location, shelf position, stock, expiry, price, and a short, useful description. A &quot;Navigate&quot; action takes them directly to the item.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Why this matters
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      In a store, users don&apos;t need long product pages. They need quick, relevant information. Showing the right details at the right time helps them decide faster without walking around or overthinking.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Considered
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      Reviews, ratings and full descriptions. I cut them because they slow decisions at the shelf.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Tradeoff
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      Showing less information means users must trust the data, so accuracy depends on deeper POS integration (see What&apos;s Next).
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              {/* Design Decision 05 */}
+              <div className="space-y-6">
+                <div>
+                  <p className="font-eyebrow text-label font-medium uppercase text-[#326ed6]">
+                    Design Decision 05
+                  </p>
+                  <h3 className="mt-2 text-l font-semibold text-[#111111] max-w-[54ch]">
+                    The home screen as a planning tool
+                  </h3>
+                </div>
+                <ImagePlaceholder
+                  label="Design Decision 5 UI screens placeholder"
+                  aspectClass="aspect-[16/10]"
+                />
+                <dl className="divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Insight
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      People want to avoid queues but have no way of knowing when a store is busy.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Decision
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      Instead of promotions, the home screen helps users decide when and where to shop. It shows crowd timings upfront so users can avoid peak hours, and lets them compare nearby stores by distance and opening status. This helps users plan their visit before leaving home, saving time and avoiding long queues.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Considered
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      A deals-first home screen, which is the convention in retail apps.
+                    </dd>
+                  </div>
+                  <div className="py-4 grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-1.5 sm:gap-6 items-baseline">
+                    <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                      Tradeoff
+                    </dt>
+                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                      Less promotional space has a business cost, so deals live in the Discover flow instead.
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </section>
+
+          {/* VALIDATION AND SUCCESS METRICS */}
+          <section
+            id="aislemate-validation"
+            aria-labelledby="aislemate-validation-heading"
+            className="scroll-mt-20 pt-2 border-t border-[#EFEFF1]"
+          >
+            <h2
+              id="aislemate-validation-heading"
+              className="mt-12 text-xl lg:text-2xl font-semibold text-[#111111]"
+            >
+              Validation and Success Metrics
+            </h2>
+            <p className="mt-5 text-m font-medium text-[#666666] max-w-[65ch]">
+              This is a concept project, so I haven&apos;t tested it with live shoppers. If I took it forward, I would measure:
+            </p>
+            <ol className="mt-5 divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
+              <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
+                <span className="font-mono text-label font-medium text-[#86868B]">
+                  01
+                </span>
+                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                  Time from store entry to exit, compared with a normal trip
+                </p>
+              </li>
+              <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
+                <span className="font-mono text-label font-medium text-[#86868B]">
+                  02
+                </span>
+                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                  List completion rate (items found out of items listed)
+                </p>
+              </li>
+              <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
+                <span className="font-mono text-label font-medium text-[#86868B]">
+                  03
+                </span>
+                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                  Time spent at checkout
+                </p>
+              </li>
+              <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
+                <span className="font-mono text-label font-medium text-[#86868B]">
+                  04
+                </span>
+                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                  Scan failure rate and manual-entry fallback usage
+                </p>
+              </li>
+            </ol>
+            <p className="mt-5 text-m font-semibold text-[#111111] max-w-[65ch]">
+              Next step: a moderated prototype test with 5–6 shoppers inside a real store.
+            </p>
+          </section>
+
+          {/* WHAT'S NEXT */}
+          <section
+            id="aislemate-whats-next"
+            aria-labelledby="aislemate-whats-next-heading"
+            className="scroll-mt-20 pt-2 border-t border-[#EFEFF1]"
+          >
+            <h2
+              id="aislemate-whats-next-heading"
+              className="mt-12 text-l sm:text-xl font-bold text-[#111111]"
+            >
+              What&apos;s Next
+            </h2>
+            <ol className="mt-5 divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
+              <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
+                <span className="font-mono text-label font-medium text-[#86868B]">
+                  01
+                </span>
+                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                  Improve the real-time accuracy of stock, crowd data, and aisle mapping through deeper POS integration.
+                </p>
+              </li>
+              <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
+                <span className="font-mono text-label font-medium text-[#86868B]">
+                  02
+                </span>
+                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                  Expand accessibility with features like voice-guided navigation and simplified interactions for elderly users.
+                </p>
+              </li>
+              <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
+                <span className="font-mono text-label font-medium text-[#86868B]">
+                  03
+                </span>
+                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                  Introduce smarter assistance, like recipe-based lists and in-store product comparison, to support better decisions.
+                </p>
+              </li>
+            </ol>
+          </section>
+
+          {/* CLOSING EMAIL CTA */}
+          <section
+            aria-labelledby="aislemate-contact-cta-heading"
+            className="pt-10 border-t border-[#ECECEE]"
+          >
+            <h2
+              id="aislemate-contact-cta-heading"
+              className="text-xl font-bold text-[#111111]"
+            >
+              Interested in working together?
+            </h2>
+            <p className="mt-3 text-m font-medium text-[#666666]">
+              Shoot me an email if you&apos;d like to chat.{' '}
+              <a
+                href="mailto:karthikramesh.work@gmail.com"
+                className="font-semibold text-[#111111] underline underline-offset-4 decoration-black/25 hover:decoration-black transition-colors"
+              >
+                karthikramesh.work@gmail.com
+              </a>
+            </p>
+          </section>
+
+          {/* Next Case Study Navigation */}
+          <CaseStudyNextFooter
+            onBackToWork={onBackToWork}
+            nextSlug="sciflare"
+            nextLabel="Sciflare — Sports API monitoring & white-label fantasy suite"
+            nextPreloadImageSrc="/assets/aistudio/img_2_15f535c0.png"
+            onOpenNextProject={onOpenNextProject}
+          />
+        </div>
+      </div>
+    </article>
+  );
+});

@@ -5,8 +5,7 @@
 
 export type PortfolioRouteId = 'work' | 'workflow';
 export type CaseStudyRouteId = `case-study:${string}`;
-export type CmsRouteId = 'cms';
-export type AppRouteId = PortfolioRouteId | CaseStudyRouteId | CmsRouteId;
+export type AppRouteId = PortfolioRouteId | CaseStudyRouteId;
 
 export interface RouteDefinition {
   readonly id: PortfolioRouteId;
@@ -25,10 +24,6 @@ export function createCaseStudyRoute(projectId: string): CaseStudyRouteId {
 
 export function isCaseStudyRoute(route: AppRouteId): route is CaseStudyRouteId {
   return route.startsWith('case-study:');
-}
-
-export function isCmsRoute(route: AppRouteId): route is CmsRouteId {
-  return route === 'cms';
 }
 
 export function extractCaseStudyId(route: AppRouteId): string | null {
@@ -97,7 +92,6 @@ export function computeSectionScrollY(
 }
 
 export function getRoutePath(route: AppRouteId): string {
-  if (route === 'cms') return '/cms';
   const caseId = extractCaseStudyId(route);
   if (caseId) return `/work/${caseId}`;
   const found = PORTFOLIO_ROUTES.find((r) => r.id === route);
@@ -189,15 +183,12 @@ export function parseRouteFromLocation(pathname: string): PortfolioRouteId {
   return 'work';
 }
 
-/** Maps any pathname (including /cms and /work/:projectId) cleanly to an AppRouteId. */
+/** Maps any pathname (including /work/:projectId) cleanly to an AppRouteId. */
 export function parseAppRouteFromLocation(
   pathname: string,
   validProjectIds?: readonly string[],
 ): AppRouteId {
   const clean = pathname.replace(/\/+$/, '').toLowerCase();
-  if (clean === '/cms') {
-    return 'cms';
-  }
   if (clean.startsWith('/work/')) {
     const slug = clean.slice('/work/'.length);
     if (slug && (!validProjectIds || validProjectIds.includes(slug))) {

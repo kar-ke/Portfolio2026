@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import type { ProjectThumbnailVariant } from '../../config/portfolio';
+import type { ProjectThumbnailVariant } from '../home/SelectedWork';
 import { InstantImage } from '../common/InstantImage';
 
 interface ProjectThumbnailFrameProps {

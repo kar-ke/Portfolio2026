@@ -65,11 +65,11 @@ export function ContactSheet({ open, onClose }: ContactSheetProps) {
           <div>
             <h2
               id="contact-sheet-title"
-              className="text-[20px] font-semibold tracking-[-0.025em] text-[#1D1D1F]"
+              className="text-l font-semibold text-[#1D1D1F]"
             >
               Start a conversation
             </h2>
-            <p className="mt-1.5 text-[14px] leading-[1.55] text-[#6E6E73]">
+            <p className="mt-1.5 text-s text-[#6E6E73]">
               Open to thoughtful product design, visual identity, and select collaborations.
             </p>
           </div>
@@ -85,13 +85,13 @@ export function ContactSheet({ open, onClose }: ContactSheetProps) {
         </div>
 
         <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl bg-[#F5F5F3] px-4 py-3.5 border border-black/[0.05]">
-          <span className="text-[14px] font-medium text-[#1D1D1F] truncate">
+          <span className="text-s font-medium text-[#1D1D1F] truncate">
             {PORTFOLIO_COPY.contactEmail}
           </span>
           <button
             type="button"
             onClick={handleCopyEmail}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-medium text-[#1D1D1F] border border-black/[0.08] hover:bg-[#FBFBF9] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-s font-medium text-[#1D1D1F] border border-black/[0.08] hover:bg-[#FBFBF9] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {copied ? (
               <>
@@ -110,7 +110,7 @@ export function ContactSheet({ open, onClose }: ContactSheetProps) {
         <div className="mt-4 flex items-center justify-between gap-3">
           <a
             href={`mailto:${PORTFOLIO_COPY.contactEmail}`}
-            className="flex-1 inline-flex items-center justify-center gap-2 h-[42px] px-5 rounded-full bg-[#1D1D1F] text-white text-[14px] font-medium hover:bg-black transition-colors whitespace-nowrap"
+            className="flex-1 inline-flex items-center justify-center gap-2 h-[42px] px-5 rounded-full bg-[#1D1D1F] text-white text-s font-medium hover:bg-black transition-colors whitespace-nowrap"
           >
             <Mail className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             <span>Open mail app</span>
@@ -118,7 +118,7 @@ export function ContactSheet({ open, onClose }: ContactSheetProps) {
         </div>
 
         <div className="mt-5 pt-5 border-t border-black/[0.06]">
-          <p className="text-[12px] font-medium tracking-[0.01em] text-[#6E6E73] mb-3">
+          <p className="text-label font-medium text-[#6E6E73] mb-3">
             Or connect directly
           </p>
           <div
@@ -143,7 +143,7 @@ export function ContactSheet({ open, onClose }: ContactSheetProps) {
                 aria-hidden="true"
                 className="w-5 h-5 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
               />
-              <span className="text-[12.5px] font-medium tracking-[-0.01em]">
+              <span className="text-label font-medium">
                 LinkedIn
               </span>
             </a>
@@ -166,7 +166,7 @@ export function ContactSheet({ open, onClose }: ContactSheetProps) {
                 aria-hidden="true"
                 className="w-5 h-5 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
               />
-              <span className="text-[12.5px] font-medium tracking-[-0.01em]">
+              <span className="text-label font-medium">
                 Behance
               </span>
             </a>
@@ -192,7 +192,7 @@ export function ContactSheet({ open, onClose }: ContactSheetProps) {
                 aria-hidden="true"
                 className="w-5 h-5 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
               />
-              <span className="text-[12.5px] font-medium tracking-[-0.01em]">
+              <span className="text-label font-medium">
                 WhatsApp
               </span>
             </a>
@@ -210,7 +210,7 @@ export function ContactSheet({ open, onClose }: ContactSheetProps) {
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <span className="text-[12.5px] font-medium tracking-[-0.01em]">
+              <span className="text-label font-medium">
                 Phone
               </span>
             </a>

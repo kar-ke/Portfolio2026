@@ -1,5 +1,5 @@
 import { memo, type CSSProperties, type RefObject } from 'react';
-import { OTHER_WORLD_COPY } from '../../config/hobbies';
+import { OTHER_WORLD_COPY } from '../home/PhotoWall';
 
 const MONITOR_WINDOW_PATH =
   'M 122 52.8 C 131 51.8, 143 52, 150.2 52.9 C 154.2 53.5, 156 56.2, 155.8 60.8 C 155.5 68.5, 155.4 76.2, 154.8 82.6 C 154.4 86.2, 151.8 88.1, 147.6 88.3 C 138.8 88.7, 129.5 88.6, 122.4 87.9 C 118.4 87.4, 116.5 84.8, 116.6 80.4 C 116.8 72.8, 116.9 65, 117.4 58.6 C 117.7 54.8, 119.2 53.2, 122 52.8 Z';

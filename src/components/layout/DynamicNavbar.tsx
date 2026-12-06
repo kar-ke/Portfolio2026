@@ -1,5 +1,4 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Menu, X } from 'lucide-react';
 import { NAV_LINKS, PORTFOLIO_COPY, type NavLinkItem } from '../../config/portfolio';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
@@ -7,13 +6,6 @@ import {
   type ScrollProgressEventMeta,
   type ScrollProgressListener,
 } from '../../hooks/useSmoothScroll';
-import {
-  CMS_LONG_PRESS_DURATION_MS,
-  CMS_LONG_PRESS_MAX_BLUR_VH,
-  computeLongPressBlurHeightVh,
-  computeLongPressProgress,
-  shouldCancelLongPress,
-} from '../../utils/cmsTrigger';
 import {
   computeNavbarHideState,
   computeNavbarHideStateFromIntent,
@@ -31,7 +23,6 @@ interface DynamicNavbarProps {
   onSelectNavLink: (item: NavLinkItem) => void;
   onOpenContact: () => void;
   onBrandClick: () => void;
-  onOpenCms?: () => void;
   subscribeScrollProgress: (listener: ScrollProgressListener) => () => void;
 }
 
@@ -68,112 +59,17 @@ export const DynamicNavbar = memo(function DynamicNavbar({
   onSelectNavLink,
   onOpenContact,
   onBrandClick,
-  onOpenCms,
   subscribeScrollProgress,
 }: DynamicNavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [istTime, setIstTime] = useState<string>(() => formatISTTime(new Date()));
   const headerRef = useRef<HTMLElement>(null);
   const navBarRef = useRef<HTMLDivElement>(null);
-  const bottomBlurRef = useRef<HTMLDivElement>(null);
   const hideStateRef = useRef<NavbarHideState>(createInitialNavbarHideState(0));
   const lastHiddenRef = useRef<boolean>(false);
 
-  const longPressTimerRef = useRef<number | null>(null);
-  const longPressRafRef = useRef<number | null>(null);
-  const longPressStartRef = useRef<{ x: number; y: number; at: number } | null>(null);
-  const longPressTriggeredRef = useRef(false);
-
   const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
   useEscapeKey(mobileMenuOpen, closeMobileMenu);
-
-  const applyBottomBlurProgress = useCallback(
-    (progress: number, smoothReset: boolean) => {
-      const el = bottomBlurRef.current;
-      if (!el) return;
-      const heightVh = computeLongPressBlurHeightVh(
-        progress,
-        CMS_LONG_PRESS_MAX_BLUR_VH,
-      );
-      const blurPx = progress * 18;
-      const saturatePct = 100 + progress * 35;
-
-      el.style.transition = smoothReset
-        ? 'height 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 260ms ease-out, -webkit-backdrop-filter 260ms ease-out'
-        : 'none';
-      el.style.height = `${heightVh.toFixed(3)}vh`;
-      el.style.opacity = progress > 0.01 ? Math.min(1, progress * 1.15).toFixed(3) : '0';
-      el.style.backdropFilter = `blur(${blurPx.toFixed(1)}px) saturate(${saturatePct.toFixed(0)}%)`;
-      el.style.setProperty(
-        '-webkit-backdrop-filter',
-        `blur(${blurPx.toFixed(1)}px) saturate(${saturatePct.toFixed(0)}%)`,
-      );
-      el.dataset.progress = progress.toFixed(3);
-    },
-    [],
-  );
-
-  const clearBrandLongPress = useCallback(() => {
-    if (longPressTimerRef.current !== null) {
-      window.clearTimeout(longPressTimerRef.current);
-      longPressTimerRef.current = null;
-    }
-    if (longPressRafRef.current !== null) {
-      window.cancelAnimationFrame(longPressRafRef.current);
-      longPressRafRef.current = null;
-    }
-    longPressStartRef.current = null;
-    applyBottomBlurProgress(0, true);
-  }, [applyBottomBlurProgress]);
-
-  useEffect(() => () => clearBrandLongPress(), [clearBrandLongPress]);
-
-  const handleBrandPointerDown = useCallback(
-    (event: React.PointerEvent<HTMLAnchorElement>) => {
-      if (event.pointerType === 'mouse' && event.button !== 0) return;
-      clearBrandLongPress();
-      longPressTriggeredRef.current = false;
-
-      const startedAt = performance.now();
-      longPressStartRef.current = {
-        x: event.clientX,
-        y: event.clientY,
-        at: startedAt,
-      };
-
-      const animateHold = (now: number) => {
-        if (!longPressStartRef.current) return;
-        const progress = computeLongPressProgress(
-          now - longPressStartRef.current.at,
-          CMS_LONG_PRESS_DURATION_MS,
-        );
-        applyBottomBlurProgress(progress, false);
-        if (progress < 1) {
-          longPressRafRef.current = window.requestAnimationFrame(animateHold);
-        }
-      };
-      longPressRafRef.current = window.requestAnimationFrame(animateHold);
-
-      longPressTimerRef.current = window.setTimeout(() => {
-        clearBrandLongPress();
-        longPressTriggeredRef.current = true;
-        setMobileMenuOpen(false);
-        onOpenCms?.();
-      }, CMS_LONG_PRESS_DURATION_MS);
-    },
-    [applyBottomBlurProgress, clearBrandLongPress, onOpenCms],
-  );
-
-  const handleBrandPointerMove = useCallback(
-    (event: React.PointerEvent<HTMLAnchorElement>) => {
-      const start = longPressStartRef.current;
-      if (!start) return;
-      if (shouldCancelLongPress(start.x, start.y, event.clientX, event.clientY)) {
-        clearBrandLongPress();
-      }
-    },
-    [clearBrandLongPress],
-  );
 
   const applyHeaderHidden = useCallback((hidden: boolean) => {
     lastHiddenRef.current = hidden;
@@ -274,7 +170,6 @@ export const DynamicNavbar = memo(function DynamicNavbar({
   };
 
   return (
-    <>
     <header
       ref={headerRef}
       data-testid="navbar-header"
@@ -309,33 +204,19 @@ export const DynamicNavbar = memo(function DynamicNavbar({
           <a
             href="#top"
             data-testid="navbar-brand-karke"
-            onPointerDown={handleBrandPointerDown}
-            onPointerMove={handleBrandPointerMove}
-            onPointerUp={clearBrandLongPress}
-            onPointerLeave={clearBrandLongPress}
-            onPointerCancel={clearBrandLongPress}
-            onContextMenu={(event) => {
-              if (longPressStartRef.current || longPressTriggeredRef.current) {
-                event.preventDefault();
-              }
-            }}
             onClick={(event) => {
               event.preventDefault();
-              if (longPressTriggeredRef.current) {
-                longPressTriggeredRef.current = false;
-                return;
-              }
               setMobileMenuOpen(false);
               onBrandClick();
             }}
-            className="inline-flex items-center text-[15.5px] sm:text-[16px] font-bold tracking-[-0.03em] text-[#111111] whitespace-nowrap shrink-0 rounded-full py-1 select-none transition-opacity duration-200 hover:opacity-75"
+            className="inline-flex items-center text-m font-bold text-[#111111] whitespace-nowrap shrink-0 rounded-full py-1 select-none transition-opacity duration-200 hover:opacity-75"
           >
             {PORTFOLIO_COPY.brandName}
           </a>
 
           <div
             aria-label={`Local time ${istTime} IST, 22 degrees Celsius`}
-            className="hidden sm:inline-flex items-center h-[30px] px-2.5 gap-2 text-[12px] rounded-full bg-[#F5F5F7]/90 border border-black/[0.06] whitespace-nowrap shrink-0 select-none"
+            className="hidden sm:inline-flex items-center h-[30px] px-2.5 gap-2 text-label rounded-full bg-[#F5F5F7]/90 border border-black/[0.06] whitespace-nowrap shrink-0 select-none"
           >
             <span className="inline-flex items-baseline gap-1 tabular-nums">
               <span className="font-semibold text-[#1D1D1F]">{istTime}</span>
@@ -368,7 +249,7 @@ export const DynamicNavbar = memo(function DynamicNavbar({
                 onClick={(event) => handleLinkClick(event, item)}
                 aria-current={isActive ? 'page' : undefined}
                 className={[
-                  'rounded-full px-3.5 py-1.5 text-[14px] font-medium whitespace-nowrap shrink-0',
+                  'rounded-full px-3.5 py-1.5 text-s font-medium whitespace-nowrap shrink-0',
                   'transition-[background-color,color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]',
                   isActive
                     ? 'bg-black/[0.065] text-[#111111]'
@@ -405,8 +286,8 @@ export const DynamicNavbar = memo(function DynamicNavbar({
               onOpenContact();
             }}
             className={[
-              'inline-flex items-center justify-center h-[36px] sm:h-[38px] px-4 sm:px-5 text-[13px] sm:text-[13.5px]',
-              'rounded-full bg-[#111111] text-white font-semibold tracking-[-0.01em] whitespace-nowrap shrink-0 cursor-pointer',
+              'inline-flex items-center justify-center h-[36px] sm:h-[38px] px-4 sm:px-5 text-s',
+              'rounded-full bg-[#111111] text-white font-semibold whitespace-nowrap shrink-0 cursor-pointer',
               'hover:bg-black hover:-translate-y-[0.5px] active:translate-y-0',
               'transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]',
               'shadow-[0_2px_6px_rgba(0,0,0,0.14)] hover:shadow-[0_6px_16px_rgba(17,17,17,0.22)]',
@@ -434,7 +315,7 @@ export const DynamicNavbar = memo(function DynamicNavbar({
                     onClick={(event) => handleLinkClick(event, item)}
                     aria-current={isActive ? 'page' : undefined}
                     className={[
-                      'flex items-center justify-between min-h-[44px] px-4 rounded-2xl text-[15px] font-medium transition-colors duration-150',
+                      'flex items-center justify-between min-h-[44px] px-4 rounded-2xl text-s font-medium transition-colors duration-150',
                       isActive
                         ? 'bg-black/[0.06] text-[#111111]'
                         : 'text-[#3A3A3C] hover:bg-black/[0.045] hover:text-[#111111]',
@@ -449,35 +330,5 @@ export const DynamicNavbar = memo(function DynamicNavbar({
         </nav>
       )}
     </header>
-
-    {typeof document !== 'undefined' &&
-      createPortal(
-        <div
-          ref={bottomBlurRef}
-          aria-hidden="true"
-          data-testid="cms-long-press-bottom-blur"
-          data-progress="0.000"
-          style={{
-            position: 'fixed',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: '0vh',
-            opacity: 0,
-            zIndex: 60,
-            pointerEvents: 'none',
-            background:
-              'linear-gradient(to top, rgba(17, 17, 17, 0.14) 0%, rgba(17, 17, 17, 0.05) 52%, rgba(17, 17, 17, 0) 100%)',
-            WebkitMaskImage:
-              'linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 48%, rgba(0, 0, 0, 0) 100%)',
-            maskImage:
-              'linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 48%, rgba(0, 0, 0, 0) 100%)',
-            backdropFilter: 'blur(0px) saturate(100%)',
-            WebkitBackdropFilter: 'blur(0px) saturate(100%)',
-          }}
-        />,
-        document.body,
-      )}
-    </>
   );
 });

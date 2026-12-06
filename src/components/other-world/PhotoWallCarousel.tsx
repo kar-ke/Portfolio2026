@@ -12,7 +12,7 @@ import {
   getPhotoWallNote,
   PHOTO_WALL_CONFIG,
   PHOTO_WALL_IMAGES,
-} from '../../config/hobbies';
+} from '../home/PhotoWall';
 import {
   getOptimizedImageEntry,
   type OptimizedImageEntry,

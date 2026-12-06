@@ -7,18 +7,22 @@ import path from 'node:path';
 import sharp from 'sharp';
 import {
   ABOUT_STORY_PARAGRAPHS,
+  getFullAboutText,
+  getTldrAboutText,
+} from '../components/home/About';
+import {
   DAILY_TOOL_STACK,
   EDUCATION_ITEMS,
   EXPERIENCE_ROLES,
   EXPERIENCE_SKILLS,
-  getFullAboutText,
-  getTldrAboutText,
+} from '../components/home/Experience';
+import {
+  HERO_COPY,
   HERO_PORTRAIT_SRC,
   MULTILINGUAL_GREETINGS,
-  NAV_LINKS,
-  PORTFOLIO_COPY,
-  SELECTED_WORK_PROJECTS,
-} from '../config/portfolio';
+} from '../components/home/Hero';
+import { SELECTED_WORK_PROJECTS } from '../components/home/SelectedWork';
+import { NAV_LINKS, PORTFOLIO_COPY } from '../config/portfolio';
 import { IMAGE_MANIFEST } from '../generated/imageManifest';
 import {
   isAssetDecoded,
@@ -55,6 +59,13 @@ import {
   POLAROID_DEFAULTS,
 } from './polaroidPhysics';
 import {
+  computeFloatingCardTransform,
+  computeOrbitOffset,
+  computePlaygroundScrollProgress,
+  computeSecondaryCardReveal,
+  type PlaygroundHeroAnchorSpec,
+} from './playgroundMotion';
+import {
   evaluateFigmaTimeline,
   getSayHiHoverPoint,
   TIMELINE_SEGMENTS,
@@ -69,7 +80,7 @@ import {
   PHOTO_WALL_CONFIG,
   PHOTO_WALL_IMAGES,
   PHOTO_WALL_NOTES,
-} from '../config/hobbies';
+} from '../components/home/PhotoWall';
 import {
   computeAboutCardStageFrame,
   computeOtherWorldScrollProgress,
@@ -105,7 +116,6 @@ import {
   getRoutePath,
   getSectionScrollOffsetPx,
   isCaseStudyRoute,
-  isCmsRoute,
   PAGE_TRANSITION_TIMING,
   parseAppRouteFromLocation,
   parseRouteFromLocation,
@@ -113,14 +123,6 @@ import {
   resolveAboutNavAction,
   SELECTED_WORK_SCROLL_OFFSET_PX,
 } from './pageTransition';
-import {
-  CMS_LONG_PRESS_DURATION_MS,
-  CMS_LONG_PRESS_MAX_BLUR_VH,
-  CMS_ROUTE_PATH,
-  computeLongPressBlurHeightVh,
-  computeLongPressProgress,
-  shouldCancelLongPress,
-} from './cmsTrigger';
 import {
   derivePhotoWallHoverFilename,
   derivePhotoWallThumbFilename,
@@ -131,14 +133,6 @@ import {
   PHOTO_WALL_THUMB_PX,
   syncPhotoWallDualCopiesOnDisk,
 } from '../server/photoWallProcessor';
-import {
-  aggregateAnalyticsReport,
-  classifyReferrerSource,
-  detectDeviceCategory,
-  resolveCountryFromHeadersOrTimezone,
-  sanitizePagePath,
-  type StoredAnalyticsEvent,
-} from '../server/cmsAnalytics';
 import {
   computeSnakeTickMs,
   createInitialSnakeState,
@@ -219,7 +213,7 @@ test('MULTILINGUAL_GREETINGS, NAV_LINKS, and contact details match requested con
   );
   assert.equal(NAV_LINKS.find((l) => l.id === 'about')?.href, '#other-world');
   assert.equal(PORTFOLIO_COPY.brandName, 'Karke');
-  assert.equal(PORTFOLIO_COPY.nameHeading, 'I am Karthikeyan');
+  assert.equal(HERO_COPY.nameHeading, 'I am Karthikeyan');
   assert.equal(PORTFOLIO_COPY.contactEmail, 'karthikramesh.work@gmail.com');
   assert.equal(PORTFOLIO_COPY.linkedinUrl, 'https://www.linkedin.com/in/karke');
   assert.equal(PORTFOLIO_COPY.behanceUrl, 'https://www.behance.net/karthikeyan_ramesh');
@@ -510,11 +504,8 @@ test('SELECTED_WORK_PROJECTS provides 4 authentic projects with complete case st
     assert.ok(project.highlightBadge.length > 5);
     assert.equal(project.badges.length, 2);
     assert.ok(project.ctaLabel.length > 0);
-    assert.ok(project.eyebrow.length > 0);
-    assert.ok(project.subtitle.length > 10);
-    assert.ok(project.team.length > 3);
-    assert.ok(project.caseStudyPoints.length >= 3);
-    assert.ok(project.deliverables.length >= 2);
+    assert.ok(project.thumbnailSrc.length > 0);
+    assert.ok(project.thumbnailAlt.length > 10);
   }
 });
 
@@ -1384,28 +1375,6 @@ test('Photo Wall runs slower with non-alternating directions, interspersed empty
   assert.ok(WATER_BUBBLE_AUDIO_CONFIG.minTriggerIntervalMs >= 40);
 });
 
-test('Dashboard route and navbar Karke long-press gesture work cleanly', () => {
-  // Dedicated /cms route parsing keeps top-level portfolio nav clean
-  assert.equal(parseAppRouteFromLocation('/cms'), 'cms');
-  assert.equal(parseAppRouteFromLocation('/CMS/'), 'cms');
-  assert.equal(getRoutePath('cms'), CMS_ROUTE_PATH);
-  assert.equal(isCmsRoute('cms'), true);
-  assert.equal(isCmsRoute('work'), false);
-
-  // Navbar long-press cancels on drift > 10px, clamps fill progress, and grows bottom linear blur to 5vh
-  assert.equal(CMS_LONG_PRESS_DURATION_MS, 650);
-  assert.equal(CMS_LONG_PRESS_MAX_BLUR_VH, 5);
-  assert.equal(shouldCancelLongPress(100, 40, 104, 43), false);
-  assert.equal(shouldCancelLongPress(100, 40, 118, 40), true);
-  assert.equal(computeLongPressProgress(0), 0);
-  assert.equal(computeLongPressProgress(CMS_LONG_PRESS_DURATION_MS / 2), 0.5);
-  assert.equal(computeLongPressProgress(CMS_LONG_PRESS_DURATION_MS * 2), 1);
-  assert.equal(computeLongPressBlurHeightVh(0), 0);
-  assert.equal(computeLongPressBlurHeightVh(0.5), 2.5);
-  assert.equal(computeLongPressBlurHeightVh(1), 5);
-  assert.equal(computeLongPressBlurHeightVh(1.4), 5);
-});
-
 test('Hosting readiness: every referenced portfolio & manifest asset exists on disk and static configs are valid', () => {
   const publicDir = path.resolve(process.cwd(), 'public');
   const assertPublicFileExists = (urlPath: string) => {
@@ -1487,105 +1456,6 @@ test('Hosting readiness: every referenced portfolio & manifest asset exists on d
     fs.existsSync(path.resolve(process.cwd(), 'netlify.toml')),
     'netlify.toml must exist for Netlify deployments',
   );
-});
-
-test('CMS website analytics classifies sources, geography, devices, and aggregates KPIs + timeseries cleanly', () => {
-  // Path sanitization excludes /cms & /api while preserving public portfolio routes
-  assert.equal(sanitizePagePath('/'), '/');
-  assert.equal(sanitizePagePath('/work/getset11/'), '/work/getset11');
-  assert.equal(sanitizePagePath('/cms'), null);
-  assert.equal(sanitizePagePath('/api/cms/auth/login'), null);
-
-  // Source classification maps major referrers and UTM overrides
-  assert.equal(classifyReferrerSource('', null, 'karke.design'), 'Direct');
-  assert.equal(classifyReferrerSource('https://www.linkedin.com/in/karke', null, 'karke.design'), 'LinkedIn');
-  assert.equal(classifyReferrerSource('https://www.behance.net/gallery/123', null, 'karke.design'), 'Behance');
-  assert.equal(classifyReferrerSource('https://github.com/kar-ke', null, 'karke.design'), 'GitHub');
-  assert.equal(classifyReferrerSource('', 'whatsapp', 'karke.design'), 'WhatsApp');
-
-  // Geography prefers CDN geo headers and falls back cleanly to timezone
-  assert.deepEqual(
-    resolveCountryFromHeadersOrTimezone({ 'x-vercel-ip-country': 'IN' }, 'America/New_York'),
-    { countryCode: 'IN', country: 'India' },
-  );
-  assert.deepEqual(
-    resolveCountryFromHeadersOrTimezone({}, 'America/Los_Angeles'),
-    { countryCode: 'US', country: 'United States' },
-  );
-
-  // Device detection
-  assert.equal(detectDeviceCategory('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile', 390), 'Mobile');
-  assert.equal(detectDeviceCategory('Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)', 820), 'Tablet');
-  assert.equal(detectDeviceCategory('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 1440), 'Desktop');
-
-  // Aggregation computes live visitors, unique visitors, page views, bounce rate, avg session time, chart & breakdowns
-  const nowMs = Date.parse('2026-12-01T15:30:00.000Z');
-  const events: StoredAnalyticsEvent[] = [
-    // Session 1 (active live visitor, 2 pages, 90s -> non-bounce)
-    {
-      id: 'e1',
-      type: 'pageview',
-      ts: nowMs - 120_000,
-      visitorId: 'v_alpha1',
-      sessionId: 's_alpha1',
-      path: '/',
-      source: 'LinkedIn',
-      country: 'India',
-      countryCode: 'IN',
-      device: 'Desktop',
-      durationSec: 0,
-    },
-    {
-      id: 'e2',
-      type: 'pageview',
-      ts: nowMs - 30_000,
-      visitorId: 'v_alpha1',
-      sessionId: 's_alpha1',
-      path: '/work/getset11',
-      source: 'LinkedIn',
-      country: 'India',
-      countryCode: 'IN',
-      device: 'Desktop',
-      durationSec: 90,
-    },
-    // Session 2 (yesterday, 1 page, 0s -> bounce)
-    {
-      id: 'e3',
-      type: 'pageview',
-      ts: Date.parse('2026-11-30T10:00:00.000Z'),
-      visitorId: 'v_beta22',
-      sessionId: 's_beta22',
-      path: '/',
-      source: 'Direct',
-      country: 'United States',
-      countryCode: 'US',
-      device: 'Mobile',
-      durationSec: 0,
-    },
-  ];
-
-  const report = aggregateAnalyticsReport(events, '2026-11-30', '2026-12-01', nowMs);
-  assert.equal(report.granularity, 'day');
-  assert.equal(report.liveVisitors, 1);
-  assert.equal(report.uniqueVisitors, 2);
-  assert.equal(report.totalPageViews, 3);
-  assert.equal(report.bounceRate, 50);
-  assert.equal(report.avgSessionDurationSec, 45);
-  assert.equal(report.timeseries.length, 2);
-  assert.equal(report.timeseries[0].pageViews, 1);
-  assert.equal(report.timeseries[1].pageViews, 2);
-  assert.equal(report.sources.length, 2);
-  assert.equal(report.pages[0].label, '/');
-  assert.equal(report.pages[0].count, 2);
-  assert.equal(report.geography.length, 2);
-  assert.equal(report.devices.length, 2);
-
-  // Single-day filter switches cleanly to 24 hourly buckets
-  const todayReport = aggregateAnalyticsReport(events, '2026-12-01', '2026-12-01', nowMs);
-  assert.equal(todayReport.granularity, 'hour');
-  assert.equal(todayReport.timeseries.length, 24);
-  assert.equal(todayReport.totalPageViews, 2);
-  assert.equal(todayReport.uniqueVisitors, 1);
 });
 
 test('Footer Tetris game starts from resting T-tetromino and handles movement, wall-kick rotation, ghost drop, line clearing, and top-out reset', () => {
@@ -1804,7 +1674,98 @@ test('Photo Wall dual-copy processor creates <=48 KB WebP thumbs + HD AVIF hover
   }
 });
 
+test('Playground motion: orbiting hero cards glide into exact 4-column grid slots on scroll', () => {
+  assert.equal(computePlaygroundScrollProgress(0, 640), 0);
+  assert.equal(computePlaygroundScrollProgress(320, 640), 0.5);
+  assert.equal(computePlaygroundScrollProgress(900, 640), 1);
+  assert.equal(computePlaygroundScrollProgress(-40, 640), 0);
 
+  const spec: PlaygroundHeroAnchorSpec = {
+    xPct: 0.18,
+    yPct: 0.24,
+    heroWidthPx: 146,
+    tiltDeg: -7,
+    orbitRx: 14,
+    orbitRy: 10,
+    orbitSpeed: 0.6,
+    orbitPhase: 0.4,
+    staggerStart: 0.0,
+    staggerEnd: 0.72,
+    arcX: -24,
+    heroLayer: 'front',
+  };
 
+  const heroRect = { left: 0, top: 0, width: 1440, height: 820 };
+  const slotRect = { left: 64, top: 1040, width: 310, height: 465 };
 
+  // Orbit oscillates over elapsed time
+  const orbitA = computeOrbitOffset(spec, 0);
+  const orbitB = computeOrbitOffset(spec, 2.5);
+  assert.notEqual(orbitA.orbitX, orbitB.orbitX);
+  assert.notEqual(orbitA.orbitY, orbitB.orbitY);
 
+  // At scrollY = 0, card is positioned near hero anchor, scaled down, tilted, and unsettled
+  const heroFrame = computeFloatingCardTransform({
+    rawProgress: 0,
+    elapsedSec: 1,
+    spec,
+    heroRect,
+    slotRect,
+    reducedMotion: false,
+  });
+  assert.equal(heroFrame.isSettled, false);
+  assert.ok(heroFrame.scale < 0.6, `Expected hero scale < 0.6, got ${heroFrame.scale}`);
+  assert.ok(heroFrame.translateY < -700, `Expected upward translation into hero, got ${heroFrame.translateY}`);
+  assert.ok(Math.abs(heroFrame.rotateDeg) > 4, `Expected visible editorial tilt, got ${heroFrame.rotateDeg}`);
+
+  // Mid-flight card moves closer to slot, grows toward 1, and flattens tilt
+  const midFrame = computeFloatingCardTransform({
+    rawProgress: 0.36,
+    elapsedSec: 1,
+    spec,
+    heroRect,
+    slotRect,
+    reducedMotion: false,
+  });
+  assert.equal(midFrame.isSettled, false);
+  assert.ok(midFrame.scale > heroFrame.scale && midFrame.scale < 1);
+  assert.ok(midFrame.translateY > heroFrame.translateY && midFrame.translateY < 0);
+
+  // At or past staggerEnd, card snaps cleanly into its exact masonry slot
+  const settledFrame = computeFloatingCardTransform({
+    rawProgress: 0.75,
+    elapsedSec: 1,
+    spec,
+    heroRect,
+    slotRect,
+    reducedMotion: false,
+  });
+  assert.equal(settledFrame.isSettled, true);
+  assert.equal(settledFrame.translateX, 0);
+  assert.equal(settledFrame.translateY, 0);
+  assert.equal(settledFrame.scale, 1);
+  assert.equal(settledFrame.rotateDeg, 0);
+
+  // Reduced motion immediately settles into grid with zero transform
+  const reducedFrame = computeFloatingCardTransform({
+    rawProgress: 0,
+    elapsedSec: 1,
+    spec,
+    heroRect,
+    slotRect,
+    reducedMotion: true,
+  });
+  assert.equal(reducedFrame.isSettled, true);
+  assert.equal(reducedFrame.translateY, 0);
+  assert.equal(reducedFrame.scale, 1);
+
+  // Secondary cards reveal smoothly into fold 2 and stay fully visible with reduced motion
+  const revealStart = computeSecondaryCardReveal(0, false);
+  const revealEnd = computeSecondaryCardReveal(1, false);
+  const revealReduced = computeSecondaryCardReveal(0, true);
+  assert.ok(revealStart.opacity < revealEnd.opacity);
+  assert.equal(revealEnd.opacity, 1);
+  assert.equal(revealEnd.translateY, 0);
+  assert.equal(revealReduced.opacity, 1);
+  assert.equal(revealReduced.translateY, 0);
+});

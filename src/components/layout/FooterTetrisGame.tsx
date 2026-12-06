@@ -778,7 +778,7 @@ export const FooterTetrisGame = memo(function FooterTetrisGame() {
       {/* Minimal whisper-quiet corner HUD — invisible at rest, crisp live score when active */}
       {hud.status !== 'ready' && (
         <div className="pointer-events-none absolute top-4 right-5 flex items-center gap-3">
-          <div className="font-mono text-[11.5px] tabular-nums text-white/45 flex items-center gap-2.5">
+          <div className="font-mono text-label tabular-nums text-white/45 flex items-center gap-2.5">
             <span data-testid="tetris-score">
               Score{' '}
               <span className="text-white/85">
@@ -838,21 +838,21 @@ export const FooterTetrisGame = memo(function FooterTetrisGame() {
       {/* Paused Overlay */}
       {hud.status === 'paused' && (
         <div className="absolute inset-0 bg-[#090D18]/72 flex flex-col items-center justify-center gap-3 px-4 text-center">
-          <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-white/65">
+          <p className="font-mono text-label uppercase text-white/65">
             Paused
           </p>
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={togglePause}
-              className="inline-flex items-center justify-center h-9 px-5 rounded-full bg-white/[0.14] hover:bg-white/[0.22] border border-white/[0.22] text-white text-[12.5px] font-medium transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center h-9 px-5 rounded-full bg-white/[0.14] hover:bg-white/[0.22] border border-white/[0.22] text-white text-label font-medium transition-colors cursor-pointer"
             >
               Resume
             </button>
             <button
               type="button"
               onClick={resetToReady}
-              className="inline-flex items-center justify-center h-9 px-4 rounded-full border border-white/[0.14] hover:border-white/[0.28] text-white/75 hover:text-white text-[12.5px] font-medium transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center h-9 px-4 rounded-full border border-white/[0.14] hover:border-white/[0.28] text-white/75 hover:text-white text-label font-medium transition-colors cursor-pointer"
             >
               Reset
             </button>

@@ -341,7 +341,7 @@ export const CvPrinterCanvas = memo(function CvPrinterCanvas({
                 {/* Left matte dark graphite monogram badge (KR) matching reference */}
                 <span
                   aria-hidden="true"
-                  className="inline-flex shrink-0 items-center justify-center h-[22px] sm:h-[24px] min-w-[34px] sm:min-w-[38px] rounded-[6px] bg-gradient-to-b from-[#3E4046] via-[#313339] to-[#24262B] px-2 text-[10.5px] sm:text-[11px] font-bold tracking-[0.03em] text-white leading-none shadow-[inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-1.5px_2px_rgba(0,0,0,0.45),0_1px_2px_rgba(0,0,0,0.24)]"
+                  className="inline-flex shrink-0 items-center justify-center h-[22px] sm:h-[24px] min-w-[34px] sm:min-w-[38px] rounded-[6px] bg-gradient-to-b from-[#3E4046] via-[#313339] to-[#24262B] px-2 text-[10.5px] sm:text-label font-bold text-white leading-none shadow-[inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-1.5px_2px_rgba(0,0,0,0.45),0_1px_2px_rgba(0,0,0,0.24)]"
                 >
                   KR
                 </span>
@@ -554,7 +554,7 @@ export const CvPrinterCanvas = memo(function CvPrinterCanvas({
           role="status"
           aria-live="polite"
           data-testid="cv-printer-status"
-          className="text-left text-[13px] sm:text-[13.5px] font-normal tracking-[-0.008em] text-[#3A3A3C]"
+          className="text-left text-s font-normal text-[#3A3A3C]"
         >
           <span>{frame.statusMessage}</span>
           {frame.showGrabLink && (

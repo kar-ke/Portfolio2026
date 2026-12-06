@@ -74,7 +74,7 @@ export const BottomRouteNav = memo(function BottomRouteNav({
               data-active={isActive ? 'true' : 'false'}
               className={[
                 'relative inline-flex items-center justify-center h-[36px] px-4 sm:px-5 rounded-full',
-                'text-[13px] sm:text-[13.5px] font-semibold tracking-[-0.01em] whitespace-nowrap cursor-pointer',
+                'text-s font-semibold whitespace-nowrap cursor-pointer',
                 'transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0066CC]',
                 isActive ? 'text-white' : 'text-[#3A3A3C] hover:text-[#111111]',
               ].join(' ')}

@@ -1,14 +1,101 @@
 import { memo, useCallback } from 'react';
-import {
-  SELECTED_WORK_PROJECTS,
-  type SelectedWorkProject,
-} from '../../config/portfolio';
 import { preloadImageAsset } from '../../utils/imagePreloader';
 import { TransitionReveal } from '../transition/TransitionReveal';
-import { PixelWipeButton } from './PixelWipeButton';
-import { ProjectThumbnailFrame } from './ProjectThumbnails';
+import { PixelWipeButton } from '../work/PixelWipeButton';
+import { ProjectThumbnailFrame } from '../work/ProjectThumbnails';
 
-interface SelectedWorkSectionProps {
+export type ProjectThumbnailVariant =
+  | 'getset11'
+  | 'sciflare'
+  | 'invictus11'
+  | 'deductiveclouds';
+
+export interface SelectedWorkProject {
+  readonly id: string;
+  readonly company: string;
+  readonly displayName: string;
+  readonly brandMonogram: string;
+  readonly brandBgClass: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly highlightBadge: string;
+  readonly badges: readonly [string, string];
+  readonly ctaLabel: string;
+  readonly thumbnailVariant: ProjectThumbnailVariant;
+  readonly thumbnailSrc: string;
+  readonly thumbnailAlt: string;
+  readonly iconSrc?: string;
+}
+
+export const SELECTED_WORK_PROJECTS: readonly SelectedWorkProject[] = [
+  {
+    id: 'getset11',
+    company: 'AISLEMATE',
+    displayName: 'Aislemate',
+    brandMonogram: 'AM',
+    brandBgClass: 'bg-[#111827] text-white',
+    iconSrc: '/assets/aistudio/aislemate_fevicon_8f83cfec.png',
+    title: 'Turning grocery lists into aisle routes & one-tap checkout',
+    summary:
+      'Grounded in research with 60+ shoppers, I designed an in-store companion that eliminates blind aisle hunting and checkout queues—turning any shopping list into a live aisle-by-aisle route, building your bill as you scan, and letting you pay in one tap.',
+    highlightBadge: '60+ Shoppers Researched · 3 End-to-End Flows',
+    badges: ['60+ Shoppers Researched', '3 End-to-End Flows'],
+    ctaLabel: 'View case study',
+    thumbnailVariant: 'getset11',
+    thumbnailSrc: '/assets/aistudio/aislemate_thumbnail_70114150.png',
+    thumbnailAlt: 'Aislemate smart grocery shopping mobile app showcase',
+  },
+  {
+    id: 'sciflare',
+    company: 'SCIFLARE',
+    displayName: 'Sciflare',
+    brandMonogram: 'SF',
+    brandBgClass: 'bg-[#5B47E0] text-white',
+    title: 'Sports API monitoring & white-label fantasy suite',
+    summary:
+      'Redesigned the company brand, website, and positioning while crafting white-label fantasy sports products (Krazy11, Scorecard) across web and mobile. Introduced an API monitoring dashboard that boosted B2B client retention.',
+    highlightBadge: '+20% Client Retention · 4 Inbound Clients',
+    badges: ['+20% Client Retention', '4 Inbound Clients'],
+    ctaLabel: 'View case study',
+    thumbnailVariant: 'sciflare',
+    thumbnailSrc: '/assets/aistudio/img_2_15f535c0.png',
+    thumbnailAlt: 'Selected work project 2 mobile interface showcase',
+  },
+  {
+    id: 'invictus11',
+    company: 'INVICTUS11',
+    displayName: 'Invictus11',
+    brandMonogram: 'I11',
+    brandBgClass: 'bg-[#0F766E] text-white',
+    title: 'Design engineering web app & launch site',
+    summary:
+      'Embedded in the core product team handling both visual design and front-end engineering for the web app and marketing website. Built modular, production-ready interfaces rapidly using Figma MCP and Claude Code.',
+    highlightBadge: 'Design + Front-End Engineering',
+    badges: ['Design + Front-End', 'Figma MCP Workflow'],
+    ctaLabel: 'View case study',
+    thumbnailVariant: 'invictus11',
+    thumbnailSrc: '/assets/aistudio/img_3_0b02b75d.png',
+    thumbnailAlt: 'Selected work project 3 mobile interface showcase',
+  },
+  {
+    id: 'deductiveclouds',
+    company: 'DEDUCTIVECLOUDS',
+    displayName: 'Deductiveclouds',
+    brandMonogram: 'DC',
+    brandBgClass: 'bg-[#1D4ED8] text-white',
+    title: 'Visualizing AI analytics for enterprise teams',
+    summary:
+      'Designed and built the front-end of X-ray, an AI-driven analytics platform in ReactJS. Turned raw CSV model outputs into clear interactive charts and accessible tables across 16+ data-heavy views for faster decisions.',
+    highlightBadge: '16+ Data-Heavy Analytics Views',
+    badges: ['16+ Analytics Views', 'ReactJS & Chart.js'],
+    ctaLabel: 'View case study',
+    thumbnailVariant: 'deductiveclouds',
+    thumbnailSrc: '/assets/aistudio/img_4_1f9fbb52.png',
+    thumbnailAlt: 'Selected work project 4 mobile stamp collection showcase',
+  },
+] as const;
+
+interface SelectedWorkProps {
   projects?: readonly SelectedWorkProject[];
   onOpenCaseStudy: (projectId: string) => void;
 }
@@ -56,10 +143,10 @@ function ProjectCardIcon({
   );
 }
 
-export const SelectedWorkSection = memo(function SelectedWorkSection({
+export const SelectedWork = memo(function SelectedWork({
   projects = SELECTED_WORK_PROJECTS,
   onOpenCaseStudy,
-}: SelectedWorkSectionProps) {
+}: SelectedWorkProps) {
   const warmCaseStudyAsset = useCallback((thumbnailSrc: string) => {
     void preloadImageAsset(thumbnailSrc, {
       priority: 'high',
@@ -79,7 +166,7 @@ export const SelectedWorkSection = memo(function SelectedWorkSection({
           <TransitionReveal index={0} className="mb-12 sm:mb-16 lg:mb-20">
             <h2
               id="selected-work-heading"
-              className="text-[22px] sm:text-[25px] lg:text-[27px] font-bold tracking-[-0.03em] leading-[1.16] text-[#1D1D1F]"
+              className="text-xl lg:text-2xl font-bold text-[#1D1D1F]"
             >
               Selected work
             </h2>
@@ -117,12 +204,12 @@ export const SelectedWorkSection = memo(function SelectedWorkSection({
                       iconSrc={project.iconSrc}
                       company={project.displayName}
                     />
-                    <span className="font-mono text-[13.5px] font-medium tracking-[0.12em] uppercase text-[#66666B] leading-none">
+                    <span className="font-mono text-label font-medium uppercase text-[#66666B] leading-none">
                       {project.company}
                     </span>
                   </div>
 
-                  <h3 className="mt-3.5 font-sans text-[20px] font-semibold tracking-[-0.02em] leading-[1.35] text-[#1D1D1F] [text-wrap:balance] max-w-[30ch]">
+                  <h3 className="mt-3.5 font-sans text-l font-semibold text-[#1D1D1F] [text-wrap:balance] max-w-[30ch]">
                     <button
                       type="button"
                       onClick={() => onOpenCaseStudy(project.id)}
@@ -132,7 +219,7 @@ export const SelectedWorkSection = memo(function SelectedWorkSection({
                     </button>
                   </h3>
 
-                  <p className="mt-2.5 sm:mt-3 font-sans text-[16px] sm:text-[17px] leading-[1.68] tracking-[-0.008em] font-medium text-[#515154] max-w-[48ch]">
+                  <p className="mt-2.5 sm:mt-3 font-sans text-m font-medium text-[#515154] max-w-[48ch]">
                     {project.summary}
                   </p>
 

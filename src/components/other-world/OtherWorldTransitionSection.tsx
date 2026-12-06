@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { OTHER_WORLD_COPY } from '../../config/hobbies';
+import { OTHER_WORLD_COPY } from '../home/PhotoWall';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import {
   type ScrollProgressListener,
@@ -15,7 +15,7 @@ import {
   OTHER_WORLD_AUTO_TIMING,
   type OtherWorldTriggerStep,
 } from '../../utils/otherWorldTimeline';
-import { AboutSection } from '../about/AboutSection';
+import { About } from '../home/About';
 import { OtherWorldDeskSvg } from './OtherWorldDeskSvg';
 import { PhotoWallCarousel } from './PhotoWallCarousel';
 
@@ -741,7 +741,7 @@ export const OtherWorldTransitionSection = memo(
               staticMode
             />
             <div className="relative z-20 w-full pointer-events-none">
-              <AboutSection
+              <About
                 sectionId="other-world-about"
                 variant="frosted-overlay"
               />
@@ -813,7 +813,7 @@ export const OtherWorldTransitionSection = memo(
               visibility: 'hidden',
             }}
           >
-            <AboutSection
+            <About
               sectionId="other-world-about"
               variant="frosted-overlay"
             />

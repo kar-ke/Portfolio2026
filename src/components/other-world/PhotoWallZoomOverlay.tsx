@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { PHOTO_WALL_CONFIG } from '../../config/hobbies';
+import { PHOTO_WALL_CONFIG } from '../home/PhotoWall';
 import type { OptimizedImageEntry } from '../../generated/imageManifest';
 import {
   computePhotoZoomCursorTarget,

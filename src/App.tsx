@@ -12,28 +12,21 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ExperienceSection } from './components/experience/ExperienceSection';
-import { HeroSection } from './components/hero/HeroSection';
+import { PHOTO_WALL_IMAGES } from './components/home/PhotoWall';
+import { SELECTED_WORK_PROJECTS } from './components/home/SelectedWork';
 import { DynamicNavbar } from './components/layout/DynamicNavbar';
 import { CvSideDrawer } from './components/layout/CvSideDrawer';
 import { FloatingCvPeek } from './components/layout/FloatingCvPeek';
 import { SiteFooter } from './components/layout/SiteFooter';
-import { OtherWorldTransitionSection } from './components/other-world/OtherWorldTransitionSection';
-import { CmsDashboard } from './components/cms/CmsDashboard';
-import { CaseStudyPage } from './components/pages/CaseStudyPage';
-import { WorkflowPage } from './components/pages/WorkflowPage';
 import { EdgeRouteArrows } from './components/transition/EdgeRouteArrows';
 import {
   PageTransitionStage,
   type ActiveTransitionState,
 } from './components/transition/PageTransitionStage';
-import { SelectedWorkSection } from './components/work/SelectedWorkSection';
-import { PHOTO_WALL_IMAGES } from './config/hobbies';
-import {
-  PORTFOLIO_COPY,
-  SELECTED_WORK_PROJECTS,
-  type NavLinkItem,
-} from './config/portfolio';
+import { PORTFOLIO_COPY, type NavLinkItem } from './config/portfolio';
+import { CASE_STUDY_SLUGS, getCaseStudyEntry } from './pages/case-studies';
+import { Home } from './pages/Home';
+import { Playground } from './pages/Playground';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { scheduleIdleImagePreload } from './utils/imagePreloader';
@@ -44,19 +37,17 @@ import {
   getRoutePath,
   getSectionScrollOffsetPx,
   isCaseStudyRoute,
-  isCmsRoute,
   PAGE_TRANSITION_TIMING,
   parseAppRouteFromLocation,
   resolveAboutNavAction,
   type AppRouteId,
   type PortfolioRouteId,
 } from './utils/pageTransition';
-import { sendPortfolioAnalyticsEvent } from './utils/portfolioAnalytics';
 
 // Loaded on demand when the visitor opens the contact modal
 const ContactSheet = lazy(() => import('./components/layout/ContactSheet'));
 
-const VALID_PROJECT_IDS = SELECTED_WORK_PROJECTS.map((p) => p.id);
+const VALID_PROJECT_IDS = CASE_STUDY_SLUGS;
 
 export default function App() {
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -106,9 +97,9 @@ export default function App() {
     transitionTimersRef.current = [];
   }, []);
 
-  // Pause inertial wheel capture whenever any modal/dialog, CMS page, or page transition is active
+  // Pause inertial wheel capture whenever any modal/dialog or page transition is active
   const smoothScroll = useSmoothScroll(
-    isCmsRoute(currentRoute) || contactOpen || cvDrawerOpen || transition !== null,
+    contactOpen || cvDrawerOpen || transition !== null,
   );
 
   const showNotice = useCallback((message: string) => {
@@ -124,7 +115,6 @@ export default function App() {
 
   // Silently preload & GPU-decode below-the-fold work thumbnails, CV sheet, and all 40 photo wall tiles during idle time
   useEffect(() => {
-    if (isCmsRoute(currentRoute)) return;
     return scheduleIdleImagePreload([
       ...SELECTED_WORK_PROJECTS.map((project) => ({
         sourceUrl: project.thumbnailSrc,
@@ -140,38 +130,7 @@ export default function App() {
         format: 'thumb' as const,
       })),
     ]);
-  }, [currentRoute]);
-
-  // First-party portfolio visitor analytics (tracks public portfolio pages only; skips /cms)
-  useEffect(() => {
-    if (isCmsRoute(currentRoute)) return;
-    const pagePath = getRoutePath(currentRoute);
-    sendPortfolioAnalyticsEvent('pageview', pagePath);
-
-    const heartbeatId = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        sendPortfolioAnalyticsEvent('heartbeat', pagePath);
-      }
-    }, 25_000);
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') {
-        sendPortfolioAnalyticsEvent('heartbeat', pagePath);
-      }
-    };
-    const handlePageHide = () => {
-      sendPortfolioAnalyticsEvent('heartbeat', pagePath);
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('pagehide', handlePageHide);
-
-    return () => {
-      window.clearInterval(heartbeatId);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('pagehide', handlePageHide);
-    };
-  }, [currentRoute]);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -342,10 +301,6 @@ export default function App() {
     [navigateToRoute],
   );
 
-  const handleOpenCms = useCallback(() => {
-    navigateToRoute('cms');
-  }, [navigateToRoute]);
-
   const handleSelectNavLink = useCallback(
     (item: NavLinkItem) => {
       if (item.id === 'work') {
@@ -418,18 +373,15 @@ export default function App() {
       : currentRoute;
 
   const isViewingCaseStudy = isCaseStudyRoute(displayedAppRoute);
-  const isViewingCms = isCmsRoute(displayedAppRoute);
-  const topLevelNavRoute: PortfolioRouteId =
-    isCaseStudyRoute(displayedAppRoute) || isCmsRoute(displayedAppRoute)
-      ? 'work'
-      : displayedAppRoute;
+  const topLevelNavRoute: PortfolioRouteId = isCaseStudyRoute(displayedAppRoute)
+    ? 'work'
+    : displayedAppRoute;
 
-  // Hide global top/bottom nav & edge arrows on case study and CMS pages
+  // Hide global top/bottom nav & edge arrows on case study pages
   const hideGlobalChrome =
     isViewingCaseStudy ||
-    isViewingCms ||
     (transition !== null &&
-      (isCaseStudyRoute(transition.toRoute) || isCmsRoute(transition.toRoute)) &&
+      isCaseStudyRoute(transition.toRoute) &&
       transition.phase === 'zoom-in');
 
   const renderFooter = useCallback(
@@ -439,25 +391,14 @@ export default function App() {
 
   const renderPage = useCallback(
     (route: AppRouteId) => {
-      if (isCmsRoute(route)) {
-        return (
-          <CmsDashboard
-            onBackToPortfolio={() => navigateToRoute('work')}
-          />
-        );
-      }
-
       const caseStudyId = extractCaseStudyId(route);
       if (caseStudyId) {
-        const project =
-          SELECTED_WORK_PROJECTS.find((p) => p.id === caseStudyId) ??
-          SELECTED_WORK_PROJECTS[0];
+        const { Component: CaseStudyComponent } = getCaseStudyEntry(caseStudyId);
         return (
-          <CaseStudyPage
-            project={project}
-            allProjects={SELECTED_WORK_PROJECTS}
+          <CaseStudyComponent
             onBackToWork={() => navigateToRoute('work', { targetSectionId: 'work' })}
             onOpenNextProject={handleOpenCaseStudy}
+            onScrollToY={smoothScroll.scrollToY}
           />
         );
       }
@@ -465,9 +406,11 @@ export default function App() {
       if (route === 'workflow') {
         return (
           <>
-            <WorkflowPage
+            <Playground
               onSayHi={handleOpenContact}
               onGoToWork={() => navigateToRoute('work')}
+              subscribeScrollProgress={smoothScroll.subscribe}
+              scrollToY={smoothScroll.scrollToY}
             />
             {renderFooter()}
           </>
@@ -475,39 +418,19 @@ export default function App() {
       }
 
       return (
-        <>
-          <HeroSection
-            onSayHi={handleOpenContact}
-            onResumeClick={handleResumeClick}
-          />
-
-          <div
-            aria-hidden="true"
-            data-testid="hero-work-divider"
-            className="w-full max-w-[1140px] mx-auto px-6 sm:px-10 lg:px-12"
-          >
-            <div className="h-px w-full bg-black/[0.07]" />
-          </div>
-
-          <SelectedWorkSection
-            projects={SELECTED_WORK_PROJECTS}
-            onOpenCaseStudy={handleOpenCaseStudy}
-          />
-
-          <OtherWorldTransitionSection
-            subscribeScrollProgress={smoothScroll.subscribe}
-            scrollToY={smoothScroll.scrollToY}
-            jumpToY={smoothScroll.jumpToY}
-            notifyScrollIntent={smoothScroll.notifyScrollIntent}
-            autoZoomRequestId={transition === null ? aboutZoomRequestId : null}
-            onConsumeAutoZoomRequest={consumeOtherWorldAutoZoom}
-            releaseLockSeq={releaseOtherWorldLockSeq}
-          />
-
-          <ExperienceSection />
-
-          {renderFooter()}
-        </>
+        <Home
+          onSayHi={handleOpenContact}
+          onResumeClick={handleResumeClick}
+          onOpenCaseStudy={handleOpenCaseStudy}
+          onCopyNotice={showNotice}
+          subscribeScrollProgress={smoothScroll.subscribe}
+          scrollToY={smoothScroll.scrollToY}
+          jumpToY={smoothScroll.jumpToY}
+          notifyScrollIntent={smoothScroll.notifyScrollIntent}
+          autoZoomRequestId={transition === null ? aboutZoomRequestId : null}
+          onConsumeAutoZoomRequest={consumeOtherWorldAutoZoom}
+          releaseLockSeq={releaseOtherWorldLockSeq}
+        />
       );
     },
     [
@@ -519,6 +442,7 @@ export default function App() {
       navigateToRoute,
       releaseOtherWorldLockSeq,
       renderFooter,
+      showNotice,
       smoothScroll.jumpToY,
       smoothScroll.notifyScrollIntent,
       smoothScroll.scrollToY,
@@ -541,7 +465,6 @@ export default function App() {
           onSelectNavLink={handleSelectNavLink}
           onOpenContact={handleOpenContact}
           onBrandClick={handleBrandClick}
-          onOpenCms={handleOpenCms}
           subscribeScrollProgress={smoothScroll.subscribe}
         />
       )}
@@ -592,7 +515,7 @@ export default function App() {
         className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-4"
       >
         {notice && (
-          <div className="pointer-events-auto rounded-full bg-[#1D1D1F]/92 backdrop-blur-md text-white text-[13px] font-medium px-4 py-2.5 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.28)] animate-sheet-reveal">
+          <div className="pointer-events-auto rounded-full bg-[#1D1D1F]/92 backdrop-blur-md text-white text-s font-medium px-4 py-2.5 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.28)] animate-sheet-reveal">
             {notice}
           </div>
         )}
