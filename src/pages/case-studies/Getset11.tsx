@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { CaseStudyNextFooter } from '../../components/case-study/CaseStudyNextFooter';
 import {
   CaseStudySidebarNav,
@@ -6,6 +6,7 @@ import {
 } from '../../components/case-study/CaseStudySidebarNav';
 import { ImagePlaceholder } from '../../components/case-study/ImagePlaceholder';
 import { TransitionReveal } from '../../components/transition/TransitionReveal';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
 export interface Getset11Props {
   onBackToWork: () => void;
@@ -27,42 +28,143 @@ const TOC_SECTIONS: readonly TocSectionItem[] = [
 
 const CASUAL_RESEARCH_PHOTOS = [
   {
-    label: '460 × 500',
-    ariaLabel: 'Casual research photo 1 of 3',
-    sizeClass:
-      'aspect-[0.92] h-[200px] sm:h-auto sm:flex-[0.92_1_0%] lg:flex-none lg:h-[108px]',
+    src: '/assets/aistudio/aislemate_casual_research_1.png',
+    alt: 'Casual research session photo 1 of 3',
+    frameClass: 'sm:min-w-0 sm:flex-[0.9192_1_12px] lg:flex-none',
+    imgClass: 'aspect-[239/260] h-[200px] sm:w-full sm:h-auto lg:w-auto lg:h-[108px]',
+    stackClass: 'research-stack-item-1',
   },
   {
-    label: '530 × 500',
-    ariaLabel: 'Casual research photo 2 of 3',
-    sizeClass:
-      'aspect-[1.06] h-[200px] sm:h-auto sm:flex-[1.06_1_0%] lg:flex-none lg:h-[108px]',
+    src: '/assets/aistudio/aislemate_casual_research_2.png',
+    alt: 'Casual research session photo 2 of 3',
+    frameClass: 'sm:min-w-0 sm:flex-[1.0654_1_12px] lg:flex-none',
+    imgClass: 'aspect-[277/260] h-[200px] sm:w-full sm:h-auto lg:w-auto lg:h-[108px]',
+    stackClass: 'research-stack-item-2',
   },
   {
-    label: '890 × 500',
-    ariaLabel: 'Casual research photo 3 of 3',
-    sizeClass:
-      'aspect-[1.78] h-[200px] sm:h-auto sm:flex-[1.78_1_0%] lg:flex-none lg:h-[108px]',
+    src: '/assets/aistudio/aislemate_casual_research_3.png',
+    alt: 'Casual research session photo 3 of 3',
+    frameClass: 'sm:min-w-0 sm:flex-[1.7808_1_12px] lg:flex-none',
+    imgClass: 'aspect-[463/260] h-[200px] sm:w-full sm:h-auto lg:w-auto lg:h-[108px]',
+    stackClass: 'research-stack-item-3',
   },
 ] as const;
 
 function CasualResearchPhotos() {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+
+    if (prefersReducedMotion) {
+      el.style.removeProperty('--stack-p1');
+      el.style.removeProperty('--stack-p2');
+      el.style.removeProperty('--stack-p3');
+      return;
+    }
+
+    const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+    const computeTarget = () => {
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const denom = 0.5 * vh + rect.height * 0.5;
+      return denom > 0 ? clamp01((vh - rect.top) / denom) : 1;
+    };
+
+    const applyProgress = (value: number) => {
+      const eased = value * value * (3 - 2 * value);
+      const p1 = clamp01(eased / 0.88);
+      const p2 = clamp01((eased - 0.06) / 0.88);
+      const p3 = clamp01((eased - 0.12) / 0.88);
+      el.style.setProperty('--stack-p1', p1.toFixed(4));
+      el.style.setProperty('--stack-p2', p2.toFixed(4));
+      el.style.setProperty('--stack-p3', p3.toFixed(4));
+    };
+
+    let current = computeTarget();
+    let target = current;
+    let rafId = 0;
+    let lastTime = 0;
+
+    applyProgress(current);
+
+    const tick = (now: number) => {
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 1 / 60;
+      lastTime = now;
+      target = computeTarget();
+      const alpha = 1 - Math.exp(-dt * 18);
+      current += (target - current) * alpha;
+
+      if (Math.abs(target - current) < 0.0005) {
+        current = target;
+        applyProgress(current);
+        rafId = 0;
+        lastTime = 0;
+        return;
+      }
+
+      applyProgress(current);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const schedule = () => {
+      target = computeTarget();
+      if (!rafId) {
+        lastTime = 0;
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const handleResize = () => {
+      target = computeTarget();
+      current = target;
+      applyProgress(current);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+        lastTime = 0;
+      }
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', handleResize);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [prefersReducedMotion]);
+
   return (
-    <div className="mt-6 lg:flex lg:items-center">
-      <div className="-mx-6 px-6 flex items-stretch gap-3 overflow-x-auto snap-x snap-mandatory scroll-pl-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0 sm:overflow-visible sm:snap-none sm:w-full lg:w-auto lg:shrink-0">
+    <div
+      ref={wrapperRef}
+      className="mt-7 sm:mt-12 lg:mt-14 mb-12 sm:mb-16 lg:mb-20 lg:flex lg:items-center"
+    >
+      <div className="-mx-6 px-6 py-3 sm:py-0 flex items-stretch gap-4 overflow-x-auto snap-x snap-mandatory scroll-pl-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0 sm:overflow-visible sm:snap-none sm:w-full lg:w-auto lg:shrink-0">
         {CASUAL_RESEARCH_PHOTOS.map((photo) => (
           <div
-            key={photo.ariaLabel}
-            role="img"
-            aria-label={photo.ariaLabel}
+            key={photo.src}
             className={[
-              'shrink-0 snap-start bg-[#E5E5E7] rounded-[6px] flex items-center justify-center',
-              photo.sizeClass,
+              'shrink-0 snap-start research-liquid-glass-frame',
+              photo.stackClass,
+              photo.frameClass,
             ].join(' ')}
           >
-            <span className="font-mono text-label text-[#6E6E73]">
-              {photo.label}
-            </span>
+            <img
+              src={photo.src}
+              loading="lazy"
+              alt={photo.alt}
+              className={[
+                'block max-w-none sm:max-w-full object-cover research-liquid-glass-media',
+                photo.imgClass,
+              ].join(' ')}
+            />
           </div>
         ))}
       </div>
@@ -82,7 +184,7 @@ function CasualResearchPhotos() {
         <path d="M102 16 L114 24 L103 33" />
       </svg>
 
-      <p className="mt-5 lg:mt-0 lg:flex-1 lg:max-w-[340px] font-handwriting text-[#326ed6] text-[20px] leading-[1.2] text-left">
+      <p className="mt-3 sm:mt-6 lg:mt-0 lg:flex-1 lg:max-w-[340px] font-handwriting text-[#326ed6] text-[15px] font-normal leading-[1.6] text-left">
         People usually open up more in relaxed conversations than in formal interviews. So I kept the setup casual, more like tea, stories, and room to rant than a structured Q&amp;A.
       </p>
     </div>
@@ -136,7 +238,7 @@ export const Getset11 = memo(function Getset11({
                 <dt className="font-mono text-label font-medium uppercase text-[#326ed6]">
                   Role
                 </dt>
-                <dd className="mt-2 flex flex-col items-start text-left text-m font-normal text-[#2C2C2E]">
+                <dd className="mt-2 flex flex-col items-start text-left text-[14px] font-medium text-[#666666]">
                   {'Researcher, UI Designer'.split(', ').map((item) => (
                     <span key={item}>{item}</span>
                   ))}
@@ -146,7 +248,7 @@ export const Getset11 = memo(function Getset11({
                 <dt className="font-mono text-label font-medium uppercase text-[#326ed6]">
                   Timeline
                 </dt>
-                <dd className="mt-2 flex flex-col items-start text-left text-m font-normal text-[#2C2C2E]">
+                <dd className="mt-2 flex flex-col items-start text-left text-[14px] font-medium text-[#666666]">
                   {'4 Weeks'.split(', ').map((item) => (
                     <span key={item}>{item}</span>
                   ))}
@@ -156,7 +258,7 @@ export const Getset11 = memo(function Getset11({
                 <dt className="font-mono text-label font-medium uppercase text-[#326ed6]">
                   Nature
                 </dt>
-                <dd className="mt-2 flex flex-col items-start text-left text-m font-normal text-[#2C2C2E]">
+                <dd className="mt-2 flex flex-col items-start text-left text-[14px] font-medium text-[#666666]">
                   {'Concept Design, Mobile App'.split(', ').map((item) => (
                     <span key={item}>{item}</span>
                   ))}
@@ -166,7 +268,7 @@ export const Getset11 = memo(function Getset11({
                 <dt className="font-mono text-label font-medium uppercase text-[#326ed6]">
                   Methods
                 </dt>
-                <dd className="mt-2 flex flex-col items-start text-left text-m font-normal text-[#2C2C2E]">
+                <dd className="mt-2 flex flex-col items-start text-left text-[14px] font-medium text-[#666666]">
                   {'Surveys, Interviews, Competitor Analysis'.split(', ').map((item) => (
                     <span key={item}>{item}</span>
                   ))}
@@ -308,7 +410,7 @@ export const Getset11 = memo(function Getset11({
                   <p className="text-m font-medium text-[#666666] max-w-[62ch]">
                     Understand shoppers&apos; planning behaviours before entering a supermarket.
                   </p>
-                  <p className="font-handwriting text-[#326ed6] text-[20px] sm:text-[22px] leading-[1.2] -rotate-1 max-w-[28ch] sm:justify-self-end">
+                  <p className="font-handwriting text-[#326ed6] text-[15px] font-normal leading-[1.6] -rotate-1 max-w-[28ch] sm:justify-self-end">
                     do they plan at home, or wing it once inside?
                   </p>
                 </li>
@@ -319,7 +421,7 @@ export const Getset11 = memo(function Getset11({
                   <p className="text-m font-medium text-[#666666] max-w-[62ch]">
                     Identify the biggest pain points during in-store navigation and product discovery.
                   </p>
-                  <p className="font-handwriting text-[#326ed6] text-[20px] sm:text-[22px] leading-[1.2] -rotate-1 max-w-[28ch] sm:justify-self-end">
+                  <p className="font-handwriting text-[#326ed6] text-[15px] font-normal leading-[1.6] -rotate-1 max-w-[28ch] sm:justify-self-end">
                     where exactly do people get stuck or lose time?
                   </p>
                 </li>
@@ -330,7 +432,7 @@ export const Getset11 = memo(function Getset11({
                   <p className="text-m font-medium text-[#666666] max-w-[62ch]">
                     Explore how shoppers manage shopping lists and remember items throughout their trip.
                   </p>
-                  <p className="font-handwriting text-[#326ed6] text-[20px] sm:text-[22px] leading-[1.2] -rotate-1 max-w-[28ch] sm:justify-self-end">
+                  <p className="font-handwriting text-[#326ed6] text-[15px] font-normal leading-[1.6] -rotate-1 max-w-[28ch] sm:justify-self-end">
                     paper, WhatsApp or memory: what actually works?
                   </p>
                 </li>

@@ -51,14 +51,14 @@ export const Deductiveclouds = memo(function Deductiveclouds({
             </p>
             <h1
               data-testid="case-study-title"
-              className="mt-3 text-display font-bold text-[#111111] [text-wrap:balance]"
+              className="mt-3 cs-title [text-wrap:balance]"
             >
               Visualizing AI analytics for enterprise teams
             </h1>
           </TransitionReveal>
 
           <TransitionReveal index={1}>
-            <p className="mt-4 sm:mt-5 text-m font-medium text-[#666666] max-w-[58ch]">
+            <p className="mt-4 sm:mt-5 cs-body max-w-[58ch]">
               Turning raw AI model outputs into scannable enterprise dashboards
             </p>
           </TransitionReveal>
@@ -70,28 +70,28 @@ export const Deductiveclouds = memo(function Deductiveclouds({
               className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-3 gap-7 sm:gap-8"
             >
               <div className="border-t border-[#E5E5EA] pt-4">
-                <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                <dt className="cs-meta-label uppercase">
                   Role
                 </dt>
-                <dd className="mt-2 text-m font-medium text-[#1D1D1F]">
+                <dd className="mt-2 cs-meta-value">
                   UI Developer
                 </dd>
               </div>
 
               <div className="border-t border-[#E5E5EA] pt-4">
-                <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                <dt className="cs-meta-label uppercase">
                   Timeline
                 </dt>
-                <dd className="mt-2 text-m font-medium text-[#1D1D1F]">
+                <dd className="mt-2 cs-meta-value">
                   Feb 2022 – Sep 2023
                 </dd>
               </div>
 
               <div className="border-t border-[#E5E5EA] pt-4">
-                <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                <dt className="cs-meta-label uppercase">
                   Team
                 </dt>
-                <dd className="mt-2 text-m font-medium text-[#1D1D1F]">
+                <dd className="mt-2 cs-meta-value">
                   1 UI Developer, 2 Data Scientists &amp; 3 Engineers
                 </dd>
               </div>
@@ -128,11 +128,11 @@ export const Deductiveclouds = memo(function Deductiveclouds({
             >
               <h2
                 id="case-study-overview-heading"
-                className="text-l sm:text-xl font-bold text-[#111111]"
+                className="cs-h-section"
               >
                 Overview
               </h2>
-              <p className="mt-4 text-m font-medium text-[#666666] max-w-[65ch]">
+              <p className="mt-4 cs-body max-w-[65ch]">
                 Designed and built the front-end of X-ray, an AI-driven analytics platform in ReactJS. Turned raw CSV model outputs into clear interactive charts and accessible tables across 16+ data-heavy views for faster decisions.
               </p>
             </section>
@@ -145,7 +145,7 @@ export const Deductiveclouds = memo(function Deductiveclouds({
           >
             <h2
               id="case-study-contributions-heading"
-              className="text-l sm:text-xl font-bold text-[#111111]"
+              className="cs-h-section"
             >
               Key Contributions
             </h2>
@@ -154,7 +154,7 @@ export const Deductiveclouds = memo(function Deductiveclouds({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   01
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="cs-body max-w-[62ch]">
                   Designed and built 16+ data-intensive interfaces including filterable tables and KPI views for business stakeholders.
                 </p>
               </li>
@@ -162,7 +162,7 @@ export const Deductiveclouds = memo(function Deductiveclouds({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   02
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="cs-body max-w-[62ch]">
                   Converted raw AI CSV outputs into clear, interactive visualizations using Highcharts and Chart.js.
                 </p>
               </li>
@@ -170,7 +170,7 @@ export const Deductiveclouds = memo(function Deductiveclouds({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   03
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="cs-body max-w-[62ch]">
                   Improved scanability and decision speed across complex analytics workflows using HTML, CSS, JavaScript, and ReactJS.
                 </p>
               </li>
@@ -185,20 +185,20 @@ export const Deductiveclouds = memo(function Deductiveclouds({
             <div className="border-t border-[#ECECEE] pt-4">
               <h2
                 id="case-study-deliverables-heading"
-                className="font-mono text-label font-medium uppercase text-[#6E6E73]"
+                className="cs-meta-label uppercase"
               >
                 Deliverables
               </h2>
-              <p className="mt-2.5 text-m font-medium text-[#1D1D1F]">
+              <p className="mt-2.5 cs-meta-value">
                 ReactJS Front-End · Data Visualization · Enterprise UI
               </p>
             </div>
 
             <div className="border-t border-[#ECECEE] pt-4">
-              <h2 className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+              <h2 className="cs-meta-label uppercase">
                 Outcome
               </h2>
-              <p className="mt-2.5 text-m font-medium text-[#1D1D1F]">
+              <p className="mt-2.5 cs-meta-value">
                 16+ Data-Heavy Analytics Views
               </p>
             </div>

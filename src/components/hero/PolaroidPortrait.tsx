@@ -211,7 +211,7 @@ export function PolaroidPortrait({
 
         <figcaption
           style={{ fontFamily: 'var(--font-handwriting)' }}
-          className="absolute inset-x-0 bottom-2.5 sm:bottom-3.5 flex justify-center text-m sm:text-l leading-none text-[#2C2C2E]/85 select-none pointer-events-none"
+          className="absolute inset-x-0 bottom-2.5 sm:bottom-3.5 flex justify-center text-[15px] font-normal leading-[1.6] text-[#2C2C2E]/85 select-none pointer-events-none"
         >
           <span ref={captionRef} className="inline-block">
             {caption}

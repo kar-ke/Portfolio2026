@@ -51,14 +51,14 @@ export const Sciflare = memo(function Sciflare({
             </p>
             <h1
               data-testid="case-study-title"
-              className="mt-3 text-display font-bold text-[#111111] [text-wrap:balance]"
+              className="mt-3 cs-title [text-wrap:balance]"
             >
               Sports API monitoring &amp; white-label fantasy suite
             </h1>
           </TransitionReveal>
 
           <TransitionReveal index={1}>
-            <p className="mt-4 sm:mt-5 text-m font-medium text-[#666666] max-w-[58ch]">
+            <p className="mt-4 sm:mt-5 cs-body max-w-[58ch]">
               Real-time API observability and white-label fantasy experiences
             </p>
           </TransitionReveal>
@@ -70,28 +70,28 @@ export const Sciflare = memo(function Sciflare({
               className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-3 gap-7 sm:gap-8"
             >
               <div className="border-t border-[#E5E5EA] pt-4">
-                <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                <dt className="cs-meta-label uppercase">
                   Role
                 </dt>
-                <dd className="mt-2 text-m font-medium text-[#1D1D1F]">
+                <dd className="mt-2 cs-meta-value">
                   UI/UX Designer
                 </dd>
               </div>
 
               <div className="border-t border-[#E5E5EA] pt-4">
-                <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                <dt className="cs-meta-label uppercase">
                   Timeline
                 </dt>
-                <dd className="mt-2 text-m font-medium text-[#1D1D1F]">
+                <dd className="mt-2 cs-meta-value">
                   Nov 2024 – Sep 2025
                 </dd>
               </div>
 
               <div className="border-t border-[#E5E5EA] pt-4">
-                <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                <dt className="cs-meta-label uppercase">
                   Team
                 </dt>
-                <dd className="mt-2 text-m font-medium text-[#1D1D1F]">
+                <dd className="mt-2 cs-meta-value">
                   2 UI/UX Designers &amp; 2 Product Managers
                 </dd>
               </div>
@@ -128,11 +128,11 @@ export const Sciflare = memo(function Sciflare({
             >
               <h2
                 id="case-study-overview-heading"
-                className="text-l sm:text-xl font-bold text-[#111111]"
+                className="cs-h-section"
               >
                 Overview
               </h2>
-              <p className="mt-4 text-m font-medium text-[#666666] max-w-[65ch]">
+              <p className="mt-4 cs-body max-w-[65ch]">
                 Redesigned the company brand, website, and positioning while crafting white-label fantasy sports products (Krazy11, Scorecard) across web and mobile. Introduced an API monitoring dashboard that boosted B2B client retention.
               </p>
             </section>
@@ -145,7 +145,7 @@ export const Sciflare = memo(function Sciflare({
           >
             <h2
               id="case-study-contributions-heading"
-              className="text-l sm:text-xl font-bold text-[#111111]"
+              className="cs-h-section"
             >
               Key Contributions
             </h2>
@@ -154,7 +154,7 @@ export const Sciflare = memo(function Sciflare({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   01
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="cs-body max-w-[62ch]">
                   Introduced a live API monitoring dashboard for sports API clients that contributed to a 20% increase in client retention.
                 </p>
               </li>
@@ -162,7 +162,7 @@ export const Sciflare = memo(function Sciflare({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   02
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="cs-body max-w-[62ch]">
                   Redesigned the company website, logo, and positioning, helping drive 4 major inbound clients including Dream11.
                 </p>
               </li>
@@ -170,7 +170,7 @@ export const Sciflare = memo(function Sciflare({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   03
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="cs-body max-w-[62ch]">
                   Designed cross-platform white-label fantasy sports products including Krazy11 and Scorecard, plus the InnovateX visual system for 200+ attendees.
                 </p>
               </li>
@@ -185,20 +185,20 @@ export const Sciflare = memo(function Sciflare({
             <div className="border-t border-[#ECECEE] pt-4">
               <h2
                 id="case-study-deliverables-heading"
-                className="font-mono text-label font-medium uppercase text-[#6E6E73]"
+                className="cs-meta-label uppercase"
               >
                 Deliverables
               </h2>
-              <p className="mt-2.5 text-m font-medium text-[#1D1D1F]">
+              <p className="mt-2.5 cs-meta-value">
                 B2B Dashboard · White-Label Apps · Brand Redesign
               </p>
             </div>
 
             <div className="border-t border-[#ECECEE] pt-4">
-              <h2 className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+              <h2 className="cs-meta-label uppercase">
                 Outcome
               </h2>
-              <p className="mt-2.5 text-m font-medium text-[#1D1D1F]">
+              <p className="mt-2.5 cs-meta-value">
                 +20% Client Retention · 4 Inbound Clients
               </p>
             </div>

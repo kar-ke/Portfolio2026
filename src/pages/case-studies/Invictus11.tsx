@@ -51,14 +51,14 @@ export const Invictus11 = memo(function Invictus11({
             </p>
             <h1
               data-testid="case-study-title"
-              className="mt-3 text-display font-bold text-[#111111] [text-wrap:balance]"
+              className="mt-3 cs-title [text-wrap:balance]"
             >
               Design engineering web app &amp; launch site
             </h1>
           </TransitionReveal>
 
           <TransitionReveal index={1}>
-            <p className="mt-4 sm:mt-5 text-m font-medium text-[#666666] max-w-[58ch]">
+            <p className="mt-4 sm:mt-5 cs-body max-w-[58ch]">
               Bridging visual craft and production code from Figma to launch
             </p>
           </TransitionReveal>
@@ -70,28 +70,28 @@ export const Invictus11 = memo(function Invictus11({
               className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-3 gap-7 sm:gap-8"
             >
               <div className="border-t border-[#E5E5EA] pt-4">
-                <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                <dt className="cs-meta-label uppercase">
                   Role
                 </dt>
-                <dd className="mt-2 text-m font-medium text-[#1D1D1F]">
+                <dd className="mt-2 cs-meta-value">
                   Freelance Design Engineer
                 </dd>
               </div>
 
               <div className="border-t border-[#E5E5EA] pt-4">
-                <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                <dt className="cs-meta-label uppercase">
                   Timeline
                 </dt>
-                <dd className="mt-2 text-m font-medium text-[#1D1D1F]">
+                <dd className="mt-2 cs-meta-value">
                   Aug 2026 – Oct 2026
                 </dd>
               </div>
 
               <div className="border-t border-[#E5E5EA] pt-4">
-                <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+                <dt className="cs-meta-label uppercase">
                   Team
                 </dt>
-                <dd className="mt-2 text-m font-medium text-[#1D1D1F]">
+                <dd className="mt-2 cs-meta-value">
                   Core Product &amp; Front-End Engineering
                 </dd>
               </div>
@@ -128,11 +128,11 @@ export const Invictus11 = memo(function Invictus11({
             >
               <h2
                 id="case-study-overview-heading"
-                className="text-l sm:text-xl font-bold text-[#111111]"
+                className="cs-h-section"
               >
                 Overview
               </h2>
-              <p className="mt-4 text-m font-medium text-[#666666] max-w-[65ch]">
+              <p className="mt-4 cs-body max-w-[65ch]">
                 Embedded in the core product team handling both visual design and front-end engineering for the web app and marketing website. Built modular, production-ready interfaces rapidly using Figma MCP and Claude Code.
               </p>
             </section>
@@ -145,7 +145,7 @@ export const Invictus11 = memo(function Invictus11({
           >
             <h2
               id="case-study-contributions-heading"
-              className="text-l sm:text-xl font-bold text-[#111111]"
+              className="cs-h-section"
             >
               Key Contributions
             </h2>
@@ -154,7 +154,7 @@ export const Invictus11 = memo(function Invictus11({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   01
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="cs-body max-w-[62ch]">
                   Owned visual design and responsive front-end implementation for both the Invictus11 web application and public marketing site.
                 </p>
               </li>
@@ -162,7 +162,7 @@ export const Invictus11 = memo(function Invictus11({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   02
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="cs-body max-w-[62ch]">
                   Accelerated design-to-production handoff using AI-assisted workflows combining Figma MCP and Claude Code.
                 </p>
               </li>
@@ -170,7 +170,7 @@ export const Invictus11 = memo(function Invictus11({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   03
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="cs-body max-w-[62ch]">
                   Built reusable, accessible UI components with consistent typography, motion, and responsive layouts across viewports.
                 </p>
               </li>
@@ -185,20 +185,20 @@ export const Invictus11 = memo(function Invictus11({
             <div className="border-t border-[#ECECEE] pt-4">
               <h2
                 id="case-study-deliverables-heading"
-                className="font-mono text-label font-medium uppercase text-[#6E6E73]"
+                className="cs-meta-label uppercase"
               >
                 Deliverables
               </h2>
-              <p className="mt-2.5 text-m font-medium text-[#1D1D1F]">
+              <p className="mt-2.5 cs-meta-value">
                 Web App UI · Front-End Code · Marketing Website
               </p>
             </div>
 
             <div className="border-t border-[#ECECEE] pt-4">
-              <h2 className="font-mono text-label font-medium uppercase text-[#6E6E73]">
+              <h2 className="cs-meta-label uppercase">
                 Outcome
               </h2>
-              <p className="mt-2.5 text-m font-medium text-[#1D1D1F]">
+              <p className="mt-2.5 cs-meta-value">
                 Design + Front-End Engineering
               </p>
             </div>
