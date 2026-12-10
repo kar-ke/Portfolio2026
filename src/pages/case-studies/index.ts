@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import { Deductiveclouds } from './Deductiveclouds';
-import { Getset11 } from './Getset11';
+import { Getset11 } from './Aislemate';
 import { Invictus11 } from './Invictus11';
 import { Sciflare } from './Sciflare';
 

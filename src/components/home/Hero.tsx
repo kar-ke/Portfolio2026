@@ -42,11 +42,11 @@ export const HERO_COPY = {
 export const HERO_INTRO_COMPANIES: readonly HeroCompanyMention[] = [
   {
     name: 'Sciflare',
-    logoSrc: '/assets/aistudio/sciflare_logo_f1e53634.png',
+    logoSrc: '/assets/aistudio/sciflare_logo_f1e53634.webp',
   },
   {
     name: 'Kanakku',
-    logoSrc: '/assets/aistudio/kanakku_logo_07804b07.png',
+    logoSrc: '/assets/aistudio/kanakku_logo_07804b07.webp',
   },
 ] as const;
 

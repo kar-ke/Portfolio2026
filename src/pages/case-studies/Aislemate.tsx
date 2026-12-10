@@ -28,21 +28,21 @@ const TOC_SECTIONS: readonly TocSectionItem[] = [
 
 const CASUAL_RESEARCH_PHOTOS = [
   {
-    src: '/assets/aistudio/aislemate_casual_research_1.png',
+    src: '/assets/aistudio/aislemate_casual_research_1.webp',
     alt: 'Casual research session photo 1 of 3',
     frameClass: 'sm:min-w-0 sm:flex-[0.9192_1_12px] lg:flex-none',
     imgClass: 'aspect-[239/260] h-[200px] sm:w-full sm:h-auto lg:w-auto lg:h-[108px]',
     stackClass: 'research-stack-item-1',
   },
   {
-    src: '/assets/aistudio/aislemate_casual_research_2.png',
+    src: '/assets/aistudio/aislemate_casual_research_2.webp',
     alt: 'Casual research session photo 2 of 3',
     frameClass: 'sm:min-w-0 sm:flex-[1.0654_1_12px] lg:flex-none',
     imgClass: 'aspect-[277/260] h-[200px] sm:w-full sm:h-auto lg:w-auto lg:h-[108px]',
     stackClass: 'research-stack-item-2',
   },
   {
-    src: '/assets/aistudio/aislemate_casual_research_3.png',
+    src: '/assets/aistudio/aislemate_casual_research_3.webp',
     alt: 'Casual research session photo 3 of 3',
     frameClass: 'sm:min-w-0 sm:flex-[1.7808_1_12px] lg:flex-none',
     imgClass: 'aspect-[463/260] h-[200px] sm:w-full sm:h-auto lg:w-auto lg:h-[108px]',
@@ -184,8 +184,112 @@ function CasualResearchPhotos() {
         <path d="M102 16 L114 24 L103 33" />
       </svg>
 
-      <p className="mt-3 sm:mt-6 lg:mt-0 lg:flex-1 lg:max-w-[340px] font-handwriting text-[#326ed6] text-[15px] font-normal leading-[1.6] text-left">
+      <p className="mt-3 sm:mt-6 lg:mt-0 lg:flex-1 lg:max-w-[340px] font-handwriting text-[#326ed6] text-[16px] font-normal leading-[1.6] text-left">
         People usually open up more in relaxed conversations than in formal interviews. So I kept the setup casual, more like tea, stories, and room to rant than a structured Q&amp;A.
+      </p>
+    </div>
+  );
+}
+
+interface PieChartCardProps {
+  percentage: number;
+  before: string;
+  highlight: string;
+  after?: string;
+}
+
+const SURVEY_INSIGHT_PIES: readonly PieChartCardProps[] = [
+  {
+    percentage: 63,
+    before: '63% of shoppers ',
+    highlight: 'depend on rough planning',
+    after: ' instead of structured lists',
+  },
+  {
+    percentage: 55,
+    before: '55% of shoppers ',
+    highlight: 'ask staff',
+    after: ' when they cannot find a product',
+  },
+  {
+    percentage: 95,
+    before: '95% found indoor ',
+    highlight: 'product location useful',
+  },
+  {
+    percentage: 75,
+    before: '75% would ',
+    highlight: 'use their phone',
+    after: ' if shopping became easier',
+  },
+  {
+    percentage: 64,
+    before: '64% of shoppers identified ',
+    highlight: 'finding products',
+    after: ' as a key challenge',
+  },
+  {
+    percentage: 75,
+    before: '75% would ',
+    highlight: 'definitely use their phone',
+    after: ' if shopping became easier',
+  },
+] as const;
+
+function PieChartCard({
+  percentage,
+  before,
+  highlight,
+  after,
+}: PieChartCardProps) {
+  const clamped = Math.max(0, Math.min(100, percentage));
+  const cx = 80;
+  const cy = 80;
+  const r = 80;
+  const emptyAngle = ((100 - clamped) / 100) * Math.PI * 2;
+  const endX = cx + r * Math.sin(emptyAngle);
+  const endY = cy - r * Math.cos(emptyAngle);
+  const largeArcFlag = clamped > 50 ? 1 : 0;
+  const slicePath = `M ${cx} ${cy} L ${cx} ${cy - r} A ${r} ${r} 0 ${largeArcFlag} 0 ${endX.toFixed(2)} ${endY.toFixed(2)} Z`;
+
+  const labelAngle =
+    clamped >= 85
+      ? (112 * Math.PI) / 180
+      : Math.min((135 * Math.PI) / 180, Math.max((96 * Math.PI) / 180, (clamped / 100) * Math.PI));
+  const labelRadius = 32;
+  const labelX = cx - labelRadius * Math.sin(labelAngle);
+  const labelY = cy - labelRadius * Math.cos(labelAngle);
+
+  return (
+    <div className="flex flex-col items-center text-center">
+      <svg
+        viewBox="0 0 160 160"
+        role="img"
+        aria-label={`${clamped}%`}
+        className="w-[144px] h-[144px] shrink-0"
+      >
+        <circle cx={cx} cy={cy} r={r} fill="#F0F0F0" />
+        {clamped >= 100 ? (
+          <circle cx={cx} cy={cy} r={r} fill="#648DDB" />
+        ) : clamped > 0 ? (
+          <path d={slicePath} fill="#648DDB" />
+        ) : null}
+        <text
+          x={labelX.toFixed(1)}
+          y={labelY.toFixed(1)}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fill="#FFFFFF"
+          fontSize="14"
+          fontWeight="500"
+        >
+          {clamped}%
+        </text>
+      </svg>
+      <p className="mt-6 max-w-[23ch] text-m font-medium text-[#666666] text-center">
+        {before}
+        <span className="font-semibold text-[#111111]">{highlight}</span>
+        {after}
       </p>
     </div>
   );
@@ -285,7 +389,7 @@ export const Getset11 = memo(function Getset11({
             className="w-full aspect-[577/390] rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#E5E5E7]"
           >
             <img
-              src="/assets/aistudio/aislemate_thumbnail_70114150.png"
+              src="/assets/aistudio/aislemate_thumbnail_70114150.webp"
               alt="Aislemate smart grocery shopping mobile app showcase"
               className="w-full h-full object-cover"
             />
@@ -352,7 +456,7 @@ export const Getset11 = memo(function Getset11({
           >
             <h2
               id="aislemate-problem-heading"
-              className="mt-12 text-xl lg:text-2xl font-semibold text-[#111111]"
+              className="mt-6 text-xl lg:text-2xl font-semibold text-[#111111]"
             >
               Problem Statement
             </h2>
@@ -367,7 +471,7 @@ export const Getset11 = memo(function Getset11({
                 Despite this, the in-store experience, where most grocery shopping in India still happens, remains largely unsupported by digital products.
               </p>
             </div>
-            <blockquote className="mt-8 border-l-2 border-[#111111] pl-5 py-1 max-w-[62ch]">
+            <blockquote className="mt-16 sm:mt-20 border-l-2 border-[#111111] pl-5 py-1 max-w-[62ch]">
               <p className="text-l font-semibold text-[#111111]">
                 How might we bring the speed and convenience of online grocery shopping to the in-store experience?
               </p>
@@ -378,12 +482,12 @@ export const Getset11 = memo(function Getset11({
           <section
             id="aislemate-research"
             aria-labelledby="aislemate-research-heading"
-            className="scroll-mt-20 pt-2 border-t border-[#EFEFF1] space-y-12 sm:space-y-14"
+            className="scroll-mt-20 space-y-12 sm:space-y-14"
           >
             <div>
               <h2
                 id="aislemate-research-heading"
-                className="mt-12 text-xl lg:text-2xl font-semibold text-[#111111]"
+                className="text-xl lg:text-2xl font-semibold text-[#111111]"
               >
                 User Research
               </h2>
@@ -399,44 +503,35 @@ export const Getset11 = memo(function Getset11({
 
             {/* Research Goals */}
             <div>
-              <h3 className="text-m sm:text-l font-semibold text-[#1D1D1F]">
-                Research Goals
+              <h3 className="text-m sm:text-l font-semibold text-[#1D1D1F] text-left">
+                Research Goals :
               </h3>
-              <ol className="mt-4 divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
-                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_minmax(0,1fr)_auto] gap-y-2 sm:gap-x-6 items-baseline">
-                  <span className="font-mono text-label font-medium text-[#86868B]">
-                    01
-                  </span>
-                  <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+              <div className="mt-5 w-full max-w-full flex flex-col md:flex-row gap-6 [&:has(div:hover)>div:not(:hover)]:blur-[3px]">
+                <div className="relative group/card hover:z-20 flex-1 min-w-0 bg-[#F6F6F6] rounded-[8px] py-12 px-8 flex items-center justify-center text-center transition-[filter] duration-300 ease-out motion-reduce:transition-none">
+                  <p className="text-m font-medium text-[#1D1D1F]">
                     Understand shoppers&apos; planning behaviours before entering a supermarket.
                   </p>
-                  <p className="font-handwriting text-[#326ed6] text-[15px] font-normal leading-[1.6] -rotate-1 max-w-[28ch] sm:justify-self-end">
+                  <span className="pointer-events-none absolute z-10 right-[-12px] bottom-[-36px] w-max max-w-[320px] -rotate-3 text-left font-handwriting text-[#326ed6] text-[32px] font-normal leading-[1.3] opacity-0 translate-y-1 transition-[opacity,translate] duration-300 ease-out group-hover/card:opacity-100 group-hover/card:translate-y-0 motion-reduce:transition-none">
                     do they plan at home, or wing it once inside?
-                  </p>
-                </li>
-                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_minmax(0,1fr)_auto] gap-y-2 sm:gap-x-6 items-baseline">
-                  <span className="font-mono text-label font-medium text-[#86868B]">
-                    02
                   </span>
-                  <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                </div>
+                <div className="relative group/card hover:z-20 flex-1 min-w-0 bg-[#F6F6F6] rounded-[8px] py-12 px-8 flex items-center justify-center text-center transition-[filter] duration-300 ease-out motion-reduce:transition-none">
+                  <p className="text-m font-medium text-[#1D1D1F]">
                     Identify the biggest pain points during in-store navigation and product discovery.
                   </p>
-                  <p className="font-handwriting text-[#326ed6] text-[15px] font-normal leading-[1.6] -rotate-1 max-w-[28ch] sm:justify-self-end">
+                  <span className="pointer-events-none absolute z-10 right-[-12px] bottom-[-36px] w-max max-w-[320px] -rotate-3 text-left font-handwriting text-[#326ed6] text-[32px] font-normal leading-[1.3] opacity-0 translate-y-1 transition-[opacity,translate] duration-300 ease-out group-hover/card:opacity-100 group-hover/card:translate-y-0 motion-reduce:transition-none">
                     where exactly do people get stuck or lose time?
-                  </p>
-                </li>
-                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_minmax(0,1fr)_auto] gap-y-2 sm:gap-x-6 items-baseline">
-                  <span className="font-mono text-label font-medium text-[#86868B]">
-                    03
                   </span>
-                  <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                </div>
+                <div className="relative group/card hover:z-20 flex-1 min-w-0 bg-[#F6F6F6] rounded-[8px] py-12 px-8 flex items-center justify-center text-center transition-[filter] duration-300 ease-out motion-reduce:transition-none">
+                  <p className="text-m font-medium text-[#1D1D1F]">
                     Explore how shoppers manage shopping lists and remember items throughout their trip.
                   </p>
-                  <p className="font-handwriting text-[#326ed6] text-[15px] font-normal leading-[1.6] -rotate-1 max-w-[28ch] sm:justify-self-end">
+                  <span className="pointer-events-none absolute z-10 right-[-12px] bottom-[-36px] w-max max-w-[320px] -rotate-3 text-left font-handwriting text-[#326ed6] text-[32px] font-normal leading-[1.3] opacity-0 translate-y-1 transition-[opacity,translate] duration-300 ease-out group-hover/card:opacity-100 group-hover/card:translate-y-0 motion-reduce:transition-none">
                     paper, WhatsApp or memory: what actually works?
-                  </p>
-                </li>
-              </ol>
+                  </span>
+                </div>
+              </div>
             </div>
 
             {/* Qualitative Research */}
@@ -457,15 +552,77 @@ export const Getset11 = memo(function Getset11({
                 <p className="mt-4 text-m font-medium text-[#666666] max-w-[65ch]">
                   After analysing the interview data, I identified and summarised six recurring pain points that emerged as the most critical issues to address.
                 </p>
-                <div className="mt-7 rounded-[22px] sm:rounded-[26px] overflow-hidden">
+                <div className="hidden sm:block mt-7 rounded-[22px] sm:rounded-[26px] overflow-hidden">
                   <img
-                    src="/assets/aistudio/aislemate_pain_points.png"
+                    src="/assets/aistudio/aislemate_pain_points.webp"
                     width={1793}
                     height={1523}
                     loading="lazy"
                     alt="Illustrated storyboard of six pain points from qualitative research"
                     className="block w-full h-auto"
                   />
+                </div>
+                <div className="mt-7 -mx-6 px-6 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-pl-6 sm:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  <div className="shrink-0 snap-start w-[240px] rounded-[22px] overflow-hidden">
+                    <img
+                      src="/assets/aistudio/aislemate_pain_point_1.webp"
+                      width={960}
+                      height={1054}
+                      loading="lazy"
+                      alt="Pain point 1 of 6 from qualitative research"
+                      className="block w-full h-auto"
+                    />
+                  </div>
+                  <div className="shrink-0 snap-start w-[240px] rounded-[22px] overflow-hidden">
+                    <img
+                      src="/assets/aistudio/aislemate_pain_point_2.webp"
+                      width={960}
+                      height={1054}
+                      loading="lazy"
+                      alt="Pain point 2 of 6 from qualitative research"
+                      className="block w-full h-auto"
+                    />
+                  </div>
+                  <div className="shrink-0 snap-start w-[240px] rounded-[22px] overflow-hidden">
+                    <img
+                      src="/assets/aistudio/aislemate_pain_point_3.webp"
+                      width={960}
+                      height={1054}
+                      loading="lazy"
+                      alt="Pain point 3 of 6 from qualitative research"
+                      className="block w-full h-auto"
+                    />
+                  </div>
+                  <div className="shrink-0 snap-start w-[240px] rounded-[22px] overflow-hidden">
+                    <img
+                      src="/assets/aistudio/aislemate_pain_point_4.webp"
+                      width={960}
+                      height={1054}
+                      loading="lazy"
+                      alt="Pain point 4 of 6 from qualitative research"
+                      className="block w-full h-auto"
+                    />
+                  </div>
+                  <div className="shrink-0 snap-start w-[240px] rounded-[22px] overflow-hidden">
+                    <img
+                      src="/assets/aistudio/aislemate_pain_point_5.webp"
+                      width={960}
+                      height={1054}
+                      loading="lazy"
+                      alt="Pain point 5 of 6 from qualitative research"
+                      className="block w-full h-auto"
+                    />
+                  </div>
+                  <div className="shrink-0 snap-start w-[240px] rounded-[22px] overflow-hidden">
+                    <img
+                      src="/assets/aistudio/aislemate_pain_point_6.webp"
+                      width={960}
+                      height={1054}
+                      loading="lazy"
+                      alt="Pain point 6 of 6 from qualitative research"
+                      className="block w-full h-auto"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -486,55 +643,37 @@ export const Getset11 = memo(function Getset11({
                   The survey explored shopping behaviour, planning patterns, product discovery challenges, checkout experiences, and openness to mobile-assisted shopping.
                 </p>
               </div>
-              <ImagePlaceholder
-                label="Quantitative survey responses visual placeholder"
-                aspectClass="aspect-[16/9]"
-                className="mt-7"
-              />
+              <div className="my-[50px] overflow-hidden">
+                <img
+                  src="/assets/aistudio/aislemate_quant_1.webp"
+                  width={1184}
+                  height={482}
+                  loading="lazy"
+                  alt="Quantitative survey responses visual"
+                  className="block w-full h-auto aspect-[1184/482]"
+                />
+              </div>
             </div>
 
             {/* Insights Derived from Survey Responses */}
-            <div className="bg-[#F1F1F3] rounded-[22px] sm:rounded-[26px] p-6 sm:p-8">
+            <div>
               <h3 className="text-l lg:text-xl font-semibold text-[#1D1D1F]">
                 Insights Derived from Survey Responses
               </h3>
               <p className="mt-4 text-m font-medium text-[#666666] max-w-[65ch]">
-                While interviews uncovered personal experiences and emotions, survey responses helped measure how common those frustrations were. Four patterns stood out across participants:
+                While interviews uncovered personal experiences and emotions, survey responses helped measure how common those frustrations were. The following findings highlight the strongest patterns that emerged across participants.
               </p>
-              <ol className="mt-5 divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
-                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
-                  <span className="font-mono text-label font-medium text-[#86868B]">
-                    01
-                  </span>
-                  <p className="text-m font-medium text-[#666666] max-w-[62ch]">
-                    Most respondents said finding a product takes longer than deciding to buy it.
-                  </p>
-                </li>
-                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
-                  <span className="font-mono text-label font-medium text-[#86868B]">
-                    02
-                  </span>
-                  <p className="text-m font-medium text-[#666666] max-w-[62ch]">
-                    A majority keep a list in some form, yet still forget items or backtrack.
-                  </p>
-                </li>
-                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
-                  <span className="font-mono text-label font-medium text-[#86868B]">
-                    03
-                  </span>
-                  <p className="text-m font-medium text-[#666666] max-w-[62ch]">
-                    Many said checkout queues disrupt or shorten their trip.
-                  </p>
-                </li>
-                <li className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
-                  <span className="font-mono text-label font-medium text-[#86868B]">
-                    04
-                  </span>
-                  <p className="text-m font-medium text-[#666666] max-w-[62ch]">
-                    Nearly all were open to using a mobile app inside the store.
-                  </p>
-                </li>
-              </ol>
+              <div className="my-[50px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
+                {SURVEY_INSIGHT_PIES.map((item, idx) => (
+                  <PieChartCard
+                    key={`${item.percentage}-${idx}`}
+                    percentage={item.percentage}
+                    before={item.before}
+                    highlight={item.highlight}
+                    after={item.after}
+                  />
+                ))}
+              </div>
             </div>
 
             {/* Competitor Analysis */}

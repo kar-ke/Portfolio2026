@@ -34,7 +34,7 @@ export const SELECTED_WORK_PROJECTS: readonly SelectedWorkProject[] = [
     displayName: 'Aislemate',
     brandMonogram: 'AM',
     brandBgClass: 'bg-[#111827] text-white',
-    iconSrc: '/assets/aistudio/aislemate_fevicon_8f83cfec.png',
+    iconSrc: '/assets/aistudio/aislemate_fevicon_8f83cfec.webp',
     title: 'Turning grocery lists into aisle routes & one-tap checkout',
     summary:
       'Grounded in research with 60+ shoppers, I designed an in-store companion that eliminates blind aisle hunting and checkout queues—turning any shopping list into a live aisle-by-aisle route, building your bill as you scan, and letting you pay in one tap.',
@@ -42,7 +42,7 @@ export const SELECTED_WORK_PROJECTS: readonly SelectedWorkProject[] = [
     badges: ['60+ Shoppers Researched', '3 End-to-End Flows'],
     ctaLabel: 'View case study',
     thumbnailVariant: 'getset11',
-    thumbnailSrc: '/assets/aistudio/aislemate_thumbnail_70114150.png',
+    thumbnailSrc: '/assets/aistudio/aislemate_thumbnail_70114150.webp',
     thumbnailAlt: 'Aislemate smart grocery shopping mobile app showcase',
   },
   {
