@@ -14,6 +14,7 @@ import mobileWeatherImg from '../assets/images/playground_mobile_weather_1796455
 import spatialIconsImg from '../assets/images/playground_spatial_icons_1796455174389.jpg';
 import swissPosterImg from '../assets/images/playground_swiss_poster_1796455170570.jpg';
 import tactileHardwareImg from '../assets/images/playground_tactile_hardware_1796455171992.jpg';
+import { ConstructionBanner } from '../components/playground/ConstructionBanner';
 import {
   PlaygroundLightbox,
   type PlaygroundLightboxItem,
@@ -877,6 +878,7 @@ export const Playground = memo(function Playground({
         onClose={() => setLightboxIndex(null)}
         onSelectIndex={setLightboxIndex}
       />
+      <ConstructionBanner />
     </div>
   );
 });

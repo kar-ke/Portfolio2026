@@ -63,8 +63,8 @@ export const SELECTED_WORK_PROJECTS: readonly SelectedWorkProject[] = [
     externalUrl:
       'https://www.figma.com/design/calvZFCzAuW6TF3OG3yzt1/Portfolio?node-id=2557-96539&t=JTTIgulYBjJz0ER0-11',
     thumbnailVariant: 'sciflare',
-    thumbnailSrc: '/assets/aistudio/thumb_getset11.webp',
-    thumbnailAlt: 'Getset11 project thumbnail',
+    thumbnailSrc: '/assets/aistudio/thumb_getset11_2.webp',
+    thumbnailAlt: 'Getset11 project banner',
   },
   {
     id: 'invictus11',
@@ -99,8 +99,8 @@ export const SELECTED_WORK_PROJECTS: readonly SelectedWorkProject[] = [
     ctaLabel: 'View product',
     externalUrl: 'https://pos-website-delta.vercel.app/',
     thumbnailVariant: 'deductiveclouds',
-    thumbnailSrc: '/assets/aistudio/img_4_1f9fbb52.png',
-    thumbnailAlt: 'Selected work project 4 mobile stamp collection showcase',
+    thumbnailSrc: '/assets/aistudio/thumb_kanakku.webp',
+    thumbnailAlt: 'kanakku pos project banner',
   },
 ] as const;
 
