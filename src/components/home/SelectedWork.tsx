@@ -25,6 +25,8 @@ export interface SelectedWorkProject {
   readonly thumbnailSrc: string;
   readonly thumbnailAlt: string;
   readonly iconSrc?: string;
+  readonly logoSrc?: string;
+  readonly externalUrl?: string;
 }
 
 export const SELECTED_WORK_PROJECTS: readonly SelectedWorkProject[] = [
@@ -47,48 +49,55 @@ export const SELECTED_WORK_PROJECTS: readonly SelectedWorkProject[] = [
   },
   {
     id: 'sciflare',
-    company: 'SCIFLARE',
-    displayName: 'Sciflare',
+    company: 'Getset11',
+    displayName: 'Getset11',
     brandMonogram: 'SF',
     brandBgClass: 'bg-[#5B47E0] text-white',
-    title: 'Sports API monitoring & white-label fantasy suite',
+    logoSrc: '/assets/aistudio/logo_getset11.webp',
+    title: 'Designing a mobile first fantasy football experience.',
     summary:
-      'Redesigned the company brand, website, and positioning while crafting white-label fantasy sports products (Krazy11, Scorecard) across web and mobile. Introduced an API monitoring dashboard that boosted B2B client retention.',
+      'Owning design from concept to launch, I shaped 80+ screens across 12 flows, prototype to handoff, from contests, wallet, and multi-currency payments to Meta and Google PMax campaigns. I also built a marketing website that improves onboarding, trust, and feature discovery.',
     highlightBadge: '+20% Client Retention · 4 Inbound Clients',
     badges: ['+20% Client Retention', '4 Inbound Clients'],
-    ctaLabel: 'View case study',
+    ctaLabel: 'View design',
+    externalUrl:
+      'https://www.figma.com/design/calvZFCzAuW6TF3OG3yzt1/Portfolio?node-id=2557-96539&t=JTTIgulYBjJz0ER0-11',
     thumbnailVariant: 'sciflare',
-    thumbnailSrc: '/assets/aistudio/img_2_15f535c0.png',
-    thumbnailAlt: 'Selected work project 2 mobile interface showcase',
+    thumbnailSrc: '/assets/aistudio/thumb_getset11.webp',
+    thumbnailAlt: 'Getset11 project thumbnail',
   },
   {
     id: 'invictus11',
-    company: 'INVICTUS11',
-    displayName: 'Invictus11',
+    company: 'Api Dashboard',
+    displayName: 'Api Dashboard',
     brandMonogram: 'I11',
     brandBgClass: 'bg-[#0F766E] text-white',
-    title: 'Design engineering web app & launch site',
+    logoSrc: '/assets/aistudio/logo_api_dashboard.webp',
+    title: 'Turning API support tickets into a self-serve dashboard',
     summary:
-      'Embedded in the core product team handling both visual design and front-end engineering for the web app and marketing website. Built modular, production-ready interfaces rapidly using Figma MCP and Claude Code.',
+      'Grounded in support ticket analysis and stakeholder interviews, I designed a client-facing dashboard that shows API usage, tokens, and billing at a glance, with a built-in upgrade path. It cut support tickets by 70% and developer token work from 6 hours to 30 minutes a week.',
     highlightBadge: 'Design + Front-End Engineering',
     badges: ['Design + Front-End', 'Figma MCP Workflow'],
     ctaLabel: 'View case study',
+    externalUrl: 'https://karthikn.framer.ai/work/apidashboard',
     thumbnailVariant: 'invictus11',
-    thumbnailSrc: '/assets/aistudio/img_3_0b02b75d.png',
-    thumbnailAlt: 'Selected work project 3 mobile interface showcase',
+    thumbnailSrc: '/assets/aistudio/thumb_api_dashboard.webp',
+    thumbnailAlt: 'Api Dashboard project thumbnail',
   },
   {
     id: 'deductiveclouds',
-    company: 'DEDUCTIVECLOUDS',
-    displayName: 'Deductiveclouds',
+    company: 'kanakku pos',
+    displayName: 'kanakku pos',
     brandMonogram: 'DC',
     brandBgClass: 'bg-[#1D4ED8] text-white',
-    title: 'Visualizing AI analytics for enterprise teams',
+    logoSrc: '/assets/aistudio/kanakku_logo_07804b07.webp',
+    title: 'Keeping Indian shop counters billing through any Internet outage.',
     summary:
-      'Designed and built the front-end of X-ray, an AI-driven analytics platform in ReactJS. Turned raw CSV model outputs into clear interactive charts and accessible tables across 16+ data-heavy views for faster decisions.',
+      "Designed, engineered, and launched Kanakku end to end, a Windows billing app for grocery, hardware, and bakery shops that works with no internet. It covers scan-and-weigh billing, UPI, khata, GST invoices, WhatsApp stock reorders, and estimates on a shop's own letterhead.",
     highlightBadge: '16+ Data-Heavy Analytics Views',
     badges: ['16+ Analytics Views', 'ReactJS & Chart.js'],
-    ctaLabel: 'View case study',
+    ctaLabel: 'View product',
+    externalUrl: 'https://pos-website-delta.vercel.app/',
     thumbnailVariant: 'deductiveclouds',
     thumbnailSrc: '/assets/aistudio/img_4_1f9fbb52.png',
     thumbnailAlt: 'Selected work project 4 mobile stamp collection showcase',
@@ -182,41 +191,82 @@ export const SelectedWork = memo(function SelectedWork({
               >
                 {/* Left Column - Fixed-Dimension 34px Rounded Thumbnail */}
                 <div className="w-full sm:w-[560px]">
-                  <button
-                    type="button"
-                    onClick={() => onOpenCaseStudy(project.id)}
-                    onFocus={() => warmCaseStudyAsset(project.thumbnailSrc)}
-                    aria-label={`Open case study for ${project.company} - ${project.title}`}
-                    className="block w-full sm:w-[560px] text-left rounded-[34px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0066CC]"
-                  >
-                    <ProjectThumbnailFrame
-                      variant={project.thumbnailVariant}
-                      src={project.thumbnailSrc}
-                      alt={project.thumbnailAlt}
-                    />
-                  </button>
+                  {project.externalUrl ? (
+                    <a
+                      href={project.externalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onFocus={() => warmCaseStudyAsset(project.thumbnailSrc)}
+                      aria-label={`${project.ctaLabel} for ${project.company} - ${project.title}`}
+                      className="block w-full sm:w-[560px] text-left rounded-[34px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0066CC]"
+                    >
+                      <ProjectThumbnailFrame
+                        variant={project.thumbnailVariant}
+                        src={project.thumbnailSrc}
+                        alt={project.thumbnailAlt}
+                      />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCaseStudy(project.id)}
+                      onFocus={() => warmCaseStudyAsset(project.thumbnailSrc)}
+                      aria-label={`Open case study for ${project.company} - ${project.title}`}
+                      className="block w-full sm:w-[560px] text-left rounded-[34px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0066CC]"
+                    >
+                      <ProjectThumbnailFrame
+                        variant={project.thumbnailVariant}
+                        src={project.thumbnailSrc}
+                        alt={project.thumbnailAlt}
+                      />
+                    </button>
+                  )}
                 </div>
 
                 {/* Right Column - Company Eyebrow, Hero-Matched Title & Description, and Pixel Wipe CTA */}
                 <div className="min-w-0 flex flex-col items-start text-left">
-                  <div className="inline-flex items-center gap-2.5">
-                    <ProjectCardIcon
-                      iconSrc={project.iconSrc}
-                      company={project.displayName}
-                    />
-                    <span className="font-mono text-label font-medium uppercase text-[#66666B] leading-none">
-                      {project.company}
-                    </span>
-                  </div>
+                  {project.logoSrc ? (
+                    <div className="flex items-center gap-2">
+                      <img
+                        src={project.logoSrc}
+                        alt={`${project.displayName} logo`}
+                        className="h-5 w-auto object-contain shrink-0 logo-squircle"
+                      />
+                      <span className="font-mono text-label font-medium uppercase text-[#66666B] leading-none">
+                        {project.company}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="inline-flex items-center gap-2.5">
+                      <ProjectCardIcon
+                        iconSrc={project.iconSrc}
+                        company={project.displayName}
+                      />
+                      <span className="font-mono text-label font-medium uppercase text-[#66666B] leading-none">
+                        {project.company}
+                      </span>
+                    </div>
+                  )}
 
                   <h3 className="mt-3.5 font-sans text-l font-semibold text-[#1D1D1F] [text-wrap:balance] max-w-[30ch]">
-                    <button
-                      type="button"
-                      onClick={() => onOpenCaseStudy(project.id)}
-                      className="text-left cursor-pointer hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0066CC] rounded-sm"
-                    >
-                      {project.title}
-                    </button>
+                    {project.externalUrl ? (
+                      <a
+                        href={project.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-left cursor-pointer hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0066CC] rounded-sm"
+                      >
+                        {project.title}
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onOpenCaseStudy(project.id)}
+                        className="text-left cursor-pointer hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0066CC] rounded-sm"
+                      >
+                        {project.title}
+                      </button>
+                    )}
                   </h3>
 
                   <p className="mt-2.5 sm:mt-3 font-sans text-m font-medium text-[#515154] max-w-[48ch]">
@@ -227,10 +277,19 @@ export const SelectedWork = memo(function SelectedWork({
                     data-testid={`project-cta-${project.id}`}
                     className="mt-6"
                   >
-                    <PixelWipeButton
-                      label={project.ctaLabel}
-                      onClick={() => onOpenCaseStudy(project.id)}
-                    />
+                    {project.externalUrl ? (
+                      <PixelWipeButton
+                        label={project.ctaLabel}
+                        href={project.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      />
+                    ) : (
+                      <PixelWipeButton
+                        label={project.ctaLabel}
+                        onClick={() => onOpenCaseStudy(project.id)}
+                      />
+                    )}
                   </div>
                 </div>
               </article>

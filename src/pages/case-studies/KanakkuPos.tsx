@@ -7,7 +7,7 @@ import {
 import { InstantImage } from '../../components/common/InstantImage';
 import { TransitionReveal } from '../../components/transition/TransitionReveal';
 
-export interface SciflareProps {
+export interface DeductivecloudsProps {
   onBackToWork: () => void;
   onOpenNextProject: (projectId: string) => void;
   onScrollToY?: (targetY: number) => void;
@@ -19,15 +19,15 @@ const TOC_SECTIONS: readonly TocSectionItem[] = [
   { id: 'case-study-deliverables', label: 'Deliverables' },
 ] as const;
 
-export const Sciflare = memo(function Sciflare({
+export const Deductiveclouds = memo(function Deductiveclouds({
   onBackToWork,
   onOpenNextProject,
   onScrollToY,
-}: SciflareProps) {
+}: DeductivecloudsProps) {
   return (
     <article
       data-testid="case-study-page"
-      data-project-id="sciflare"
+      data-project-id="deductiveclouds"
       className="w-full min-h-screen bg-white text-[#111111]"
     >
       <CaseStudySidebarNav
@@ -39,7 +39,7 @@ export const Sciflare = memo(function Sciflare({
       {/* First Fold — Exact Reference Hierarchy (940px max-width) */}
       <div
         data-testid="case-study-content-container"
-        className="w-full max-w-[940px] mx-auto lg:ml-[216px] lg:mr-6 xl:ml-[228px] xl:mr-auto min-[1420px]:mx-auto px-6 sm:px-10 lg:px-12 pt-24 sm:pt-28 pb-20 sm:pb-28"
+        className="w-full max-w-[840px] mx-auto lg:ml-[216px] lg:mr-6 xl:ml-[228px] xl:mr-auto min-[1420px]:mx-auto px-6 sm:px-10 lg:px-12 pt-24 sm:pt-28 pb-20 sm:pb-28"
       >
         <header>
           <TransitionReveal index={0}>
@@ -47,19 +47,19 @@ export const Sciflare = memo(function Sciflare({
               data-testid="case-study-eyebrow"
               className="font-eyebrow text-label sm:text-s font-medium uppercase text-[#326ed6]"
             >
-              B2B SPORTS TECH, 2025
+              AI ANALYTICS PLATFORM, 2023
             </p>
             <h1
               data-testid="case-study-title"
               className="mt-3 cs-title [text-wrap:balance]"
             >
-              Sports API monitoring &amp; white-label fantasy suite
+              Visualizing AI analytics for enterprise teams
             </h1>
           </TransitionReveal>
 
           <TransitionReveal index={1}>
-            <p className="mt-4 sm:mt-5 cs-body max-w-[58ch]">
-              Real-time API observability and white-label fantasy experiences
+            <p className="mt-4 sm:mt-5 cs-body">
+              Turning raw AI model outputs into scannable enterprise dashboards
             </p>
           </TransitionReveal>
 
@@ -74,7 +74,7 @@ export const Sciflare = memo(function Sciflare({
                   Role
                 </dt>
                 <dd className="mt-2 cs-meta-value">
-                  UI/UX Designer
+                  UI Developer
                 </dd>
               </div>
 
@@ -83,7 +83,7 @@ export const Sciflare = memo(function Sciflare({
                   Timeline
                 </dt>
                 <dd className="mt-2 cs-meta-value">
-                  Nov 2024 – Sep 2025
+                  Feb 2022 – Sep 2023
                 </dd>
               </div>
 
@@ -92,7 +92,7 @@ export const Sciflare = memo(function Sciflare({
                   Team
                 </dt>
                 <dd className="mt-2 cs-meta-value">
-                  2 UI/UX Designers &amp; 2 Product Managers
+                  1 UI Developer, 2 Data Scientists &amp; 3 Engineers
                 </dd>
               </div>
             </dl>
@@ -106,8 +106,8 @@ export const Sciflare = memo(function Sciflare({
             className="w-full overflow-hidden rounded-[22px] sm:rounded-[26px] border border-black/[0.06] bg-[#F7F7F9]"
           >
             <InstantImage
-              src="/assets/aistudio/img_2_15f535c0.png"
-              alt="Selected work project 2 mobile interface showcase"
+              src="/assets/aistudio/img_4_1f9fbb52.png"
+              alt="Selected work project 4 mobile stamp collection showcase"
               sizes="(max-width: 940px) 100vw, 940px"
               priority="high"
               loading="eager"
@@ -132,8 +132,8 @@ export const Sciflare = memo(function Sciflare({
               >
                 Overview
               </h2>
-              <p className="mt-4 cs-body max-w-[65ch]">
-                Redesigned the company brand, website, and positioning while crafting white-label fantasy sports products (Krazy11, Scorecard) across web and mobile. Introduced an API monitoring dashboard that boosted B2B client retention.
+              <p className="mt-4 cs-body">
+                Designed and built the front-end of X-ray, an AI-driven analytics platform in ReactJS. Turned raw CSV model outputs into clear interactive charts and accessible tables across 16+ data-heavy views for faster decisions.
               </p>
             </section>
           </TransitionReveal>
@@ -154,24 +154,24 @@ export const Sciflare = memo(function Sciflare({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   01
                 </span>
-                <p className="cs-body max-w-[62ch]">
-                  Introduced a live API monitoring dashboard for sports API clients that contributed to a 20% increase in client retention.
+                <p className="cs-body">
+                  Designed and built 16+ data-intensive interfaces including filterable tables and KPI views for business stakeholders.
                 </p>
               </li>
               <li className="py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   02
                 </span>
-                <p className="cs-body max-w-[62ch]">
-                  Redesigned the company website, logo, and positioning, helping drive 4 major inbound clients including Dream11.
+                <p className="cs-body">
+                  Converted raw AI CSV outputs into clear, interactive visualizations using Highcharts and Chart.js.
                 </p>
               </li>
               <li className="py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   03
                 </span>
-                <p className="cs-body max-w-[62ch]">
-                  Designed cross-platform white-label fantasy sports products including Krazy11 and Scorecard, plus the InnovateX visual system for 200+ attendees.
+                <p className="cs-body">
+                  Improved scanability and decision speed across complex analytics workflows using HTML, CSS, JavaScript, and ReactJS.
                 </p>
               </li>
             </ol>
@@ -190,7 +190,7 @@ export const Sciflare = memo(function Sciflare({
                 Deliverables
               </h2>
               <p className="mt-2.5 cs-meta-value">
-                B2B Dashboard · White-Label Apps · Brand Redesign
+                ReactJS Front-End · Data Visualization · Enterprise UI
               </p>
             </div>
 
@@ -199,7 +199,7 @@ export const Sciflare = memo(function Sciflare({
                 Outcome
               </h2>
               <p className="mt-2.5 cs-meta-value">
-                +20% Client Retention · 4 Inbound Clients
+                16+ Data-Heavy Analytics Views
               </p>
             </div>
           </section>
@@ -207,9 +207,9 @@ export const Sciflare = memo(function Sciflare({
           {/* Next Case Study Navigation */}
           <CaseStudyNextFooter
             onBackToWork={onBackToWork}
-            nextSlug="invictus11"
-            nextLabel="Invictus11 — Design engineering web app & launch site"
-            nextPreloadImageSrc="/assets/aistudio/img_3_0b02b75d.png"
+            nextSlug="getset11"
+            nextLabel="Aislemate — Turning grocery lists into aisle routes & one-tap checkout"
+            nextPreloadImageSrc="/assets/aistudio/img_1_f642dcc5.png"
             onOpenNextProject={onOpenNextProject}
           />
         </div>

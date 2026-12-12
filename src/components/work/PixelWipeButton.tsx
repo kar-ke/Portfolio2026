@@ -14,6 +14,9 @@ import {
 interface PixelWipeButtonProps {
   label?: string;
   onClick?: () => void;
+  href?: string;
+  target?: string;
+  rel?: string;
   className?: string;
   showArrow?: boolean;
   arrowDirection?: 'up-right' | 'left';
@@ -34,6 +37,9 @@ interface PixelWipeButtonProps {
 export const PixelWipeButton = memo(function PixelWipeButton({
   label = 'View case study',
   onClick,
+  href,
+  target,
+  rel,
   className = '',
   showArrow = true,
   arrowDirection = 'up-right',
@@ -42,7 +48,7 @@ export const PixelWipeButton = memo(function PixelWipeButton({
 }: PixelWipeButtonProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
 
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const buttonRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const blackLabelRef = useRef<HTMLSpanElement>(null);
   const whiteLabelRef = useRef<HTMLSpanElement>(null);
@@ -359,34 +365,18 @@ export const PixelWipeButton = memo(function PixelWipeButton({
     </>
   );
 
-  return (
-    <button
-      ref={buttonRef}
-      type="button"
-      onClick={onClick}
-      aria-label={ariaLabel}
-      data-testid={dataTestId}
-      data-state="rest"
-      data-wipe-progress="0.000"
-      data-speck-count="0"
-      onMouseEnter={() => setActiveState(true)}
-      onMouseLeave={() => setActiveState(false)}
-      onFocus={(event) => {
-        if (event.target.matches(':focus-visible')) {
-          setActiveState(true);
-        }
-      }}
-      onBlur={() => setActiveState(false)}
-      className={[
-        'pixel-wipe-btn relative inline-flex items-center justify-center rounded-full overflow-hidden isolate select-none',
-        'bg-[#f1f1f1] text-[#000000]',
-        'px-[22px] py-[11px] sm:px-[24px] sm:py-[12px]',
-        'text-s font-semibold whitespace-nowrap shrink-0',
-        'active:scale-[0.985] transition-transform duration-150',
-        'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0066CC]',
-        className,
-      ].join(' ')}
-    >
+  const sharedClassName = [
+    'pixel-wipe-btn relative inline-flex items-center justify-center rounded-full overflow-hidden isolate select-none',
+    'bg-[#f1f1f1] text-[#000000]',
+    'px-[22px] py-[11px] sm:px-[24px] sm:py-[12px]',
+    'text-s font-semibold whitespace-nowrap shrink-0',
+    'active:scale-[0.985] transition-transform duration-150',
+    'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0066CC]',
+    className,
+  ].join(' ');
+
+  const innerContent = (
+    <>
       {/* Crisp hard-edged 8-bit pixel dither & shimmer canvas clipped strictly inside the rounded pill */}
       <canvas
         ref={canvasRef}
@@ -418,6 +408,62 @@ export const PixelWipeButton = memo(function PixelWipeButton({
       >
         {labelContent}
       </span>
+    </>
+  );
+
+  if (href) {
+    return (
+      <a
+        ref={(el) => {
+          buttonRef.current = el;
+        }}
+        href={href}
+        target={target}
+        rel={rel}
+        onClick={onClick}
+        aria-label={ariaLabel}
+        data-testid={dataTestId}
+        data-state="rest"
+        data-wipe-progress="0.000"
+        data-speck-count="0"
+        onMouseEnter={() => setActiveState(true)}
+        onMouseLeave={() => setActiveState(false)}
+        onFocus={(event) => {
+          if (event.target.matches(':focus-visible')) {
+            setActiveState(true);
+          }
+        }}
+        onBlur={() => setActiveState(false)}
+        className={sharedClassName}
+      >
+        {innerContent}
+      </a>
+    );
+  }
+
+  return (
+    <button
+      ref={(el) => {
+        buttonRef.current = el;
+      }}
+      type="button"
+      onClick={onClick}
+      aria-label={ariaLabel}
+      data-testid={dataTestId}
+      data-state="rest"
+      data-wipe-progress="0.000"
+      data-speck-count="0"
+      onMouseEnter={() => setActiveState(true)}
+      onMouseLeave={() => setActiveState(false)}
+      onFocus={(event) => {
+        if (event.target.matches(':focus-visible')) {
+          setActiveState(true);
+        }
+      }}
+      onBlur={() => setActiveState(false)}
+      className={sharedClassName}
+    >
+      {innerContent}
     </button>
   );
 });

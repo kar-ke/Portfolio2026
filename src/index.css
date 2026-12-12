@@ -853,3 +853,11 @@
     transform: none;
   }
 }
+
+.logo-squircle {
+  border-radius: 8px;
+  overflow: hidden;
+}
+@supports (corner-shape: squircle) {
+  .logo-squircle { corner-shape: squircle; border-radius: 10px; }
+}

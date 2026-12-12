@@ -7,7 +7,7 @@ import {
 import { InstantImage } from '../../components/common/InstantImage';
 import { TransitionReveal } from '../../components/transition/TransitionReveal';
 
-export interface DeductivecloudsProps {
+export interface Invictus11Props {
   onBackToWork: () => void;
   onOpenNextProject: (projectId: string) => void;
   onScrollToY?: (targetY: number) => void;
@@ -19,15 +19,15 @@ const TOC_SECTIONS: readonly TocSectionItem[] = [
   { id: 'case-study-deliverables', label: 'Deliverables' },
 ] as const;
 
-export const Deductiveclouds = memo(function Deductiveclouds({
+export const Invictus11 = memo(function Invictus11({
   onBackToWork,
   onOpenNextProject,
   onScrollToY,
-}: DeductivecloudsProps) {
+}: Invictus11Props) {
   return (
     <article
       data-testid="case-study-page"
-      data-project-id="deductiveclouds"
+      data-project-id="invictus11"
       className="w-full min-h-screen bg-white text-[#111111]"
     >
       <CaseStudySidebarNav
@@ -39,7 +39,7 @@ export const Deductiveclouds = memo(function Deductiveclouds({
       {/* First Fold — Exact Reference Hierarchy (940px max-width) */}
       <div
         data-testid="case-study-content-container"
-        className="w-full max-w-[940px] mx-auto lg:ml-[216px] lg:mr-6 xl:ml-[228px] xl:mr-auto min-[1420px]:mx-auto px-6 sm:px-10 lg:px-12 pt-24 sm:pt-28 pb-20 sm:pb-28"
+        className="w-full max-w-[840px] mx-auto lg:ml-[216px] lg:mr-6 xl:ml-[228px] xl:mr-auto min-[1420px]:mx-auto px-6 sm:px-10 lg:px-12 pt-24 sm:pt-28 pb-20 sm:pb-28"
       >
         <header>
           <TransitionReveal index={0}>
@@ -47,19 +47,19 @@ export const Deductiveclouds = memo(function Deductiveclouds({
               data-testid="case-study-eyebrow"
               className="font-eyebrow text-label sm:text-s font-medium uppercase text-[#326ed6]"
             >
-              AI ANALYTICS PLATFORM, 2023
+              DESIGN ENGINEERING, 2026
             </p>
             <h1
               data-testid="case-study-title"
               className="mt-3 cs-title [text-wrap:balance]"
             >
-              Visualizing AI analytics for enterprise teams
+              Design engineering web app &amp; launch site
             </h1>
           </TransitionReveal>
 
           <TransitionReveal index={1}>
-            <p className="mt-4 sm:mt-5 cs-body max-w-[58ch]">
-              Turning raw AI model outputs into scannable enterprise dashboards
+            <p className="mt-4 sm:mt-5 cs-body">
+              Bridging visual craft and production code from Figma to launch
             </p>
           </TransitionReveal>
 
@@ -74,7 +74,7 @@ export const Deductiveclouds = memo(function Deductiveclouds({
                   Role
                 </dt>
                 <dd className="mt-2 cs-meta-value">
-                  UI Developer
+                  Freelance Design Engineer
                 </dd>
               </div>
 
@@ -83,7 +83,7 @@ export const Deductiveclouds = memo(function Deductiveclouds({
                   Timeline
                 </dt>
                 <dd className="mt-2 cs-meta-value">
-                  Feb 2022 – Sep 2023
+                  Aug 2026 – Oct 2026
                 </dd>
               </div>
 
@@ -92,7 +92,7 @@ export const Deductiveclouds = memo(function Deductiveclouds({
                   Team
                 </dt>
                 <dd className="mt-2 cs-meta-value">
-                  1 UI Developer, 2 Data Scientists &amp; 3 Engineers
+                  Core Product &amp; Front-End Engineering
                 </dd>
               </div>
             </dl>
@@ -106,8 +106,8 @@ export const Deductiveclouds = memo(function Deductiveclouds({
             className="w-full overflow-hidden rounded-[22px] sm:rounded-[26px] border border-black/[0.06] bg-[#F7F7F9]"
           >
             <InstantImage
-              src="/assets/aistudio/img_4_1f9fbb52.png"
-              alt="Selected work project 4 mobile stamp collection showcase"
+              src="/assets/aistudio/img_3_0b02b75d.png"
+              alt="Selected work project 3 mobile interface showcase"
               sizes="(max-width: 940px) 100vw, 940px"
               priority="high"
               loading="eager"
@@ -132,8 +132,8 @@ export const Deductiveclouds = memo(function Deductiveclouds({
               >
                 Overview
               </h2>
-              <p className="mt-4 cs-body max-w-[65ch]">
-                Designed and built the front-end of X-ray, an AI-driven analytics platform in ReactJS. Turned raw CSV model outputs into clear interactive charts and accessible tables across 16+ data-heavy views for faster decisions.
+              <p className="mt-4 cs-body">
+                Embedded in the core product team handling both visual design and front-end engineering for the web app and marketing website. Built modular, production-ready interfaces rapidly using Figma MCP and Claude Code.
               </p>
             </section>
           </TransitionReveal>
@@ -154,24 +154,24 @@ export const Deductiveclouds = memo(function Deductiveclouds({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   01
                 </span>
-                <p className="cs-body max-w-[62ch]">
-                  Designed and built 16+ data-intensive interfaces including filterable tables and KPI views for business stakeholders.
+                <p className="cs-body">
+                  Owned visual design and responsive front-end implementation for both the Invictus11 web application and public marketing site.
                 </p>
               </li>
               <li className="py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   02
                 </span>
-                <p className="cs-body max-w-[62ch]">
-                  Converted raw AI CSV outputs into clear, interactive visualizations using Highcharts and Chart.js.
+                <p className="cs-body">
+                  Accelerated design-to-production handoff using AI-assisted workflows combining Figma MCP and Claude Code.
                 </p>
               </li>
               <li className="py-5 grid grid-cols-1 sm:grid-cols-[56px_1fr] gap-2 sm:gap-4 items-baseline">
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   03
                 </span>
-                <p className="cs-body max-w-[62ch]">
-                  Improved scanability and decision speed across complex analytics workflows using HTML, CSS, JavaScript, and ReactJS.
+                <p className="cs-body">
+                  Built reusable, accessible UI components with consistent typography, motion, and responsive layouts across viewports.
                 </p>
               </li>
             </ol>
@@ -190,7 +190,7 @@ export const Deductiveclouds = memo(function Deductiveclouds({
                 Deliverables
               </h2>
               <p className="mt-2.5 cs-meta-value">
-                ReactJS Front-End · Data Visualization · Enterprise UI
+                Web App UI · Front-End Code · Marketing Website
               </p>
             </div>
 
@@ -199,7 +199,7 @@ export const Deductiveclouds = memo(function Deductiveclouds({
                 Outcome
               </h2>
               <p className="mt-2.5 cs-meta-value">
-                16+ Data-Heavy Analytics Views
+                Design + Front-End Engineering
               </p>
             </div>
           </section>
@@ -207,9 +207,9 @@ export const Deductiveclouds = memo(function Deductiveclouds({
           {/* Next Case Study Navigation */}
           <CaseStudyNextFooter
             onBackToWork={onBackToWork}
-            nextSlug="getset11"
-            nextLabel="Aislemate — Turning grocery lists into aisle routes & one-tap checkout"
-            nextPreloadImageSrc="/assets/aistudio/img_1_f642dcc5.png"
+            nextSlug="deductiveclouds"
+            nextLabel="Deductiveclouds — Visualizing AI analytics for enterprise teams"
+            nextPreloadImageSrc="/assets/aistudio/img_4_1f9fbb52.png"
             onOpenNextProject={onOpenNextProject}
           />
         </div>

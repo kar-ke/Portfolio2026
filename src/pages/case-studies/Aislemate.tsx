@@ -184,7 +184,7 @@ function CasualResearchPhotos() {
         <path d="M102 16 L114 24 L103 33" />
       </svg>
 
-      <p className="mt-3 sm:mt-6 lg:mt-0 lg:flex-1 lg:max-w-[340px] font-handwriting text-[#326ed6] text-[16px] font-normal leading-[1.6] text-left">
+      <p className="mt-3 sm:mt-6 lg:mt-0 lg:flex-1 font-handwriting text-[#326ed6] text-[16px] font-normal leading-[1.6] text-left">
         People usually open up more in relaxed conversations than in formal interviews. So I kept the setup casual, more like tea, stories, and room to rant than a structured Q&amp;A.
       </p>
     </div>
@@ -286,7 +286,7 @@ function PieChartCard({
           {clamped}%
         </text>
       </svg>
-      <p className="mt-6 max-w-[23ch] text-m font-medium text-[#666666] text-center">
+      <p className="mt-6 text-m font-medium text-[#666666] text-center">
         {before}
         <span className="font-semibold text-[#111111]">{highlight}</span>
         {after}
@@ -314,7 +314,7 @@ export const Getset11 = memo(function Getset11({
 
       <div
         data-testid="case-study-content-container"
-        className="w-full max-w-[940px] mx-auto lg:ml-[216px] lg:mr-6 xl:ml-[228px] xl:mr-auto min-[1420px]:mx-auto px-6 sm:px-10 lg:px-12 pt-24 sm:pt-28 pb-20 sm:pb-28"
+        className="w-full max-w-[840px] mx-auto lg:ml-[216px] lg:mr-6 xl:ml-[228px] xl:mr-auto min-[1420px]:mx-auto px-6 sm:px-10 lg:px-12 pt-24 sm:pt-28 pb-20 sm:pb-28"
       >
         <header>
           <TransitionReveal index={0}>
@@ -327,7 +327,7 @@ export const Getset11 = memo(function Getset11({
           </TransitionReveal>
 
           <TransitionReveal index={1}>
-            <p className="mt-4 sm:mt-5 text-m font-medium text-[#666666] max-w-[60ch]">
+            <p className="mt-4 sm:mt-5 text-m font-medium text-[#666666]">
               An in-store grocery companion connecting planning, navigation, item validation, and self-checkout
             </p>
           </TransitionReveal>
@@ -416,7 +416,7 @@ export const Getset11 = memo(function Getset11({
                   <dt className="text-s sm:text-m font-semibold text-[#111111]">
                     What
                   </dt>
-                  <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                  <dd className="text-m font-medium text-[#666666]">
                     I designed Aislemate, an in-store grocery app that turns lists into aisle-by-aisle routes, tracks your bill as you scan items, and lets you pay with one tap.
                   </dd>
                 </div>
@@ -424,7 +424,7 @@ export const Getset11 = memo(function Getset11({
                   <dt className="text-s sm:text-m font-semibold text-[#111111]">
                     Why
                   </dt>
-                  <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                  <dd className="text-m font-medium text-[#666666]">
                     Shoppers enter stores unsure where items are or how long queues will take. Among 60+ surveyed shoppers, most said finding a product takes longer than deciding to buy it.
                   </dd>
                 </div>
@@ -432,7 +432,7 @@ export const Getset11 = memo(function Getset11({
                   <dt className="text-s sm:text-m font-semibold text-[#111111]">
                     Outcome
                   </dt>
-                  <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                  <dd className="text-m font-medium text-[#666666]">
                     Not tested with live shoppers yet, though nearly all 60+ surveyed shoppers said they were open to an in-store app. Next is a test with 5–6 shoppers in a real store.
                   </dd>
                 </div>
@@ -440,7 +440,7 @@ export const Getset11 = memo(function Getset11({
                   <dt className="text-s sm:text-m font-semibold text-[#111111]">
                     My Role
                   </dt>
-                  <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                  <dd className="text-m font-medium text-[#666666]">
                     Solo researcher and UI designer over 4 weeks, covering interviews, a 60+ person survey, competitor analysis, wireframes, and three core in-store flows.
                   </dd>
                 </div>
@@ -460,7 +460,7 @@ export const Getset11 = memo(function Getset11({
             >
               Problem Statement
             </h2>
-            <div className="mt-5 space-y-4 max-w-[65ch]">
+            <div className="mt-5 space-y-4">
               <p className="text-m font-medium text-[#666666]">
                 Quick commerce has set expectations for speed and visibility. But in physical stores, shoppers still walk in without knowing where items are, whether they&apos;re in stock, or how long checkout will take.
               </p>
@@ -471,7 +471,7 @@ export const Getset11 = memo(function Getset11({
                 Despite this, the in-store experience, where most grocery shopping in India still happens, remains largely unsupported by digital products.
               </p>
             </div>
-            <blockquote className="mt-16 sm:mt-20 border-l-2 border-[#111111] pl-5 py-1 max-w-[62ch]">
+            <blockquote className="mt-16 sm:mt-20 border-l-2 border-[#111111] pl-5 py-1">
               <p className="text-l font-semibold text-[#111111]">
                 How might we bring the speed and convenience of online grocery shopping to the in-store experience?
               </p>
@@ -491,7 +491,7 @@ export const Getset11 = memo(function Getset11({
               >
                 User Research
               </h2>
-              <div className="mt-5 space-y-4 max-w-[65ch]">
+              <div className="mt-5 space-y-4">
                 <p className="text-m font-medium text-[#666666]">
                   Before moving into design, I conducted detailed user research to understand users&apos; needs, behaviours, and shopping preferences. Rather than designing based on assumptions, I prioritised uncovering user motivations, pain points, and decision-making patterns to ensure design decisions were grounded in real user needs.
                 </p>
@@ -539,7 +539,7 @@ export const Getset11 = memo(function Getset11({
               <h3 className="text-l lg:text-xl font-semibold text-[#1D1D1F]">
                 Qualitative Research
               </h3>
-              <div className="mt-4 space-y-4 max-w-[65ch]">
+              <div className="mt-4 space-y-4">
                 <p className="text-m font-medium text-[#666666]">
                   For qualitative research, I held informal chats, both face-to-face and virtual, averaging 20 minutes each and powered by countless cups of tea, to learn more about their shopping journey. Rather than asking scripted questions, I encouraged people to talk through their real shopping experience, which helped uncover candid behaviours and pain points they often didn&apos;t consciously notice.
                 </p>
@@ -549,7 +549,7 @@ export const Getset11 = memo(function Getset11({
                 <h4 className="text-m sm:text-l font-semibold text-[#1D1D1F]">
                   Identified Pain Points from Qualitative Research
                 </h4>
-                <p className="mt-4 text-m font-medium text-[#666666] max-w-[65ch]">
+                <p className="mt-4 text-m font-medium text-[#666666]">
                   After analysing the interview data, I identified and summarised six recurring pain points that emerged as the most critical issues to address.
                 </p>
                 <div className="hidden sm:block mt-7 rounded-[22px] sm:rounded-[26px] overflow-hidden">
@@ -632,7 +632,7 @@ export const Getset11 = memo(function Getset11({
               <h3 className="text-l lg:text-xl font-semibold text-[#1D1D1F]">
                 Quantitative Research
               </h3>
-              <div className="mt-4 space-y-4 max-w-[65ch]">
+              <div className="mt-4 space-y-4">
                 <p className="text-m font-medium text-[#666666]">
                   To support interview insights with measurable data, I created an online survey and gathered responses from 60+ participants aged 20–55, including working professionals, homemakers, and students who regularly shop at retail stores.
                 </p>
@@ -660,7 +660,7 @@ export const Getset11 = memo(function Getset11({
               <h3 className="text-l lg:text-xl font-semibold text-[#1D1D1F]">
                 Insights Derived from Survey Responses
               </h3>
-              <p className="mt-4 text-m font-medium text-[#666666] max-w-[65ch]">
+              <p className="mt-4 text-m font-medium text-[#666666]">
                 While interviews uncovered personal experiences and emotions, survey responses helped measure how common those frustrations were. The following findings highlight the strongest patterns that emerged across participants.
               </p>
               <div className="my-[50px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
@@ -681,7 +681,7 @@ export const Getset11 = memo(function Getset11({
               <h3 className="text-l lg:text-xl font-semibold text-[#1D1D1F]">
                 Competitor Analysis
               </h3>
-              <p className="mt-4 text-m font-medium text-[#666666] max-w-[65ch]">
+              <p className="mt-4 text-m font-medium text-[#666666]">
                 I reviewed how existing apps support shoppers, and found a gap between planning, finding and paying.
               </p>
               <dl className="mt-5 divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
@@ -710,7 +710,7 @@ export const Getset11 = memo(function Getset11({
                   </dd>
                 </div>
               </dl>
-              <p className="mt-5 text-m font-semibold text-[#111111] max-w-[65ch]">
+              <p className="mt-5 text-m font-semibold text-[#111111]">
                 Gap: no product connects the list, the route and the checkout into one flow.
               </p>
               <ImagePlaceholder
@@ -790,7 +790,7 @@ export const Getset11 = memo(function Getset11({
             >
               UX Solution
             </h2>
-            <div className="mt-5 space-y-4 max-w-[65ch]">
+            <div className="mt-5 space-y-4">
               <p className="text-m font-medium text-[#666666]">
                 Instead of building another delivery app, I focused on what actually happens inside the store. The goal was simple: help people get in, find what they need, and get out without wasting time.
               </p>
@@ -806,7 +806,7 @@ export const Getset11 = memo(function Getset11({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   01
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="text-m font-medium text-[#666666]">
                   Turning shopping lists into something you can actually use inside the store
                 </p>
               </li>
@@ -814,7 +814,7 @@ export const Getset11 = memo(function Getset11({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   02
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="text-m font-medium text-[#666666]">
                   Helping people find items without walking every aisle or asking for help
                 </p>
               </li>
@@ -822,7 +822,7 @@ export const Getset11 = memo(function Getset11({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   03
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="text-m font-medium text-[#666666]">
                   Reducing guesswork with real-time info, like product details and checkout wait time
                 </p>
               </li>
@@ -844,7 +844,7 @@ export const Getset11 = memo(function Getset11({
             <h3 className="mt-4 text-m sm:text-l font-semibold text-[#1D1D1F]">
               Earliest form of user flows
             </h3>
-            <p className="mt-3.5 text-m font-medium text-[#666666] max-w-[65ch]">
+            <p className="mt-3.5 text-m font-medium text-[#666666]">
               My first flow treated checkout as a separate stage after shopping. While sketching it, I realised the cart could build as the user picks items, which removed an entire step and led to the scan-as-you-pick approach.
             </p>
             <ImagePlaceholder
@@ -866,7 +866,7 @@ export const Getset11 = memo(function Getset11({
             >
               Wireframes
             </h2>
-            <p className="mt-5 text-m font-medium text-[#666666] max-w-[65ch]">
+            <p className="mt-5 text-m font-medium text-[#666666]">
               I translated ideas into mid-fidelity wireframes early, before committing to visual design. This helped me test the core flows and catch structural issues before they became expensive to fix at the hi-fi stage.
             </p>
             <ImagePlaceholder
@@ -889,7 +889,7 @@ export const Getset11 = memo(function Getset11({
               >
                 User Interface Design
               </h2>
-              <p className="mt-5 text-m font-medium text-[#666666] max-w-[65ch]">
+              <p className="mt-5 text-m font-medium text-[#666666]">
                 Based on early research, I identified three core flows that cover most in-store shopping behaviours:
               </p>
               <ol className="mt-5 divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
@@ -937,7 +937,7 @@ export const Getset11 = memo(function Getset11({
                   <p className="font-eyebrow text-label font-medium uppercase text-[#326ed6]">
                     Design Decision 01
                   </p>
-                  <h3 className="mt-2 text-l font-semibold text-[#111111] max-w-[54ch]">
+                  <h3 className="mt-2 text-l font-semibold text-[#111111]">
                     Three ways to create a list
                   </h3>
                 </div>
@@ -950,7 +950,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Insight
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       People already keep grocery lists in different ways, like WhatsApp, notes, or photos, and won&apos;t rewrite them.
                     </dd>
                   </div>
@@ -958,7 +958,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Decision
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       Instead of changing that habit, the app supports it. Users can type, paste, or scan a list. The scan option turns a handwritten list into items, so there&apos;s no need to rewrite anything.
                     </dd>
                   </div>
@@ -966,7 +966,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Considered
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       A single in-app list builder. It would be cleaner, but it forces a behaviour change.
                     </dd>
                   </div>
@@ -974,7 +974,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Tradeoff
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       Handwriting recognition will sometimes misread items, so scanned items are shown for quick confirmation before the list is saved.
                     </dd>
                   </div>
@@ -987,7 +987,7 @@ export const Getset11 = memo(function Getset11({
                   <p className="font-eyebrow text-label font-medium uppercase text-[#326ed6]">
                     Design Decision 02
                   </p>
-                  <h3 className="mt-2 text-l font-semibold text-[#111111] max-w-[54ch]">
+                  <h3 className="mt-2 text-l font-semibold text-[#111111]">
                     List items map to aisles and guide you through the store
                   </h3>
                 </div>
@@ -1000,7 +1000,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Insight
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       Lists help people remember but not navigate, so shoppers backtrack.
                     </dd>
                   </div>
@@ -1008,7 +1008,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Decision
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       Once a list is saved, each item is linked to a store location and arranged into a simple walking route. The &quot;Up next&quot; bar shows what to pick next, where to go, and how far it is.
                     </dd>
                   </div>
@@ -1016,7 +1016,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Why this matters
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       Without this, the list is just a checklist. With it, the list becomes a navigation system. This is the product&apos;s core value proposition: the moment where the app saves real time and reduces the cognitive load of remembering &quot;where did I see that?&quot;
                     </dd>
                   </div>
@@ -1024,7 +1024,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Considered
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       A full store map with a pin for every item. It looks impressive but demands attention while walking and pushing a trolley.
                     </dd>
                   </div>
@@ -1032,7 +1032,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Tradeoff
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       A fixed route doesn&apos;t suit shoppers who browse, so users can skip or reorder items and the route recalculates.
                     </dd>
                   </div>
@@ -1040,7 +1040,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Edge case
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       If stock data is wrong, an item can be marked &quot;not found&quot; and removed from the route.
                     </dd>
                   </div>
@@ -1053,7 +1053,7 @@ export const Getset11 = memo(function Getset11({
                   <p className="font-eyebrow text-label font-medium uppercase text-[#326ed6]">
                     Design Decision 03
                   </p>
-                  <h3 className="mt-2 text-l font-semibold text-[#111111] max-w-[54ch]">
+                  <h3 className="mt-2 text-l font-semibold text-[#111111]">
                     Scan as you pick, because &quot;checkout is already done by the time you&apos;re done shopping&quot;
                   </h3>
                 </div>
@@ -1066,7 +1066,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Insight
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       Queues break the shopping flow, and the wait is unpredictable.
                     </dd>
                   </div>
@@ -1074,7 +1074,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Decision
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       As users pick items, they scan the barcode and the cart builds automatically in the background. By the time they&apos;re done, the bill is ready. Payment takes a single tap, with no queue and no re-scanning.
                     </dd>
                   </div>
@@ -1082,7 +1082,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Considered
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       Smart carts or camera-based item detection. Both need hardware the store doesn&apos;t have.
                     </dd>
                   </div>
@@ -1090,7 +1090,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Tradeoff
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       Self-scanning relies on shopper honesty, so stores will want a spot check or random audit at exit. I designed the shopper side and flagged this as a store-side requirement.
                     </dd>
                   </div>
@@ -1098,7 +1098,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Edge case
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       If a barcode doesn&apos;t work, users can enter the product number manually, so checkout doesn&apos;t get blocked.
                     </dd>
                   </div>
@@ -1111,7 +1111,7 @@ export const Getset11 = memo(function Getset11({
                   <p className="font-eyebrow text-label font-medium uppercase text-[#326ed6]">
                     Design Decision 04
                   </p>
-                  <h3 className="mt-2 text-l font-semibold text-[#111111] max-w-[54ch]">
+                  <h3 className="mt-2 text-l font-semibold text-[#111111]">
                     Search and product details are designed for in-store use
                   </h3>
                 </div>
@@ -1124,7 +1124,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Insight
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       In a store, people need a fast answer to &quot;where is it, and should I buy it&quot;, not a long product page.
                     </dd>
                   </div>
@@ -1132,7 +1132,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Decision
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       When users search for a product, the result shows what matters inside the store: aisle location, shelf position, stock, expiry, price, and a short, useful description. A &quot;Navigate&quot; action takes them directly to the item.
                     </dd>
                   </div>
@@ -1140,7 +1140,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Why this matters
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       In a store, users don&apos;t need long product pages. They need quick, relevant information. Showing the right details at the right time helps them decide faster without walking around or overthinking.
                     </dd>
                   </div>
@@ -1148,7 +1148,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Considered
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       Reviews, ratings and full descriptions. I cut them because they slow decisions at the shelf.
                     </dd>
                   </div>
@@ -1156,7 +1156,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Tradeoff
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       Showing less information means users must trust the data, so accuracy depends on deeper POS integration (see What&apos;s Next).
                     </dd>
                   </div>
@@ -1169,7 +1169,7 @@ export const Getset11 = memo(function Getset11({
                   <p className="font-eyebrow text-label font-medium uppercase text-[#326ed6]">
                     Design Decision 05
                   </p>
-                  <h3 className="mt-2 text-l font-semibold text-[#111111] max-w-[54ch]">
+                  <h3 className="mt-2 text-l font-semibold text-[#111111]">
                     The home screen as a planning tool
                   </h3>
                 </div>
@@ -1182,7 +1182,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Insight
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       People want to avoid queues but have no way of knowing when a store is busy.
                     </dd>
                   </div>
@@ -1190,7 +1190,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Decision
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       Instead of promotions, the home screen helps users decide when and where to shop. It shows crowd timings upfront so users can avoid peak hours, and lets them compare nearby stores by distance and opening status. This helps users plan their visit before leaving home, saving time and avoiding long queues.
                     </dd>
                   </div>
@@ -1198,7 +1198,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Considered
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       A deals-first home screen, which is the convention in retail apps.
                     </dd>
                   </div>
@@ -1206,7 +1206,7 @@ export const Getset11 = memo(function Getset11({
                     <dt className="font-mono text-label font-medium uppercase text-[#6E6E73]">
                       Tradeoff
                     </dt>
-                    <dd className="text-m font-medium text-[#666666] max-w-[60ch]">
+                    <dd className="text-m font-medium text-[#666666]">
                       Less promotional space has a business cost, so deals live in the Discover flow instead.
                     </dd>
                   </div>
@@ -1227,7 +1227,7 @@ export const Getset11 = memo(function Getset11({
             >
               Validation and Success Metrics
             </h2>
-            <p className="mt-5 text-m font-medium text-[#666666] max-w-[65ch]">
+            <p className="mt-5 text-m font-medium text-[#666666]">
               This is a concept project, so I haven&apos;t tested it with live shoppers. If I took it forward, I would measure:
             </p>
             <ol className="mt-5 divide-y divide-[#EFEFF1] border-t border-b border-[#EFEFF1]">
@@ -1235,7 +1235,7 @@ export const Getset11 = memo(function Getset11({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   01
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="text-m font-medium text-[#666666]">
                   Time from store entry to exit, compared with a normal trip
                 </p>
               </li>
@@ -1243,7 +1243,7 @@ export const Getset11 = memo(function Getset11({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   02
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="text-m font-medium text-[#666666]">
                   List completion rate (items found out of items listed)
                 </p>
               </li>
@@ -1251,7 +1251,7 @@ export const Getset11 = memo(function Getset11({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   03
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="text-m font-medium text-[#666666]">
                   Time spent at checkout
                 </p>
               </li>
@@ -1259,12 +1259,12 @@ export const Getset11 = memo(function Getset11({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   04
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="text-m font-medium text-[#666666]">
                   Scan failure rate and manual-entry fallback usage
                 </p>
               </li>
             </ol>
-            <p className="mt-5 text-m font-semibold text-[#111111] max-w-[65ch]">
+            <p className="mt-5 text-m font-semibold text-[#111111]">
               Next step: a moderated prototype test with 5–6 shoppers inside a real store.
             </p>
           </section>
@@ -1286,7 +1286,7 @@ export const Getset11 = memo(function Getset11({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   01
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="text-m font-medium text-[#666666]">
                   Improve the real-time accuracy of stock, crowd data, and aisle mapping through deeper POS integration.
                 </p>
               </li>
@@ -1294,7 +1294,7 @@ export const Getset11 = memo(function Getset11({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   02
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="text-m font-medium text-[#666666]">
                   Expand accessibility with features like voice-guided navigation and simplified interactions for elderly users.
                 </p>
               </li>
@@ -1302,7 +1302,7 @@ export const Getset11 = memo(function Getset11({
                 <span className="font-mono text-label font-medium text-[#86868B]">
                   03
                 </span>
-                <p className="text-m font-medium text-[#666666] max-w-[62ch]">
+                <p className="text-m font-medium text-[#666666]">
                   Introduce smarter assistance, like recipe-based lists and in-store product comparison, to support better decisions.
                 </p>
               </li>

@@ -1,8 +1,8 @@
 import type { ComponentType } from 'react';
-import { Deductiveclouds } from './Deductiveclouds';
+import { Deductiveclouds } from './KanakkuPos';
 import { Getset11 } from './Aislemate';
-import { Invictus11 } from './Invictus11';
-import { Sciflare } from './Sciflare';
+import { Invictus11 } from './ApiDashboard';
+import { Sciflare } from './Getset11';
 
 export interface CaseStudyPageProps {
   onBackToWork: () => void;
