@@ -24,7 +24,11 @@ import {
   type ActiveTransitionState,
 } from './components/transition/PageTransitionStage';
 import { PORTFOLIO_COPY, type NavLinkItem } from './config/portfolio';
-import { CASE_STUDY_SLUGS, getCaseStudyEntry } from './pages/case-studies';
+import {
+  CASE_STUDY_REDIRECTS,
+  CASE_STUDY_SLUGS,
+  getCaseStudyEntry,
+} from './pages/case-studies';
 import { Home } from './pages/Home';
 import { Playground } from './pages/Playground';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
@@ -53,7 +57,11 @@ export default function App() {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [currentRoute, setCurrentRoute] = useState<AppRouteId>(() =>
     typeof window !== 'undefined'
-      ? parseAppRouteFromLocation(window.location.pathname, VALID_PROJECT_IDS)
+      ? parseAppRouteFromLocation(
+          window.location.pathname,
+          VALID_PROJECT_IDS,
+          CASE_STUDY_REDIRECTS,
+        )
       : 'work',
   );
   const [transition, setTransition] = useState<ActiveTransitionState | null>(null);
@@ -262,13 +270,28 @@ export default function App() {
     }
   }, [currentRoute, requestOtherWorldAutoZoom, smoothScroll, transition]);
 
+  // Redirect legacy /work/<old-slug> URLs to their canonical /work/<new-slug> path on initial load
+  useEffect(() => {
+    const expectedPath = getRoutePath(currentRouteRef.current);
+    const cleanCurrentPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    if (cleanCurrentPath.startsWith('/work/') && cleanCurrentPath !== expectedPath) {
+      window.history.replaceState(null, '', expectedPath);
+    }
+  }, []);
+
   // Sync browser Back/Forward with the same 4-phase page-as-card transition
   useEffect(() => {
     const handlePopState = () => {
       const nextRoute = parseAppRouteFromLocation(
         window.location.pathname,
         VALID_PROJECT_IDS,
+        CASE_STUDY_REDIRECTS,
       );
+      const expectedPath = getRoutePath(nextRoute);
+      const cleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+      if (cleanPath.startsWith('/work/') && cleanPath !== expectedPath) {
+        window.history.replaceState(null, '', expectedPath);
+      }
       const returningFromCaseStudyToWork =
         isCaseStudyRoute(currentRouteRef.current) && nextRoute === 'work';
       navigateToRoute(nextRoute, {

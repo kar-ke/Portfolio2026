@@ -27,7 +27,7 @@ export const Sciflare = memo(function Sciflare({
   return (
     <article
       data-testid="case-study-page"
-      data-project-id="sciflare"
+      data-project-id="getset11"
       className="w-full min-h-screen bg-white text-[#111111]"
     >
       <CaseStudySidebarNav
@@ -207,7 +207,7 @@ export const Sciflare = memo(function Sciflare({
           {/* Next Case Study Navigation */}
           <CaseStudyNextFooter
             onBackToWork={onBackToWork}
-            nextSlug="invictus11"
+            nextSlug="api-dashboard"
             nextLabel="Invictus11 — Design engineering web app & launch site"
             nextPreloadImageSrc="/assets/aistudio/img_3_0b02b75d.png"
             onOpenNextProject={onOpenNextProject}

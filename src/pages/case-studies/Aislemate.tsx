@@ -303,7 +303,7 @@ export const Getset11 = memo(function Getset11({
   return (
     <article
       data-testid="case-study-page"
-      data-project-id="getset11"
+      data-project-id="aislemate"
       className="w-full min-h-screen bg-white text-[#111111]"
     >
       <CaseStudySidebarNav
@@ -713,11 +713,30 @@ export const Getset11 = memo(function Getset11({
               <p className="mt-5 text-m font-semibold text-[#111111]">
                 Gap: no product connects the list, the route and the checkout into one flow.
               </p>
-              <ImagePlaceholder
-                label="Competitor analysis comparison visual placeholder"
-                aspectClass="aspect-[16/9]"
-                className="mt-7"
-              />
+              <div
+                className="mt-7 w-full aspect-[16/9] rounded-[22px] sm:rounded-[26px] bg-[#efefef] bg-[radial-gradient(circle,#c9c9c9_1px,transparent_1.5px)] bg-[length:20px_20px] flex items-center justify-center p-6"
+              >
+                <div className="flex flex-wrap items-center justify-center gap-6">
+                  {[
+                    { name: 'Blinkit', src: '/assets/aistudio/competitors/blinkit.svg' },
+                    { name: 'Zepto', src: '/assets/aistudio/competitors/zepto.svg' },
+                    { name: 'BigBasket', src: '/assets/aistudio/competitors/bigbasket.svg' },
+                    { name: 'Walmart', src: '/assets/aistudio/competitors/walmart.svg' },
+                  ].map((brand) => (
+                    <div
+                      key={brand.name}
+                      className="bg-white p-3 logo-squircle flex items-center justify-center"
+                    >
+                      <img
+                        src={brand.src}
+                        alt={`${brand.name} logo`}
+                        loading="lazy"
+                        className="w-[72px] h-[72px] object-contain"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
 
             {/* User Research Takeaways */}
@@ -841,17 +860,20 @@ export const Getset11 = memo(function Getset11({
             >
               Ideation
             </h2>
-            <h3 className="mt-4 text-m sm:text-l font-semibold text-[#1D1D1F]">
-              Earliest form of user flows
-            </h3>
             <p className="mt-3.5 text-m font-medium text-[#666666]">
               My first flow treated checkout as a separate stage after shopping. While sketching it, I realised the cart could build as the user picks items, which removed an entire step and led to the scan-as-you-pick approach.
             </p>
-            <ImagePlaceholder
-              label="Earliest user flows diagram placeholder"
-              aspectClass="aspect-[16/9]"
-              className="mt-7"
+            <iframe
+              style={{ border: '1px solid rgba(0,0,0,0.1)' }}
+              className="mt-7 w-full aspect-[16/9]"
+              src="https://embed.figma.com/board/uC51Z1l4mqtyFg34rcZs04/Aislemate?node-id=2-379&embed-host=share"
+              allowFullScreen
+              loading="lazy"
+              title="Aislemate user flow board"
             />
+            <p className="mt-3 text-center text-[14px] font-normal leading-[1.6] text-[#9AA0A6]">
+              Earliest form of user flows
+            </p>
           </section>
 
           {/* WIREFRAMES */}
@@ -869,10 +891,11 @@ export const Getset11 = memo(function Getset11({
             <p className="mt-5 text-m font-medium text-[#666666]">
               I translated ideas into mid-fidelity wireframes early, before committing to visual design. This helped me test the core flows and catch structural issues before they became expensive to fix at the hi-fi stage.
             </p>
-            <ImagePlaceholder
-              label="Mid-fidelity wireframes placeholder"
-              aspectClass="aspect-[16/9]"
-              className="mt-7"
+            <img
+              src="/assets/aistudio/aislemate_wireframes_1.webp"
+              alt="Mid-fidelity wireframes placeholder"
+              loading="lazy"
+              className="mt-7 block w-full h-auto aspect-[2552/1269] rounded-[22px] sm:rounded-[26px]"
             />
           </section>
 
@@ -1334,7 +1357,7 @@ export const Getset11 = memo(function Getset11({
           {/* Next Case Study Navigation */}
           <CaseStudyNextFooter
             onBackToWork={onBackToWork}
-            nextSlug="sciflare"
+            nextSlug="getset11"
             nextLabel="Sciflare — Sports API monitoring & white-label fantasy suite"
             nextPreloadImageSrc="/assets/aistudio/img_2_15f535c0.png"
             onOpenNextProject={onOpenNextProject}

@@ -26,12 +26,13 @@ export interface SelectedWorkProject {
   readonly thumbnailAlt: string;
   readonly iconSrc?: string;
   readonly logoSrc?: string;
+  readonly statusChip?: string;
   readonly externalUrl?: string;
 }
 
 export const SELECTED_WORK_PROJECTS: readonly SelectedWorkProject[] = [
   {
-    id: 'getset11',
+    id: 'aislemate',
     company: 'AISLEMATE',
     displayName: 'Aislemate',
     brandMonogram: 'AM',
@@ -48,7 +49,7 @@ export const SELECTED_WORK_PROJECTS: readonly SelectedWorkProject[] = [
     thumbnailAlt: 'Aislemate smart grocery shopping mobile app showcase',
   },
   {
-    id: 'sciflare',
+    id: 'getset11',
     company: 'Getset11',
     displayName: 'Getset11',
     brandMonogram: 'SF',
@@ -67,25 +68,25 @@ export const SELECTED_WORK_PROJECTS: readonly SelectedWorkProject[] = [
     thumbnailAlt: 'Getset11 project banner',
   },
   {
-    id: 'invictus11',
+    id: 'api-dashboard',
     company: 'Api Dashboard',
     displayName: 'Api Dashboard',
     brandMonogram: 'I11',
     brandBgClass: 'bg-[#0F766E] text-white',
     logoSrc: '/assets/aistudio/logo_api_dashboard.webp',
+    statusChip: 'Writing',
     title: 'Turning API support tickets into a self-serve dashboard',
     summary:
       'Grounded in support ticket analysis and stakeholder interviews, I designed a client-facing dashboard that shows API usage, tokens, and billing at a glance, with a built-in upgrade path. It cut support tickets by 70% and developer token work from 6 hours to 30 minutes a week.',
     highlightBadge: 'Design + Front-End Engineering',
     badges: ['Design + Front-End', 'Figma MCP Workflow'],
     ctaLabel: 'View case study',
-    externalUrl: 'https://karthikn.framer.ai/work/apidashboard',
     thumbnailVariant: 'invictus11',
     thumbnailSrc: '/assets/aistudio/thumb_api_dashboard.webp',
     thumbnailAlt: 'Api Dashboard project thumbnail',
   },
   {
-    id: 'deductiveclouds',
+    id: 'kanakku-pos',
     company: 'kanakku pos',
     displayName: 'kanakku pos',
     brandMonogram: 'DC',
@@ -190,7 +191,7 @@ export const SelectedWork = memo(function SelectedWork({
                 className="grid grid-cols-1 lg:grid-cols-[560px_1fr] items-center gap-8 sm:gap-10 lg:gap-14 xl:gap-16 lg:min-h-[392px]"
               >
                 {/* Left Column - Fixed-Dimension 34px Rounded Thumbnail */}
-                <div className="w-full sm:w-[560px]">
+                <div className="relative w-full sm:w-[560px]">
                   {project.externalUrl ? (
                     <a
                       href={project.externalUrl}
@@ -221,6 +222,11 @@ export const SelectedWork = memo(function SelectedWork({
                       />
                     </button>
                   )}
+                  {project.statusChip ? (
+                    <span className="pointer-events-none absolute top-3 right-3 z-10 rounded-full bg-white/90 border border-black/10 px-2.5 py-1 font-mono text-label uppercase text-[#1D293D]">
+                      {project.statusChip}
+                    </span>
+                  ) : null}
                 </div>
 
                 {/* Right Column - Company Eyebrow, Hero-Matched Title & Description, and Pixel Wipe CTA */}

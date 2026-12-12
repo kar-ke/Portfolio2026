@@ -27,7 +27,7 @@ export const Deductiveclouds = memo(function Deductiveclouds({
   return (
     <article
       data-testid="case-study-page"
-      data-project-id="deductiveclouds"
+      data-project-id="kanakku-pos"
       className="w-full min-h-screen bg-white text-[#111111]"
     >
       <CaseStudySidebarNav
@@ -207,7 +207,7 @@ export const Deductiveclouds = memo(function Deductiveclouds({
           {/* Next Case Study Navigation */}
           <CaseStudyNextFooter
             onBackToWork={onBackToWork}
-            nextSlug="getset11"
+            nextSlug="aislemate"
             nextLabel="Aislemate — Turning grocery lists into aisle routes & one-tap checkout"
             nextPreloadImageSrc="/assets/aistudio/img_1_f642dcc5.png"
             onOpenNextProject={onOpenNextProject}

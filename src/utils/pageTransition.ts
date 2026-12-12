@@ -187,10 +187,12 @@ export function parseRouteFromLocation(pathname: string): PortfolioRouteId {
 export function parseAppRouteFromLocation(
   pathname: string,
   validProjectIds?: readonly string[],
+  slugRedirects?: Readonly<Record<string, string>>,
 ): AppRouteId {
   const clean = pathname.replace(/\/+$/, '').toLowerCase();
   if (clean.startsWith('/work/')) {
-    const slug = clean.slice('/work/'.length);
+    const rawSlug = clean.slice('/work/'.length);
+    const slug = slugRedirects?.[rawSlug] ?? rawSlug;
     if (slug && (!validProjectIds || validProjectIds.includes(slug))) {
       return createCaseStudyRoute(slug);
     }
